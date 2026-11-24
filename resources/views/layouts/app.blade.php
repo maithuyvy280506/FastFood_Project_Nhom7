@@ -511,6 +511,7 @@
             color: #bbb;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body>
 
@@ -529,7 +530,7 @@
 
         // Xử lý phân quyền từ Session Laravel
         $currentController = Request()->route()->getActionname(); // Hoặc lấy tên controller hiện tại
-        $currentRole = session('user_role', ''); // Role từ MySQL: 1 (Admin/Staff), 0 (Customer)
+        $currentRole = session('user_role', ''); // Role từ MySQL: 0 (Customer), 1 (Admin), 2 (Staff)
 
         $isAdminArea = ($currentRole == 1);
         $hideSidebar = $isAdminArea; // Tùy chỉnh ẩn hiện sidebar theo ý bạn
@@ -638,13 +639,13 @@
 
     <div class="wrapper">
         @if ($isAdminArea)
-            @include('layouts.sidebar-admin')
+            @include('layouts.sidebar_admin')
         @else
             @include('layouts.sidebar')
         @endif
 
         <!-- NỘI DUNG CHÍNH -->
-        <main class="main-content" id="appContent">
+        <main class="main-content {{ $isAdminArea ? 'admin-main-content' : '' }}" id="appContent">
             @yield('content')
         </main>
     </div>

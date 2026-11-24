@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up()
     {
-        // 1. Bảng users 
+        // 1. Bảng users
         Schema::create('users', function (Blueprint $table) {
             $table->id('id_user');
             $table->string('name');
@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('password');
             $table->string('phone')->nullable();
             $table->text('address')->nullable();
-            $table->tinyInteger('role')->default(0); // 0: Khách hàng, 1: Admin
+            $table->tinyInteger('role')->default(0); // 0: Khách hàng, 1: Nhân viên/Admin
             $table->tinyInteger('status')->default(1); // 1: Active, 0: Locked/Inactive
             $table->json('saved_vouchers')->nullable(); // Lưu mã voucher khách đã lưu
             $table->timestamps();
@@ -91,7 +91,7 @@ return new class extends Migration
             $table->integer('total_price');
             $table->text('note')->nullable();
             $table->integer('shipping_fee')->default(0);
-            $table->tinyInteger('status')->default(0);
+            $table->tinyInteger('status')->default(0); // 0: Chờ xác nhận, 1: Đang chuẩn bị, 2: Đang giao, 3: Hoàn thành, 4: Đã hủy
             $table->tinyInteger('method');
             $table->timestamps();
 

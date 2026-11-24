@@ -2,19 +2,34 @@
 
 namespace Database\Seeders;
 
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Carbon\Carbon;
 
 class FastFoodDataSeeder extends Seeder
 {
+    private function readJsonData(string $fileName): array
+    {
+        $path = storage_path('app/json_data/'.$fileName);
+
+        if (! is_file($path)) {
+            $this->command?->warn('Không tìm thấy dữ liệu mẫu: storage/app/json_data/'.$fileName);
+
+            return [];
+        }
+
+        $data = json_decode(file_get_contents($path), true);
+
+        return is_array($data) ? $data : [];
+    }
+
     public function run()
     {
         // ---------------------------------------------------------
         // 1. ĐỔ DỮ LIỆU TÀI KHOẢN (Bảng users có timestamps)
         // ---------------------------------------------------------
-        $staffData = json_decode(file_get_contents(storage_path('app/json_data/users.json')), true);
+        $staffData = $this->readJsonData('users.json');
         foreach ($staffData as $user) {
             DB::table('users')->insert([
                 'name' => $user['fullName'],
@@ -29,7 +44,7 @@ class FastFoodDataSeeder extends Seeder
             ]);
         }
 
-        $customerData = json_decode(file_get_contents(storage_path('app/json_data/customers.json')), true);
+        $customerData = $this->readJsonData('customers.json');
         foreach ($customerData as $customer) {
             DB::table('users')->insert([
                 'name' => $customer['fullName'],
@@ -48,7 +63,7 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         // 2. ĐỔ DỮ LIỆU DANH MỤC & SẢN PHẨM (Không có timestamps)
         // ---------------------------------------------------------
-        $foodsData = json_decode(file_get_contents(storage_path('app/json_data/foods.json')), true);
+        $foodsData = $this->readJsonData('foods.json');
 
         $categories = collect($foodsData)->pluck('category')->unique()->values();
         $categoryMap = [];
@@ -79,7 +94,7 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         // 3. ĐỔ DỮ LIỆU KHUYẾN MÃI (Bảng promotions có timestamps)
         // ---------------------------------------------------------
-        $promosData = json_decode(file_get_contents(storage_path('app/json_data/promotions.json')), true);
+        $promosData = $this->readJsonData('promotions.json');
         foreach ($promosData as $promo) {
             $type = 1;
             $val = 0;
@@ -103,8 +118,8 @@ class FastFoodDataSeeder extends Seeder
                 'code' => $promo['promotionId'],
                 'name' => $promo['name'],
                 'type' => $type,
-                'value' => (int)$val,
-                'min_order_value' => (int)$minOrder,
+                'value' => (int) $val,
+                'min_order_value' => (int) $minOrder,
                 'quantity' => $promo['quantity'],
                 'used' => 0,
                 'start_date' => Carbon::parse($promo['validityPeriod']['start']['$date']),
@@ -118,7 +133,7 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         // 4. ĐỔ DỮ LIỆU BANNERS
         // ---------------------------------------------------------
-        $bannersData = json_decode(file_get_contents(storage_path('app/json_data/banners.json')), true);
+        $bannersData = $this->readJsonData('banners.json');
         foreach ($bannersData as $banner) {
             DB::table('banners')->insert([
                 'image' => $banner['bannerUrl'],
@@ -129,7 +144,7 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         // 5. ĐỔ DỮ LIỆU ORDERS VÀ ORDER_DETAILS (Từ orders.json)
         // ---------------------------------------------------------
-        $ordersData = json_decode(file_get_contents(storage_path('app/json_data/orders.json')), true);
+        $ordersData = $this->readJsonData('orders.json');
         foreach ($ordersData as $order) {
             $userId = DB::table('users')->where('role', 0)->value('id_user') ?? 1;
 
@@ -138,14 +153,36 @@ class FastFoodDataSeeder extends Seeder
             $discountAmount = is_array($order['discountAmount']) ? ($order['discountAmount']['$numberDecimal'] ?? 0) : $order['discountAmount'];
             $shippingFee = is_array($order['deliveryFee']) ? ($order['deliveryFee']['$numberDecimal'] ?? 0) : $order['deliveryFee'];
 
-            // Trạng thái đơn hàng (ví dụ: 'Đã giao' -> 1, 'Đã hủy' -> 2, mặc định chờ xác nhận -> 0)
+            // Trạng thái: 0 Chờ xác nhận, 1 Đang chuẩn bị, 2 Đang giao, 3 Hoàn thành, 4 Đã hủy
             $status = 0;
-            if ($order['status'] === 'Đã giao' || $order['status'] === 'Hoàn thành') $status = 1;
-            elseif ($order['status'] === 'Đã hủy') $status = 2;
+            if ($order['status'] === 'Đang chuẩn bị') {
+                $status = 1;
+            } elseif ($order['status'] === 'Đang giao') {
+                $status = 2;
+            } elseif ($order['status'] === 'Đã giao' || $order['status'] === 'Hoàn thành') {
+                $status = 3;
+            } elseif ($order['status'] === 'Đã hủy') {
+                $status = 4;
+            }
 
             // Phương thức thanh toán (ví dụ: COD -> 1, Chuyển khoản -> 2)
             $method = 1;
-            if (isset($order['paymentMethod']) && $order['paymentMethod'] === 'Chuyển khoản') $method = 2;
+            if (isset($order['paymentMethod']) && $order['paymentMethod'] === 'Chuyển khoản') {
+                $method = 2;
+            }
+
+            $createdAt = now();
+            foreach (['createdAt', 'orderDate', 'created_at'] as $dateField) {
+                if (! empty($order[$dateField])) {
+                    $dateValue = is_array($order[$dateField])
+                        ? ($order[$dateField]['$date'] ?? null)
+                        : $order[$dateField];
+                    if ($dateValue) {
+                        $createdAt = Carbon::parse($dateValue);
+                        break;
+                    }
+                }
+            }
 
             // Insert vào bảng orders
             $orderId = DB::table('orders')->insertGetId([
@@ -154,20 +191,22 @@ class FastFoodDataSeeder extends Seeder
                 'customer_phone' => $order['receiverPhone'] ?? '0123456789',
                 'customer_address' => is_array($order['deliveryAddress']) ? ($order['deliveryAddress']['address'] ?? 'TP.HCM') : 'TP.HCM',
                 'id_promotion' => null,
-                'discount_amount' => (int)$discountAmount,
-                'total_price' => (int)$totalAmount,
+                'discount_amount' => (int) $discountAmount,
+                'total_price' => (int) $totalAmount,
                 'note' => $order['note'] ?? null,
-                'shipping_fee' => (int)$shippingFee,
+                'shipping_fee' => (int) $shippingFee,
                 'status' => $status,
                 'method' => $method,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
             ]);
 
             // Duyệt mảng items trong đơn hàng để đưa vào order_details
             if (isset($order['items']) && is_array($order['items'])) {
                 foreach ($order['items'] as $item) {
                     // Lấy id_product dựa theo tên sản phẩm hoặc mặc định 1
-                    $productId = DB::table('products')->where('name', 'like', '%' . ($item['foodName'] ?? '') . '%')->value('id_product');
-                    if (!$productId) {
+                    $productId = DB::table('products')->where('name', 'like', '%'.($item['foodName'] ?? '').'%')->value('id_product');
+                    if (! $productId) {
                         $productId = 1; // Fallback nếu không khớp tên
                     }
 
@@ -178,7 +217,7 @@ class FastFoodDataSeeder extends Seeder
                         'id_product' => $productId,
                         'quantity' => $item['quantity'],
                         'variants_selected' => isset($item['selectedVariants']) ? json_encode($item['selectedVariants'], JSON_UNESCAPED_UNICODE) : null,
-                        'price' => (int)$unitPrice,
+                        'price' => (int) $unitPrice,
                     ]);
                 }
             }
