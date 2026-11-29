@@ -91,7 +91,7 @@ return new class extends Migration
             $table->integer('total_price');
             $table->text('note')->nullable();
             $table->integer('shipping_fee')->default(0);
-            $table->tinyInteger('status')->default(0);
+            $table->tinyInteger('status')->default(0); // 0: Chờ xác nhận, 1: Đang chuẩn bị, 2: Đang giao, 3: Đã giao, 4: Đã hủy
             $table->tinyInteger('method');
             $table->timestamps();
 

@@ -233,12 +233,7 @@
     stroke-width: 3;
 }
 
-.chart-points circle {
-    fill: #ffffff;
-    stroke: #e45b40;
-    stroke-width: 3;
-}
-
+.chart-points circle,
 .chart-point {
     fill: #ffffff;
     stroke: #e45b40;
@@ -334,6 +329,11 @@
     background: #fff0ef;
 }
 
+.status-unknown {
+    color: #596575;
+    background: #f3f5f7;
+}
+
 .dashboard-tops {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -387,6 +387,17 @@
     width: 215px;
 }
 
+.order-sort-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.order-sort-button {
+    min-height: 40px;
+    padding: 8px 13px;
+}
+
 .status-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -396,7 +407,10 @@
 }
 
 .status-tab {
+    display: inline-flex;
     min-height: 38px;
+    align-items: center;
+    justify-content: center;
     border: 0;
     border-radius: 999px;
     padding: 8px 15px;
@@ -405,6 +419,8 @@
     font: inherit;
     font-size: 13px;
     font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
 }
 
 .status-tab.is-active {
@@ -466,6 +482,26 @@
     gap: 6px;
 }
 
+.order-actions form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.order-status-locked {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    border-radius: 8px;
+    padding: 6px 9px;
+    color: #778291;
+    background: #f3f5f7;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 .status-select {
     width: 138px;
     min-height: 36px;
@@ -502,24 +538,58 @@
     font-size: 12px;
 }
 
-.admin-pagination > div {
-    display: flex;
-    gap: 5px;
+.admin-pagination nav {
+    margin-left: auto;
 }
 
-.admin-pagination button {
-    min-width: 32px;
-    height: 32px;
+.admin-page-list {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    list-style: none;
+}
+
+.admin-page-link {
+    display: inline-flex;
+    min-width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
     border: 1px solid #e6e9ed;
     border-radius: 7px;
+    padding: 0 9px;
     color: #596575;
     background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.admin-pagination button.is-current {
+.admin-page-link[href]:hover {
+    border-color: #df5c41;
+    color: #df5c41;
+    background: #fff7f4;
+}
+
+.admin-page-link.is-current {
     border-color: #df5c41;
     color: #ffffff;
     background: #df5c41;
+}
+
+.admin-page-link.is-disabled {
+    color: #b7bec7;
+    background: #f7f8fa;
+}
+
+.admin-page-ellipsis {
+    display: inline-flex;
+    min-width: 24px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    color: #778291;
 }
 
 .admin-detail-heading {
@@ -874,6 +944,14 @@
         flex-direction: column;
     }
 
+    .order-sort-filter {
+        width: 100%;
+    }
+
+    .order-sort-filter .filter-select {
+        flex: 1;
+    }
+
     .admin-list-toolbar .status-tabs {
         width: 100%;
     }
@@ -898,6 +976,20 @@
     .admin-form-grid {
         grid-template-columns: 1fr;
         gap: 15px;
+    }
+
+    .admin-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px;
+    }
+
+    .admin-pagination nav {
+        margin-left: 0;
+    }
+
+    .admin-page-list {
+        flex-wrap: wrap;
     }
 
     .admin-form-panel h1 {

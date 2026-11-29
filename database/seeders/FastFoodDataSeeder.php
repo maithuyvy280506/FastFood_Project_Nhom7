@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Order;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -9,12 +10,27 @@ use Illuminate\Support\Facades\Hash;
 
 class FastFoodDataSeeder extends Seeder
 {
+    private function readJsonData(string $fileName): array
+    {
+        $path = storage_path('app/json_data/'.$fileName);
+
+        if (! is_file($path)) {
+            $this->command?->warn('Không tìm thấy dữ liệu mẫu: storage/app/json_data/'.$fileName);
+
+            return [];
+        }
+
+        $data = json_decode(file_get_contents($path), true);
+
+        return is_array($data) ? $data : [];
+    }
+
     public function run()
     {
         // ---------------------------------------------------------
         // 1. ĐỔ DỮ LIỆU TÀI KHOẢN (Bảng users có timestamps)
         // ---------------------------------------------------------
-        $staffData = json_decode(file_get_contents(storage_path('app/json_data/users.json')), true);
+        $staffData = $this->readJsonData('users.json');
         foreach ($staffData as $user) {
             DB::table('users')->insert([
                 'name' => $user['fullName'],
@@ -29,7 +45,7 @@ class FastFoodDataSeeder extends Seeder
             ]);
         }
 
-        $customerData = json_decode(file_get_contents(storage_path('app/json_data/customers.json')), true);
+        $customerData = $this->readJsonData('customers.json');
         foreach ($customerData as $customer) {
             DB::table('users')->insert([
                 'name' => $customer['fullName'],
@@ -48,7 +64,7 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         // 2. ĐỔ DỮ LIỆU DANH MỤC & SẢN PHẨM (Không có timestamps)
         // ---------------------------------------------------------
-        $foodsData = json_decode(file_get_contents(storage_path('app/json_data/foods.json')), true);
+        $foodsData = $this->readJsonData('foods.json');
 
         $categories = collect($foodsData)->pluck('category')->unique()->values();
         $categoryMap = [];
@@ -79,7 +95,7 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         // 3. ĐỔ DỮ LIỆU KHUYẾN MÃI (Bảng promotions có timestamps)
         // ---------------------------------------------------------
-        $promosData = json_decode(file_get_contents(storage_path('app/json_data/promotions.json')), true);
+        $promosData = $this->readJsonData('promotions.json');
         foreach ($promosData as $promo) {
             $type = 1;
             $val = 0;
@@ -118,7 +134,7 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         // 4. ĐỔ DỮ LIỆU BANNERS
         // ---------------------------------------------------------
-        $bannersData = json_decode(file_get_contents(storage_path('app/json_data/banners.json')), true);
+        $bannersData = $this->readJsonData('banners.json');
         foreach ($bannersData as $banner) {
             DB::table('banners')->insert([
                 'image' => $banner['bannerUrl'],
@@ -129,7 +145,7 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         // 5. ĐỔ DỮ LIỆU ORDERS VÀ ORDER_DETAILS (Từ orders.json)
         // ---------------------------------------------------------
-        $ordersData = json_decode(file_get_contents(storage_path('app/json_data/orders.json')), true);
+        $ordersData = $this->readJsonData('orders.json');
         foreach ($ordersData as $order) {
             $userId = DB::table('users')->where('role', 0)->value('id_user') ?? 1;
 
@@ -138,16 +154,16 @@ class FastFoodDataSeeder extends Seeder
             $discountAmount = is_array($order['discountAmount']) ? ($order['discountAmount']['$numberDecimal'] ?? 0) : $order['discountAmount'];
             $shippingFee = is_array($order['deliveryFee']) ? ($order['deliveryFee']['$numberDecimal'] ?? 0) : $order['deliveryFee'];
 
-            // Trạng thái đơn hàng (ví dụ: 'Đã giao' -> 1, 'Đã hủy' -> 2, mặc định chờ xác nhận -> 0)
+            // Giữ mã cũ: 1 Đã giao, 2 Đã hủy; mã mới: 4 Đang chuẩn bị, 5 Đang giao.
             $status = 0;
             if ($order['status'] === 'Đang chuẩn bị') {
-                $status = 1;
+                $status = Order::STATUS_PREPARING;
             } elseif ($order['status'] === 'Đang giao') {
-                $status = 2;
+                $status = Order::STATUS_DELIVERING;
             } elseif ($order['status'] === 'Đã giao' || $order['status'] === 'Hoàn thành') {
-                $status = 3;
+                $status = Order::STATUS_DELIVERED;
             } elseif ($order['status'] === 'Đã hủy') {
-                $status = 4;
+                $status = Order::STATUS_CANCELLED;
             }
 
             // Phương thức thanh toán (ví dụ: COD -> 1, Chuyển khoản -> 2)
@@ -156,12 +172,10 @@ class FastFoodDataSeeder extends Seeder
                 $method = 2;
             }
 
-            $orderCreatedAt = isset($order['createdAt'])
-                ? Carbon::parse($order['createdAt'])
-                : Carbon::now();
-            $orderUpdatedAt = isset($order['updatedAt'])
-                ? Carbon::parse($order['updatedAt'])
-                : $orderCreatedAt;
+            $orderCreatedAt = $this->parseDateField($order, ['createdAt', 'orderDate', 'created_at'])
+                ?? Carbon::now();
+            $orderUpdatedAt = $this->parseDateField($order, ['updatedAt', 'updated_at'])
+                ?? $orderCreatedAt;
 
             // Insert vào bảng orders
             $orderId = DB::table('orders')->insertGetId([
@@ -205,5 +219,21 @@ class FastFoodDataSeeder extends Seeder
         }
 
         $this->command->info('Đã seed thành công toàn bộ dữ liệu');
+    }
+
+    private function parseDateField(array $data, array $fields): ?Carbon
+    {
+        foreach ($fields as $field) {
+            $value = $data[$field] ?? null;
+            if (is_array($value)) {
+                $value = $value['$date'] ?? null;
+            }
+
+            if (is_string($value) && $value !== '') {
+                return Carbon::parse($value);
+            }
+        }
+
+        return null;
     }
 }

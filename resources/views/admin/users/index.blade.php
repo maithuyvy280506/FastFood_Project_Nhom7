@@ -14,9 +14,9 @@
             <h1>DANH SÁCH NHÂN VIÊN</h1>
             <a href="{{ route('admin.users.create') }}" class="admin-button"><i class="fa-solid fa-plus"></i> Thêm nhân viên</a>
             <div class="status-tabs">
-                <button type="button" class="status-tab is-active">Tất cả</button>
-                <button type="button" class="status-tab">Active</button>
-                <button type="button" class="status-tab">Inactive</button>
+                <a href="{{ route('admin.users.index') }}" class="status-tab {{ $activeStatus === null ? 'is-active' : '' }}" @if($activeStatus === null) aria-current="page" @endif>Tất cả</a>
+                <a href="{{ route('admin.users.index', ['status' => 'active']) }}" class="status-tab {{ $activeStatus === 'active' ? 'is-active' : '' }}" @if($activeStatus === 'active') aria-current="page" @endif>Active</a>
+                <a href="{{ route('admin.users.index', ['status' => 'inactive']) }}" class="status-tab {{ $activeStatus === 'inactive' ? 'is-active' : '' }}" @if($activeStatus === 'inactive') aria-current="page" @endif>Inactive</a>
             </div>
         </div>
         <div class="admin-table-scroll">
@@ -40,6 +40,8 @@
                                         @csrf
                                         <button type="submit" class="action-button {{ $user->status ? 'action-lock' : 'action-unlock' }}">{{ $user->status ? 'Khóa' : 'Mở' }}</button>
                                     </form>
+                                @else
+                                    <span>—</span>
                                 @endif
                             </td>
                         </tr>
@@ -49,7 +51,10 @@
                 </tbody>
             </table>
         </div>
-        <div class="admin-pagination"><span>{{ $users->count() }} nhân viên</span></div>
+        <div class="admin-pagination">
+            <span>Tổng {{ $users->total() }} nhân viên</span>
+            {{ $users->withQueryString()->links('admin.pagination') }}
+        </div>
     </section>
 </div>
 @endsection

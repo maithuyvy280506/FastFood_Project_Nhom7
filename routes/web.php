@@ -136,15 +136,18 @@ Route::middleware('admin')->group(function () {
     Route::get('/admin/customers', [AdminPageController::class, 'customers'])
         ->name('admin.customers.index');
 
+    Route::post('/admin/customers/{id}/toggle-status', [AdminPageController::class, 'toggleCustomerStatus'])
+        ->name('admin.customers.toggle-status');
+
     // -------------------- QUẢN LÝ ĐƠN HÀNG --------------------
 
     Route::get('/admin/orders', [AdminPageController::class, 'orders'])
         ->name('admin.orders.index');
 
-    Route::get('/admin/orders/{order}', [AdminPageController::class, 'showOrder'])
+    Route::get('/admin/orders/{id}', [AdminPageController::class, 'showOrder'])
         ->name('admin.orders.show');
 
-    Route::patch('/admin/orders/{order}/status', [AdminPageController::class, 'updateOrderStatus'])
+    Route::match(['PATCH', 'POST'], '/admin/orders/{order}/status', [AdminPageController::class, 'updateOrderStatus'])
         ->name('admin.orders.update-status');
 
     // -------------------- QUẢN LÝ TÀI KHOẢN --------------------
@@ -158,7 +161,7 @@ Route::middleware('admin')->group(function () {
     Route::get('/admin/users/{id}/edit', [AdminUserController::class, 'edit'])
         ->name('admin.users.edit');
 
-    Route::patch('/admin/users/{id}', [AdminUserController::class, 'update'])
+    Route::match(['PATCH', 'PUT'], '/admin/users/{id}', [AdminUserController::class, 'update'])
         ->name('admin.users.update');
 
     Route::post('/admin/users', [AdminUserController::class, 'store'])

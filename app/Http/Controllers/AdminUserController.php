@@ -4,20 +4,39 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class AdminUserController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::query()
-            ->whereIn('role', [1, 2])
-            ->orderBy('name')
-            ->get();
+        $status = $request->query('status');
+        abort_if(
+            $status !== null && (! is_string($status) || ! in_array($status, ['active', 'inactive'], true)),
+            400,
+            'Trạng thái nhân viên không hợp lệ.'
+        );
 
-        return view('admin.users.index', compact('users'));
+        $usersQuery = User::query()
+            ->whereIn('role', [1, 2])
+            ->orderBy('name');
+
+        if ($status === 'active') {
+            $usersQuery->where('status', 1);
+        } elseif ($status === 'inactive') {
+            $usersQuery->where('status', 0);
+        }
+
+        $users = $usersQuery
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.users.index', [
+            'users' => $users,
+            'activeStatus' => $status,
+        ]);
     }
 
     public function create(): View
@@ -36,7 +55,7 @@ class AdminUserController extends Controller
         return view('admin.users.edit', compact('user'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -70,6 +89,7 @@ class AdminUserController extends Controller
             'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id_user, 'id_user')],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['nullable', 'string', 'min:6'],
+            'status' => ['sometimes', 'required', 'in:0,1'],
         ]);
 
         $user->name = $validated['name'];
@@ -80,6 +100,10 @@ class AdminUserController extends Controller
             $user->password = $validated['password'];
         }
 
+        if (array_key_exists('status', $validated)) {
+            $user->status = (int) $validated['status'];
+        }
+
         $user->save();
 
         return redirect()
@@ -87,7 +111,7 @@ class AdminUserController extends Controller
             ->with('success', 'Cập nhật thông tin nhân viên thành công!');
     }
 
-    public function toggleStatus($id)
+    public function toggleStatus(int $id): RedirectResponse
     {
         $user = User::query()
             ->where('role', 2)
