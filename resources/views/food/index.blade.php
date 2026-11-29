@@ -9,8 +9,7 @@
     $isAdmin = ($currentRole == 1 || strtolower($currentRole) === 'admin');
 
     // Lấy banner từ Controller truyền qua biến $dbBanners
-    $dbBanners = $dbBanners ?? null;
-    $banners = ($dbBanners && count($dbBanners) > 0) ? $dbBanners : [
+    $banners = $dbBanners ?? [
         "https://intphcm.com/data/upload/poster-tra-sua-dac-sac.jpg",
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR03s-glNZWJrtSzIFiV7F_bkyWtsAqhfhEiHoGzLWF_jIFErBcpJHAiko&s=10",
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZHwHt-FZuhlg8cIdDZwqSYFhBE5i3LJ3qcGYqgH7hYuyJtw0-np-u4PLK&s=10",
@@ -20,10 +19,9 @@
 
     $totalBanners = count($banners);
     $trackWidth = ($totalBanners * 100) . "%";
-    $slideWidth = (100.0 / $totalBanners) . "%";
+    $slideWidth = $totalBanners > 0 ? (100.0 / $totalBanners) . "%" : "0%";
 
-    // Lọc danh sách món ăn đang Flash Sale (is_active / isFlashSale)
-    $flashSaleFoods = collect($foods ?? [])->where('isFlashSale', true);
+    $flashSaleFoods = collect($flashSaleFoods ?? []);
 @endphp
 
 <style>
@@ -265,7 +263,7 @@
 @if (count($flashSaleFoods) > 0)
     <div class="section-title-bar">
         <div><i class="fa-solid fa-bolt"></i> Flash Sale Trong</div>
-        <div class="countdown-timer">
+        <div class="countdown-timer" data-end="{{ $flashSaleEndTime }}">
             <span>Kết thúc sau:</span>
             <span class="countdown-box" id="hours">00</span> :
             <span class="countdown-box" id="minutes">00</span> :
@@ -278,6 +276,11 @@
             <div class="food-card">
                 <span class="badge-flashsale">
                     Flash Sale
+                    @if ($item->flash_sale_type === 1)
+                        - {{ $item->flash_sale_value }}%
+                    @else
+                        - {{ number_format($item->flash_sale_value, 0, ',', '.') }}đ
+                    @endif
                 </span>
 
                 <a href="{{ url('/foods/' . $item->id_product) }}">
@@ -300,7 +303,7 @@
                         <div>
                             @php
                                 $basePrice = $item->price;
-                                $finalPrice = $basePrice; 
+                                $finalPrice = $item->currentPrice();
                             @endphp
                             <span class="old-price">{{ number_format($basePrice, 0, ',', '.') }}đ</span>
                             <span class="food-price">{{ number_format($finalPrice, 0, ',', '.') }}đ</span>
@@ -344,7 +347,10 @@
 
                 <div class="price-row">
                     <div>
-                        <span class="food-price">{{ number_format($item->price, 0, ',', '.') }}đ</span>
+                        @if ($item->isFlashSaleActive())
+                            <span class="old-price">{{ number_format($item->price, 0, ',', '.') }}đ</span>
+                        @endif
+                        <span class="food-price">{{ number_format($item->currentPrice(), 0, ',', '.') }}đ</span>
                     </div>
 
                     @if ($item->is_active == 1)
@@ -371,7 +377,7 @@
 
     function checkAdminAndGoToCart(cartUrl) {
         if (isAdminUser) {
-            alert("Vui lòng đăng nhập tài khoản khách hàng để thực hiện.");
+            showSiteToast("Vui lòng đăng nhập tài khoản khách hàng để thực hiện.", 'info');
             return;
         }
         window.location.href = cartUrl;
@@ -393,7 +399,7 @@
     // Thêm món ăn nhanh vào giỏ hàng qua AJAX
     $(document).on('click', '.btn-add-quick', function () {
         if (isAdminUser) {
-            alert("Vui lòng đăng nhập tài khoản khách hàng để thực hiện.");
+            showSiteToast("Vui lòng đăng nhập tài khoản khách hàng để thực hiện.", 'info');
             return;
         }
 
@@ -410,15 +416,30 @@
             success: function (res) {
                 if (res.success) {
                     $('#cartCountBadge').text(res.totalCount);
-                    alert(res.message);
+                    showSiteToast(res.message);
                 } else {
-                    alert(res.message);
+                    showSiteToast(res.message, 'error');
                 }
             },
             error: function () {
-                alert("Có lỗi xảy ra khi thêm vào giỏ hàng!");
+                showSiteToast("Có lỗi xảy ra khi thêm vào giỏ hàng!", 'error');
             }
         });
     });
+
+    var countdown = document.querySelector('.countdown-timer[data-end]');
+    if (countdown) {
+        var saleEndTime = new Date(countdown.dataset.end).getTime();
+
+        function updateFlashSaleCountdown() {
+            var remainingSeconds = Math.max(0, Math.floor((saleEndTime - Date.now()) / 1000));
+            document.getElementById('hours').textContent = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(remainingSeconds % 60).padStart(2, '0');
+        }
+
+        updateFlashSaleCountdown();
+        window.setInterval(updateFlashSaleCountdown, 1000);
+    }
 </script>
 @endsection

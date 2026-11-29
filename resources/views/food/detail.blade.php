@@ -9,6 +9,7 @@
     $statusBg = ($isActive == 1) ? "#e8f8f5" : "#f8f9f9";
     $statusColor = ($isActive == 1) ? "#2ecc71" : "#999";
     $statusText = ($isActive == 1) ? "Đang bán" : "Tạm ngưng";
+    $currentPrice = $food->currentPrice();
 
     // Giải mã JSON các biến thể / options nếu có trong cơ sở dữ liệu MySQL
     $variants = is_string($food->variants) ? json_decode($food->variants, true) : $food->variants;
@@ -35,9 +36,14 @@
                 <!-- Tên món ăn -->
                 <h1 style="font-size: 22px; font-weight: bold; color: #333; margin-bottom: 8px;">{{ $food->name }}</h1>
 
-                <!-- Giá cơ bản -->
+                @if ($food->isFlashSaleActive())
+                    <div style="font-size:13px;color:#a4b0be;text-decoration:line-through;">
+                        {{ number_format($food->price, 0, ',', '.') }}đ
+                    </div>
+                    <span class="badge-flashsale" style="position:static;display:inline-block;margin-bottom:6px;">Flash Sale</span>
+                @endif
                 <div style="font-size: 20px; color: #e74c3c; font-weight: 900; margin-bottom: 12px;">
-                    {{ number_format($food->price, 0, ',', '.') }}đ
+                    {{ number_format($currentPrice, 0, ',', '.') }}đ
                 </div>
 
                 <!-- Các biến thể / Topping nếu có -->
@@ -91,8 +97,8 @@
         var isLoggedIn = @json(session('user_email') || session('user_name') ? 'true' : 'false');
 
         if (isLoggedIn === "false") {
-            alert("Vui lòng đăng nhập để thêm món vào giỏ hàng!");
-            window.location.href = "{{ url('/login') }}";
+            showSiteToast("Vui lòng đăng nhập để thêm món vào giỏ hàng!", 'info');
+            setTimeout(() => window.location.href = "{{ url('/login') }}", 1200);
             return;
         }
 
@@ -121,7 +127,7 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert(data.message);
+                showSiteToast(data.message);
 
                 let cartCountElement = document.getElementById('cart-count');
                 if (cartCountElement) {
@@ -133,12 +139,12 @@
                     badgeElem.innerText = data.totalCount;
                 }
             } else {
-                alert(data.message);
+                showSiteToast(data.message, 'error');
             }
         })
         .catch(error => {
             console.log("Error:", error);
-            alert("Đã xảy ra lỗi kết nối với server!");
+            showSiteToast("Đã xảy ra lỗi kết nối với server!", 'error');
         });
     }
 </script>

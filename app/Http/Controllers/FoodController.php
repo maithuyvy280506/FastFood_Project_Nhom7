@@ -2,37 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Banner;
+use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB; 
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class FoodController extends Controller
 {
     public function index(Request $request)
     {
-        // 1. Khởi tạo Query Builder
-        $query = DB::table('products');
+        $query = Product::query();
 
-        // 2. Lọc theo danh mục (Category)
-        if ($request->has('category') && $request->category != '') {
-            $query->where('id_category', $request->category); 
+        if ($request->filled('category')) {
+            $query->where('id_category', $request->input('category'));
         }
 
-        // 3. Tìm kiếm gần đúng (Search)
-        if ($request->has('search') && $request->search != '') {
-            $keyword = $request->search;
-            $query->where('name', 'like', '%' . $keyword . '%'); 
+        if ($request->filled('search')) {
+            $keyword = $request->input('search');
+            $query->where('name', 'like', '%'.$keyword.'%');
         }
 
-        // 4. Thực thi truy vấn lấy dữ liệu
         $foods = $query->get();
-        return view('food.index', compact('foods'));
+        $flashSaleFoods = $foods
+            ->filter(fn (Product $product): bool => $product->isFlashSaleActive())
+            ->values();
+        $flashSaleEndTime = $flashSaleFoods->first()?->flash_sale_end_time?->toIso8601String();
+        $dbBanners = Banner::query()
+            ->where('status', 1)
+            ->orderBy('id_banner')
+            ->pluck('image')
+            ->map(fn (string $image): string => Str::startsWith($image, ['http://', 'https://'])
+                ? $image
+                : Storage::disk('public')->url($image))
+            ->all();
+
+        return view('food.index', compact('foods', 'dbBanners', 'flashSaleFoods', 'flashSaleEndTime'));
     }
 
-    public function showDetail($id)
+    public function showDetail(int $id)
     {
-        $food = DB::table('products')->where('id_product', $id)->first();
+        $food = Product::query()->find($id);
 
-        if (!$food) {
+        if (! $food) {
             abort(404, 'Không tìm thấy món ăn');
         }
 
