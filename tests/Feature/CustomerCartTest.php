@@ -101,6 +101,25 @@ class CustomerCartTest extends TestCase
         $this->assertDatabaseMissing('carts', ['id_cart' => $cartId]);
     }
 
+    public function test_customer_can_clear_their_cart_without_affecting_other_customers(): void
+    {
+        $customerId = $this->createCustomer(['CART10']);
+        $otherCustomerId = $this->createCustomer();
+        $cartId = $this->createCart($customerId, 50000);
+        $otherCartId = $this->createCart($otherCustomerId, 50000);
+
+        $this->withSession([
+            'user_id' => $customerId,
+            'user_role' => 0,
+            'cart_promotion_id' => 17,
+        ])->delete(route('cart.clear'))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('carts', ['id_cart' => $cartId]);
+        $this->assertDatabaseHas('carts', ['id_cart' => $otherCartId]);
+        $this->assertNull(session('cart_promotion_id'));
+    }
+
     public function test_customer_cannot_apply_a_voucher_they_have_not_saved(): void
     {
         $customerId = $this->createCustomer();

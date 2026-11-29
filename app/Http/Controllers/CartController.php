@@ -68,6 +68,17 @@ return back()->with('success', 'Đã cập nhật số lượng');
 return back()->with('success', 'Đã xóa món khỏi giỏ hàng');
     }
 
+    public function clear(): RedirectResponse
+    {
+        Cart::query()
+            ->where('id_user', (int) session('user_id'))
+            ->delete();
+
+        session()->forget('cart_promotion_id');
+
+        return back()->with('success', 'Đã xóa tất cả món khỏi giỏ hàng');
+    }
+
     public function applyPromotion(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate(['promotion_id' => ['nullable', 'integer', 'min:1']]);
@@ -78,7 +89,7 @@ return back()->with('success', 'Đã xóa món khỏi giỏ hàng');
                 return response()->json($this->cartJsonState($customer));
             }
 
-return back()->with('success', 'Đã bỏ áp dụng voucher');
+            return back()->with('success', 'Đã bỏ áp dụng voucher');
         }          $cartItems = Cart::query()->with('product')->where('id_user', $customer->id_user)->get();
         if ($cartItems->isEmpty()) {
             return $this->promotionFailure($request, 'Giỏ hàng đang trống');

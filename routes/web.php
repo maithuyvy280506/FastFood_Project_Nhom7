@@ -37,7 +37,18 @@ Route::get('/logout', [AuthController::class, 'logout']);
 
 Route::middleware('customer')->group(function () {
     Route::post('/customer/update-address', [AuthController::class, 'updateAddress'])
-    ->name('customer.update-address');
+        ->name('customer.update-address');
+
+    // -------------------- THÔNG TIN KHÁCH HÀNG --------------------
+
+    Route::get('/profile', [AuthController::class, 'profile'])
+        ->name('customer.profile');
+
+    Route::put('/profile', [AuthController::class, 'updateProfile'])
+        ->name('customer.profile.update');
+
+    Route::put('/profile/password', [AuthController::class, 'updatePassword'])
+        ->name('customer.profile.password.update');
 
     // -------------------- GIỎ HÀNG --------------------
 
@@ -122,7 +133,7 @@ Route::middleware('admin')->group(function () {
 
     // -------------------- KHÁCH HÀNG --------------------
 
-    Route::get('/admin/customers', [AdminUserController::class, 'customers'])
+    Route::get('/admin/customers', [AdminPageController::class, 'customers'])
         ->name('admin.customers.index');
 
     // -------------------- QUẢN LÝ ĐƠN HÀNG --------------------
@@ -147,9 +158,13 @@ Route::middleware('admin')->group(function () {
     Route::get('/admin/users/{id}/edit', [AdminUserController::class, 'edit'])
         ->name('admin.users.edit');
 
+    Route::patch('/admin/users/{id}', [AdminUserController::class, 'update'])
+        ->name('admin.users.update');
+
     Route::post('/admin/users', [AdminUserController::class, 'store'])
         ->name('admin.users.store');
 
     Route::post('/admin/users/{id}/toggle-status', [AdminUserController::class, 'toggleStatus'])
         ->name('admin.users.toggle-status');
+
 });
