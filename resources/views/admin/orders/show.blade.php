@@ -78,7 +78,7 @@
                 <dl>
                     <div>
                         <dt>Trạng thái:</dt>
-                        <dd><span class="status-pill status-preparing">{{ $statusLabel }}</span></dd>
+                        <dd><span class="status-pill {{ $statusClass }}">{{ $statusLabel }}</span></dd>
                     </div>
                     <div>
                         <dt>Ngày đặt:</dt>

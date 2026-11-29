@@ -58,7 +58,7 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'phone' => 'nullable|string|max:10',
+            'phone' => 'nullable|digits:10',
             'password' => 'required|string|min:6',
         ]);
 
@@ -90,7 +90,7 @@ class AdminUserController extends Controller
                 'max:255',
                 'unique:users,email,'.$id.',id_user',
             ],
-            'phone' => 'nullable|string|max:10',
+            'phone' => 'nullable|digits:10',
             'status' => 'required|in:0,1',
         ]);
 

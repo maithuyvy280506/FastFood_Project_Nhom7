@@ -5,6 +5,9 @@
     @if(session('success'))
         <div class="admin-alert">{{ session('success') }}</div>
     @endif
+    @if(session('error'))
+        <div class="admin-alert admin-alert-error">{{ session('error') }}</div>
+    @endif
 
     <section class="admin-panel table-panel">
         <div class="admin-list-toolbar">
@@ -24,10 +27,10 @@
                     $statusTabs = [
                         ['value' => null, 'label' => 'Tất cả'],
                         ['value' => 0, 'label' => 'Chờ xác nhận'],
-                        ['value' => 1, 'label' => 'Đang chuẩn bị'],
-                        ['value' => 2, 'label' => 'Đang giao'],
-                        ['value' => 3, 'label' => 'Hoàn thành'],
-                        ['value' => 4, 'label' => 'Đã hủy'],
+                        ['value' => 4, 'label' => 'Đang chuẩn bị'],
+                        ['value' => 5, 'label' => 'Đang giao'],
+                        ['value' => 1, 'label' => 'Đã giao'],
+                        ['value' => 2, 'label' => 'Đã hủy'],
                     ];
                 @endphp
                 @foreach($statusTabs as $statusTab)
@@ -66,22 +69,10 @@
                 <tbody>
                     @foreach($orders as $order)
                         @php
-                            $statusLabels = [
-                                0 => 'Chờ xác nhận',
-                                1 => 'Đang chuẩn bị',
-                                2 => 'Đang giao',
-                                3 => 'Hoàn thành',
-                                4 => 'Đã hủy',
-                            ];
-                            $statusLabel = $statusLabels[(int) $order->status] ?? 'Chờ xác nhận';
-                            $statusClass = match ((int) $order->status) {
-                                1 => 'status-preparing',
-                                2 => 'status-delivering',
-                                3 => 'status-delivered',
-                                4 => 'status-cancelled',
-                                default => 'status-pending',
-                            };
+                            $statusLabel = $orderStatusLabels[(int) $order->status] ?? 'Không xác định';
+                            $statusClass = $orderStatusClasses[(int) $order->status] ?? 'status-unknown';
                             $orderCode = 'DH'.str_pad((string) $order->id_order, 3, '0', STR_PAD_LEFT);
+                            $isFinalStatus = in_array((int) $order->status, $finalOrderStatuses, true);
                         @endphp
                         <tr>
                             <td><strong class="accent-text">{{ $orderCode }}</strong></td>
@@ -92,17 +83,21 @@
                             <td><strong>{{ number_format((int) $order->total_price, 0, ',', '.') }} đ</strong></td>
                             <td><span class="status-pill {{ $statusClass }}">{{ $statusLabel }}</span></td>
                             <td class="order-actions">
-                                <form action="{{ route('admin.orders.update-status', $order->id_order) }}" method="POST">
-                                    @csrf
-                                    <select name="status" class="admin-input status-select" aria-label="Trạng thái đơn {{ $orderCode }}">
-                                        @foreach($orderStatuses as $statusValue => $statusName)
-                                            <option value="{{ $statusValue }}" @selected((int) $order->status === $statusValue)>
-                                                {{ $statusName }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="admin-button">Lưu</button>
-                                </form>
+                                @if($isFinalStatus)
+                                    <span class="order-status-locked">Không thể đổi trạng thái</span>
+                                @else
+                                    <form action="{{ route('admin.orders.update-status', $order->id_order) }}" method="POST">
+                                        @csrf
+                                        <select name="status" class="admin-input status-select" aria-label="Trạng thái đơn {{ $orderCode }}">
+                                            @foreach($orderStatuses as $statusValue => $statusName)
+                                                <option value="{{ $statusValue }}" @selected((int) $order->status === $statusValue)>
+                                                    {{ $statusName }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit" class="admin-button">Lưu</button>
+                                    </form>
+                                @endif
                                 <a class="icon-button" href="{{ route('admin.orders.show', $order->id_order) }}" aria-label="Xem chi tiết {{ $orderCode }}">
                                     <i class="fa-regular fa-eye"></i>
                                 </a>

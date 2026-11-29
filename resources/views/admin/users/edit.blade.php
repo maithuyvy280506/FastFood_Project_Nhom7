@@ -21,15 +21,14 @@
                     <input class="admin-input" type="text" name="name" value="{{ old('name', $user->name) }}" maxlength="255" required>
                 </label>
                 <label>SĐT
-                    <input class="admin-input" type="tel" name="phone" value="{{ old('phone', $user->phone) }}" maxlength="30">
+                    <input class="admin-input" type="tel" inputmode="numeric" name="phone" value="{{ old('phone', $user->phone) }}" minlength="10" maxlength="10" pattern="[0-9]{10}">
                 </label>
                 <label>Email
                     <input class="admin-input" type="email" name="email" value="{{ old('email', $user->email) }}" maxlength="255" required>
                 </label>
                 <label>Vai trò
-                    <select class="admin-input" disabled>
-                        <option>Nhân viên/Admin</option>
-                    </select>
+                    <input type="text" class="admin-input" value="Nhân viên" readonly style="background-color: #f3f4f6; cursor: not-allowed;" />
+                    <input type="hidden" name="Role" value="Staff" />
                 </label>
                 <label>Trạng thái
                     <select class="admin-input" name="status" required>

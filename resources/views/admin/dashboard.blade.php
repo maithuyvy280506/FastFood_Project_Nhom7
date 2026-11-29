@@ -3,7 +3,7 @@
 @section('content')
 <div class="admin-page admin-dashboard">
     <section class="admin-panel dashboard-toolbar">
-        <h1>TỔNG QUAN QUẢN LÝ</h1>
+        <h1>TỔNG QUAN QUẢN LÝ (Trang Mẫu)</h1>
         <form class="dashboard-date-filter">
             <label for="date-from">Từ</label>
             <input id="date-from" type="date" value="2026-10-10">

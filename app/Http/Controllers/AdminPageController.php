@@ -10,17 +10,37 @@ use Illuminate\Support\Facades\DB;
 
 class AdminPageController extends Controller
 {
-    private const ORDER_STATUSES = [
+    private const ORDER_STATUS_OPTIONS = [
         0 => 'Chờ xác nhận',
-        1 => 'Đang chuẩn bị',
-        2 => 'Đang giao',
-        3 => 'Hoàn thành',
-        4 => 'Đã hủy',
+        4 => 'Đang chuẩn bị',
+        5 => 'Đang giao',
+        1 => 'Đã giao',
+        2 => 'Đã hủy',
     ];
+
+    private const ORDER_STATUS_LABELS = [
+        0 => 'Chờ xác nhận',
+        1 => 'Đã giao',
+        2 => 'Đã hủy',
+        3 => 'Đã giao',
+        4 => 'Đang chuẩn bị',
+        5 => 'Đang giao',
+    ];
+
+    private const ORDER_STATUS_CLASSES = [
+        0 => 'status-pending',
+        4 => 'status-preparing',
+        5 => 'status-delivering',
+        1 => 'status-delivered',
+        2 => 'status-cancelled',
+        3 => 'status-delivered',
+    ];
+
+    private const FINAL_ORDER_STATUSES = [1, 2, 3];
 
     private function orderStatusLabel(int $status): string
     {
-        return self::ORDER_STATUSES[$status] ?? 'Chờ xác nhận';
+        return self::ORDER_STATUS_LABELS[$status] ?? 'Không xác định';
     }
 
     public function dashboard(): View
@@ -55,7 +75,7 @@ class AdminPageController extends Controller
     {
         $status = $request->query('status');
         abort_if(
-            $status !== null && (! is_string($status) || ! array_key_exists($status, self::ORDER_STATUSES)),
+            $status !== null && (! is_string($status) || ! array_key_exists($status, self::ORDER_STATUS_OPTIONS)),
             400,
             'Trạng thái đơn hàng không hợp lệ.'
         );
@@ -66,7 +86,11 @@ class AdminPageController extends Controller
         $ordersQuery = DB::table('orders');
 
         if ($status !== null) {
-            $ordersQuery->where('status', (int) $status);
+            if (in_array((int) $status, [1, 3], true)) {
+                $ordersQuery->whereIn('status', [1, 3]);
+            } else {
+                $ordersQuery->where('status', (int) $status);
+            }
         }
 
         if ($sort === 'highest') {
@@ -82,7 +106,10 @@ class AdminPageController extends Controller
 
         return view('admin.orders.index', [
             'orders' => $orders,
-            'orderStatuses' => self::ORDER_STATUSES,
+            'orderStatuses' => self::ORDER_STATUS_OPTIONS,
+            'orderStatusLabels' => self::ORDER_STATUS_LABELS,
+            'orderStatusClasses' => self::ORDER_STATUS_CLASSES,
+            'finalOrderStatuses' => self::FINAL_ORDER_STATUSES,
             'activeStatus' => $status,
             'sort' => $sort,
         ]);
@@ -116,6 +143,7 @@ class AdminPageController extends Controller
             'order' => $order,
             'orderCode' => 'DH'.str_pad((string) $order->id_order, 3, '0', STR_PAD_LEFT),
             'statusLabel' => $this->orderStatusLabel((int) $order->status),
+            'statusClass' => self::ORDER_STATUS_CLASSES[(int) $order->status] ?? 'status-unknown',
             'items' => $items,
             'itemTotal' => $itemTotal,
         ]);
@@ -124,23 +152,36 @@ class AdminPageController extends Controller
     public function updateStatus(Request $request, int $id): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => 'required|integer|between:0,4',
+            'status' => 'required|integer|in:0,1,2,3,4,5',
         ]);
 
-        $order = DB::table('orders')
+        $updated = DB::table('orders')
             ->where('id_order', $id)
-            ->first();
-
-        if (! $order) {
-            abort(404);
-        }
-
-        DB::table('orders')
-            ->where('id_order', $id)
+            ->whereNotIn('status', self::FINAL_ORDER_STATUSES)
             ->update([
                 'status' => (int) $validated['status'],
                 'updated_at' => now(),
             ]);
+
+        if ($updated === 0) {
+            $order = DB::table('orders')
+                ->where('id_order', $id)
+                ->first(['status']);
+
+            if (! $order) {
+                abort(404);
+            }
+
+            if (in_array((int) $order->status, self::FINAL_ORDER_STATUSES, true)) {
+                return redirect()
+                    ->route('admin.orders.index')
+                    ->with('error', 'Đơn đã giao hoặc đã hủy, không thể thay đổi trạng thái.');
+            }
+
+            if ((int) $order->status !== (int) $validated['status']) {
+                abort(409, 'Đơn hàng vừa được cập nhật. Vui lòng tải lại trang.');
+            }
+        }
 
         return redirect()
             ->route('admin.orders.index')

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AdminStaticPagesTest extends TestCase
@@ -84,7 +85,9 @@ class AdminStaticPagesTest extends TestCase
             ->assertSee('DANH SÁCH ĐƠN HÀNG')
             ->assertSee('Mai Thúy Vy')
             ->assertSee('219.000 đ')
-            ->assertSee('Đang chuẩn bị');
+            ->assertSee('Đã giao')
+            ->assertSee('Không thể đổi trạng thái')
+            ->assertDontSee('name="status"', false);
 
         $this->withSession(['user_role' => 1])
             ->get(route('admin.orders.show', $orderId))
@@ -93,7 +96,122 @@ class AdminStaticPagesTest extends TestCase
             ->assertSee('CHI TIẾT ĐƠN HÀNG:')
             ->assertSee('DANH SÁCH MÓN ĂN CẦN LÀM')
             ->assertSee('Cánh gà BBQ')
-            ->assertSee('140 Lê Trọng Tấn');
+            ->assertSee('140 Lê Trọng Tấn')
+            ->assertSee('status-pill status-delivered', false);
+    }
+
+    public function test_order_details_map_legacy_cancelled_and_completed_statuses(): void
+    {
+        $customer = User::create([
+            'name' => 'Customer',
+            'email' => 'customer@example.com',
+            'password' => 'secret123',
+            'role' => 0,
+            'status' => 1,
+        ]);
+
+        foreach ([
+            ['status' => 2, 'label' => 'Đã hủy', 'class' => 'status-cancelled'],
+            ['status' => 3, 'label' => 'Đã giao', 'class' => 'status-delivered'],
+        ] as $orderData) {
+            $orderId = DB::table('orders')->insertGetId([
+                'id_user' => $customer->id_user,
+                'customer_name' => 'Customer',
+                'customer_phone' => '0900000000',
+                'customer_address' => 'Địa chỉ test',
+                'id_promotion' => null,
+                'discount_amount' => 0,
+                'total_price' => 100000,
+                'note' => null,
+                'shipping_fee' => 15000,
+                'status' => $orderData['status'],
+                'method' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $this->withSession(['user_role' => 1])
+                ->get(route('admin.orders.show', $orderId))
+                ->assertOk()
+                ->assertSee($orderData['label'])
+                ->assertSee('status-pill '.$orderData['class'], false);
+        }
+    }
+
+    public function test_admin_cannot_change_an_order_with_a_legacy_completed_status(): void
+    {
+        $customer = User::create([
+            'name' => 'Customer',
+            'email' => 'customer@example.com',
+            'password' => 'secret123',
+            'role' => 0,
+            'status' => 1,
+        ]);
+        $orderId = DB::table('orders')->insertGetId([
+            'id_user' => $customer->id_user,
+            'customer_name' => 'Customer',
+            'customer_phone' => '0900000000',
+            'customer_address' => 'Địa chỉ test',
+            'id_promotion' => null,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'note' => null,
+            'shipping_fee' => 15000,
+            'status' => 3,
+            'method' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->withSession(['user_role' => 1])
+            ->post(route('admin.orders.update-status', $orderId), ['status' => 4])
+            ->assertRedirect(route('admin.orders.index'))
+            ->assertSessionHas('error', 'Đơn đã giao hoặc đã hủy, không thể thay đổi trạng thái.');
+
+        $this->assertDatabaseHas('orders', [
+            'id_order' => $orderId,
+            'status' => 3,
+        ]);
+    }
+
+    public function test_delivered_filter_includes_legacy_delivered_status_values(): void
+    {
+        $customer = User::create([
+            'name' => 'Customer',
+            'email' => 'customer@example.com',
+            'password' => 'secret123',
+            'role' => 0,
+            'status' => 1,
+        ]);
+
+        foreach ([
+            ['name' => 'Legacy Delivered', 'status' => 1],
+            ['name' => 'Previously Completed', 'status' => 3],
+            ['name' => 'Cancelled Order', 'status' => 2],
+        ] as $orderData) {
+            DB::table('orders')->insert([
+                'id_user' => $customer->id_user,
+                'customer_name' => $orderData['name'],
+                'customer_phone' => '0900000000',
+                'customer_address' => 'Địa chỉ test',
+                'id_promotion' => null,
+                'discount_amount' => 0,
+                'total_price' => 100000,
+                'note' => null,
+                'shipping_fee' => 15000,
+                'status' => $orderData['status'],
+                'method' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $this->withSession(['user_role' => 1])
+            ->get(route('admin.orders.index', ['status' => 1]))
+            ->assertOk()
+            ->assertSee('Legacy Delivered')
+            ->assertSee('Previously Completed')
+            ->assertDontSee('Cancelled Order');
     }
 
     public function test_order_list_renders_pagination_links_for_multiple_pages(): void
@@ -151,7 +269,7 @@ class AdminStaticPagesTest extends TestCase
         foreach ([
             ['name' => 'Pending Low', 'status' => 0, 'total' => 10000, 'created_at' => now()->subDay()],
             ['name' => 'Pending High', 'status' => 0, 'total' => 90000, 'created_at' => now()->subDays(2)],
-            ['name' => 'Preparing Order', 'status' => 1, 'total' => 50000, 'created_at' => now()],
+            ['name' => 'Preparing Order', 'status' => 4, 'total' => 50000, 'created_at' => now()],
         ] as $order) {
             DB::table('orders')->insert([
                 'id_user' => $customer->id_user,
@@ -209,6 +327,62 @@ class AdminStaticPagesTest extends TestCase
         ]);
 
         $this->withSession(['user_role' => 1])
+            ->post(route('admin.orders.update-status', $orderId), ['status' => 4])
+            ->assertRedirect(route('admin.orders.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('orders', [
+            'id_order' => $orderId,
+            'status' => 4,
+        ]);
+
+        $this->withSession(['user_role' => 1])
+            ->post(route('admin.orders.update-status', $orderId), ['status' => 5])
+            ->assertRedirect(route('admin.orders.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('orders', [
+            'id_order' => $orderId,
+            'status' => 5,
+        ]);
+
+        $this->withSession(['user_role' => 1])
+            ->post(route('admin.orders.update-status', $orderId), ['status' => 1])
+            ->assertRedirect(route('admin.orders.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('orders', [
+            'id_order' => $orderId,
+            'status' => 1,
+        ]);
+    }
+
+    public function test_admin_can_cancel_a_nonterminal_order(): void
+    {
+        $customer = User::create([
+            'name' => 'Customer',
+            'email' => 'customer@example.com',
+            'password' => 'secret123',
+            'role' => 0,
+            'status' => 1,
+        ]);
+        $orderId = DB::table('orders')->insertGetId([
+            'id_user' => $customer->id_user,
+            'customer_name' => 'Customer',
+            'customer_phone' => '0900000000',
+            'customer_address' => 'Địa chỉ test',
+            'id_promotion' => null,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'note' => null,
+            'shipping_fee' => 15000,
+            'status' => 0,
+            'method' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->withSession(['user_role' => 1])
             ->post(route('admin.orders.update-status', $orderId), ['status' => 2])
             ->assertRedirect(route('admin.orders.index'))
             ->assertSessionHas('success');
@@ -217,6 +391,52 @@ class AdminStaticPagesTest extends TestCase
             'id_order' => $orderId,
             'status' => 2,
         ]);
+    }
+
+    #[DataProvider('terminalOrderStatuses')]
+    public function test_admin_cannot_change_a_terminal_order_status(int $status): void
+    {
+        $customer = User::create([
+            'name' => 'Customer',
+            'email' => 'customer@example.com',
+            'password' => 'secret123',
+            'role' => 0,
+            'status' => 1,
+        ]);
+        $orderId = DB::table('orders')->insertGetId([
+            'id_user' => $customer->id_user,
+            'customer_name' => 'Customer',
+            'customer_phone' => '0900000000',
+            'customer_address' => 'Địa chỉ test',
+            'id_promotion' => null,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+            'note' => null,
+            'shipping_fee' => 15000,
+            'status' => $status,
+            'method' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->withSession(['user_role' => 1])
+            ->post(route('admin.orders.update-status', $orderId), ['status' => 4])
+            ->assertRedirect(route('admin.orders.index'))
+            ->assertSessionHas('error', 'Đơn đã giao hoặc đã hủy, không thể thay đổi trạng thái.');
+
+        $this->assertDatabaseHas('orders', [
+            'id_order' => $orderId,
+            'status' => $status,
+        ]);
+    }
+
+    public static function terminalOrderStatuses(): array
+    {
+        return [
+            'delivered' => [1],
+            'cancelled' => [2],
+            'legacy completed' => [3],
+        ];
     }
 
     public function test_order_status_validation_rejects_invalid_value(): void

@@ -49,6 +49,46 @@ class AdminUserManagementTest extends TestCase
         ));
     }
 
+    public function test_staff_forms_limit_phone_to_ten_digits(): void
+    {
+        $staff = User::create([
+            'name' => 'Staff Member',
+            'email' => 'staff@example.com',
+            'password' => 'secret123',
+            'phone' => '0900000000',
+            'role' => 1,
+            'status' => 1,
+        ]);
+
+        $this->withSession(['user_role' => 1])
+            ->get(route('admin.users.create'))
+            ->assertOk()
+            ->assertSee('maxlength="10"', false)
+            ->assertSee('pattern="[0-9]{10}"', false);
+
+        $this->withSession(['user_role' => 1])
+            ->get(route('admin.users.edit', $staff->id_user))
+            ->assertOk()
+            ->assertSee('maxlength="10"', false)
+            ->assertSee('pattern="[0-9]{10}"', false);
+    }
+
+    public function test_admin_cannot_create_staff_with_phone_not_exactly_ten_digits(): void
+    {
+        $this->withSession(['user_role' => 1])
+            ->from(route('admin.users.create'))
+            ->post(route('admin.users.store'), [
+                'name' => 'Staff Member',
+                'email' => 'staff@example.com',
+                'phone' => '090123456',
+                'password' => 'secret123',
+            ])
+            ->assertRedirect(route('admin.users.create'))
+            ->assertSessionHasErrors('phone');
+
+        $this->assertDatabaseMissing('users', ['email' => 'staff@example.com']);
+    }
+
     public function test_staff_list_does_not_include_customer_accounts(): void
     {
         User::create([
@@ -228,6 +268,34 @@ class AdminUserManagementTest extends TestCase
             'phone' => '0912345678',
             'role' => 1,
             'status' => 0,
+        ]);
+    }
+
+    public function test_admin_cannot_update_staff_with_phone_not_exactly_ten_digits(): void
+    {
+        $staff = User::create([
+            'name' => 'Staff Member',
+            'email' => 'staff@example.com',
+            'password' => 'secret123',
+            'phone' => '0900000000',
+            'role' => 1,
+            'status' => 1,
+        ]);
+
+        $this->withSession(['user_role' => 1])
+            ->from(route('admin.users.edit', $staff->id_user))
+            ->put(route('admin.users.update', $staff->id_user), [
+                'name' => 'Staff Member',
+                'email' => 'staff@example.com',
+                'phone' => '09123456789',
+                'status' => 1,
+            ])
+            ->assertRedirect(route('admin.users.edit', $staff->id_user))
+            ->assertSessionHasErrors('phone');
+
+        $this->assertDatabaseHas('users', [
+            'id_user' => $staff->id_user,
+            'phone' => '0900000000',
         ]);
     }
 

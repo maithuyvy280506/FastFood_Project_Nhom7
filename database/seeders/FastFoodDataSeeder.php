@@ -153,16 +153,16 @@ class FastFoodDataSeeder extends Seeder
             $discountAmount = is_array($order['discountAmount']) ? ($order['discountAmount']['$numberDecimal'] ?? 0) : $order['discountAmount'];
             $shippingFee = is_array($order['deliveryFee']) ? ($order['deliveryFee']['$numberDecimal'] ?? 0) : $order['deliveryFee'];
 
-            // Trạng thái: 0 Chờ xác nhận, 1 Đang chuẩn bị, 2 Đang giao, 3 Hoàn thành, 4 Đã hủy
+            // Giữ mã cũ: 1 Đã giao, 2 Đã hủy; mã mới: 4 Đang chuẩn bị, 5 Đang giao.
             $status = 0;
             if ($order['status'] === 'Đang chuẩn bị') {
-                $status = 1;
-            } elseif ($order['status'] === 'Đang giao') {
-                $status = 2;
-            } elseif ($order['status'] === 'Đã giao' || $order['status'] === 'Hoàn thành') {
-                $status = 3;
-            } elseif ($order['status'] === 'Đã hủy') {
                 $status = 4;
+            } elseif ($order['status'] === 'Đang giao') {
+                $status = 5;
+            } elseif ($order['status'] === 'Đã giao' || $order['status'] === 'Hoàn thành') {
+                $status = 1;
+            } elseif ($order['status'] === 'Đã hủy') {
+                $status = 2;
             }
 
             // Phương thức thanh toán (ví dụ: COD -> 1, Chuyển khoản -> 2)

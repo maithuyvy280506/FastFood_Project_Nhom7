@@ -328,6 +328,11 @@
     background: #fff0ef;
 }
 
+.status-unknown {
+    color: #596575;
+    background: #f3f5f7;
+}
+
 .dashboard-tops {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -481,6 +486,19 @@
     align-items: center;
     gap: 6px;
     margin: 0;
+}
+
+.order-status-locked {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    border-radius: 8px;
+    padding: 6px 9px;
+    color: #778291;
+    background: #f3f5f7;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 .status-select {
