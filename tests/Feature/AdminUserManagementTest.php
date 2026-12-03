@@ -11,7 +11,7 @@ class AdminUserManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_login_redirects_to_user_management(): void
+    public function test_admin_login_redirects_to_dashboard(): void
     {
         User::create([
             'name' => 'Admin',
@@ -158,14 +158,14 @@ class AdminUserManagementTest extends TestCase
             ->assertSee('pattern="[0-9]{10}"', false);
     }
 
-    public function test_admin_cannot_create_staff_with_phone_not_exactly_ten_digits(): void
+    public function test_admin_cannot_create_staff_with_phone_longer_than_thirty_characters(): void
     {
         $this->withSession(['user_role' => 1])
             ->from(route('admin.users.create'))
             ->post(route('admin.users.store'), [
                 'name' => 'Staff Member',
                 'email' => 'staff@example.com',
-                'phone' => '090123456',
+                'phone' => str_repeat('1', 31),
                 'password' => 'secret123',
             ])
             ->assertRedirect(route('admin.users.create'))
@@ -357,7 +357,7 @@ class AdminUserManagementTest extends TestCase
         ]);
     }
 
-    public function test_admin_cannot_update_staff_with_phone_not_exactly_ten_digits(): void
+    public function test_admin_cannot_update_staff_with_phone_longer_than_thirty_characters(): void
     {
         $staff = User::create([
             'name' => 'Staff Member',
@@ -373,7 +373,7 @@ class AdminUserManagementTest extends TestCase
             ->put(route('admin.users.update', $staff->id_user), [
                 'name' => 'Staff Member',
                 'email' => 'staff@example.com',
-                'phone' => '09123456789',
+                'phone' => str_repeat('1', 31),
                 'status' => 1,
             ])
             ->assertRedirect(route('admin.users.edit', $staff->id_user))

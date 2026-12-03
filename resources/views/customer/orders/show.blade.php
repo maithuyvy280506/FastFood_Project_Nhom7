@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 @section('content')
 
@@ -776,6 +775,7 @@
                         $variants = is_array($variants) ? $variants : [];
                         $toppingList = [];
                         $optionList = [];
+                        $noteList = [];
                         foreach ($variants as $variant) {
                             $variantName = is_array($variant)
                                 ? ($variant['name'] ?? '')
@@ -785,6 +785,10 @@
                             }
                             $variantName = trim($variantName);
                             $lowerName = mb_strtolower($variantName, 'UTF-8');
+                            if (\Illuminate\Support\Str::startsWith($lowerName, 'ghi chú:')) {
+                                $noteList[] = trim(\Illuminate\Support\Str::after($variantName, ':'));
+                                continue;
+                            }
                             if (\Illuminate\Support\Str::contains($lowerName, [
                                 'thêm', 'topping', 'trân châu', 'thạch'
                             ])) {
@@ -795,7 +799,7 @@
                         }
                         $toppingText = implode(', ', array_unique($toppingList));
                         $optionText = implode(', ', array_unique($optionList));
-                        $itemNote = $detail->note ?? '';
+                        $itemNote = $detail->note ?: implode(', ', array_unique($noteList));
                         $itemTotal = $detail->price * $detail->quantity;
                     @endphp
                     <div class="product-item">

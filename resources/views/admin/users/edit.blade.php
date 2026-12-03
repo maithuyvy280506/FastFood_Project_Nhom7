@@ -29,9 +29,20 @@
                 <label>Mật khẩu mới
                     <input class="admin-input" type="password" name="password" minlength="6" placeholder="Để trống nếu không đổi">
                 </label>
-                <label>Vai trò
-                    <input class="admin-input is-readonly" value="Nhân viên" readonly>
-                </label>
+                <label>
+                    <span>Chức vụ</span>
+                    <select class="admin-input" name="role" required>
+                        <option value="2" @selected((int) old('role', $user->role) === 2)>
+                            Nhân viên
+                        </option>
+                        <option value="1" @selected((int) old('role', $user->role) === 1)>
+                            Quản trị viên
+                        </option>
+                    </select>
+                    @error('role')
+                        <small class="field-error">{{ $message }}</small>
+                    @enderror
+                </label>                
                 <label>Trạng thái
                     <select class="admin-input" name="status" required>
                         <option value="1" @selected(old('status', $user->status) == 1)>Active - Hoạt động</option>

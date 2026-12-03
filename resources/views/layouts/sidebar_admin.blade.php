@@ -1,19 +1,22 @@
 @php
-    $currentRole = session('user_role'); // Phân quyền từ Session Laravel (Ví dụ: 'Admin' hoặc số 1 tùy cách lưu)
-    $isAdmin = (string)$currentRole === 'Admin' || $currentRole == 1;
+    $currentRole = (int) session('user_role', 0);
+    $isAdmin = $currentRole === 1;
+    $isStaff = $currentRole === 2;
 @endphp
 
 <aside class="sidebar admin-sidebar" id="appSidebar">
     <!-- TỔNG QUAN -->
-    <div class="sidebar-section-title">TỔNG QUAN</div>
-    <ul class="sidebar-menu">
-        <li>
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->is('admin/dashboard*') ? 'active' : '' }}">
-                <i class="fa-solid fa-users"></i>
-                <span>Quản lý cửa hàng</span>
-            </a>
-        </li>
-    </ul>
+    @if ($isAdmin)
+        <div class="sidebar-section-title">TỔNG QUAN</div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{{ route('admin.dashboard') }}" class="{{ request()->is('admin/dashboard*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Quản lý cửa hàng</span>
+                </a>
+            </li>
+        </ul>
+    @endif
 
     <!-- QUẢN LÝ HỆ THỐNG -->
     <div class="sidebar-section-title">QUẢN LÝ HỆ THỐNG</div>
@@ -35,9 +38,21 @@
         @endif
 
         <li>
-            <a href="{{ url('/admin/foods/flash-sale') }}" class="{{ request()->is('admin/foods*') ? 'active' : '' }}">
+            <a href="{{ route('admin.products.index') }}" class="{{ request()->is('admin/products*') ? 'active' : '' }}">
                 <i class="fa-solid fa-utensils"></i>
                 <span>Quản lý món ăn</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('admin.flash-sales.index') }}" class="{{ request()->is('admin/flash-sales*') ? 'active' : '' }}">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Quản lý flash sale</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('admin.banners.index') }}" class="{{ request()->is('admin/banners*') ? 'active' : '' }}">
+                <i class="fa-regular fa-images"></i>
+                <span>Quản lý banner</span>
             </a>
         </li>
         <li>
@@ -47,9 +62,9 @@
             </a>
         </li>
         <li>
-            <a href="{{ url('/admin/promotions') }}" class="{{ request()->is('admin/promotions*') ? 'active' : '' }}">
+            <a href="{{ route('admin.promotions.index') }}" class="{{ request()->is('admin/promotions*') ? 'active' : '' }}">
                 <i class="fa-solid fa-tags"></i>
-                <span>Quản lý khuyến mãi</span>
+                <span>Quản lý voucher</span>
             </a>
         </li>
     </ul>

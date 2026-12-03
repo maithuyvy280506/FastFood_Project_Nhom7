@@ -313,7 +313,7 @@ class AdminStaticPagesTest extends TestCase
             'status' => 1,
         ]);
 
-        for ($orderNumber = 1; $orderNumber <= 11; $orderNumber++) {
+        for ($orderNumber = 1; $orderNumber <= 16; $orderNumber++) {
             DB::table('orders')->insert([
                 'id_user' => $customer->id_user,
                 'customer_name' => 'Customer',

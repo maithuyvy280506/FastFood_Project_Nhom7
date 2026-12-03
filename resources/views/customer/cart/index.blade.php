@@ -1,10 +1,9 @@
-
 @extends('layouts.app')
 @section('content')
 
 @php
     $title = 'Giỏ hàng';
-    $subtotal = $subtotal ?? $cartItems->sum(fn($item) => $item->product->price * $item->quantity);
+    $subtotal = $subtotal ?? $cartItems->sum(fn($item) => $item->product->currentPrice() * $item->quantity);
     $shippingFee = $shippingFee ?? 0;
     $discountAmount = $discountAmount ?? 0;
     $availablePromotions = $availablePromotions ?? [];
@@ -623,7 +622,7 @@
     $toppings = implode(', ', array_unique($toppingList));
     $optionText = implode(', ', array_unique($optionList));
     $note = $item->note ?? '';
-    $unitPrice = $item->product->price;
+    $unitPrice = $item->product->currentPrice();
     $itemTotal = $unitPrice * $item->quantity;
                     @endphp
 
@@ -658,6 +657,12 @@
                                 <div class="cart-detail cart-note">Ghi chú: {{ $note }}</div>
                             @endif
                             <div class="cart-price">
+                                @if ($item->product->isFlashSaleActive())
+                                    <span style="color:#a4b0be;font-size:12px;text-decoration:line-through;">
+                                        {{ number_format($item->product->price, 0, ',', '.') }}đ
+                                    </span>
+                                    <span style="color:#e74c3c;font-size:11px;font-weight:bold;">Flash Sale</span>
+                                @endif
                                 {{ number_format($unitPrice, 0, ',', '.') }}đ / món
                             </div>
 

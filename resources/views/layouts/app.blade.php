@@ -250,6 +250,22 @@
             color: #ccc;
             font-size: 12px;
         }
+        .cart-count-badge {
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e74c3c;
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .cart-count-badge:empty {
+            display: none;
+        }
 
         /* --- MODAL NHẬP ĐỊA CHỈ --- */
         .modal-overlay {
@@ -659,7 +675,7 @@
         // Xử lý phân quyền từ Session Laravel
         $currentController = Request()->route()->getActionname(); // Hoặc lấy tên controller hiện tại
         $currentRole = session('user_role', ''); // Role từ MySQL: 0 (Customer), 1 (Admin), 2 (Staff)
-        $isAdminArea = ($currentRole == 1);
+        $isAdminArea = in_array((int) $currentRole, [1, 2], true);
         $hideSidebar = $isAdminArea; // Tùy chỉnh ẩn hiện sidebar theo ý bạn
         $userFullName = session('user_name', '');
         $userEmail = session('user_email', 'user.email@gmail.com');
@@ -678,7 +694,7 @@
     @endphp
 
     <!-- NÚT MENU CỐ ĐỊNH -->
-    @if (!empty($hideSidebar) && !$hideSidebar)
+    @if (!$hideSidebar)
         <button id="menuToggleBtn" class="fixed-menu-btn" onclick="toggleSidebar()">
             <i class="fa-solid fa-bars"></i>
         </button>
@@ -699,7 +715,7 @@
             @endif
         </div>
         {{-- Thanh tìm kiếm chỉ hiển thị ở trang chủ --}}
-        @if (request()->is('foods', '/') && !$isAdminArea)
+        @if ((request()->path() === '/' || request()->is('foods')) && !$isAdminArea)
             <div class="header-center">
                 <form action="{{ url('/foods') }}" method="GET">
                     <input type="text"
@@ -726,26 +742,29 @@
                                 {{ $avatarLetter }}
                             </div>
                             <div class="dropdown-user-info">
-                                <h4>{{ $userFullName }}</h4>
+                                <h4>{{ mb_strtoupper($userFullName, 'UTF-8') }}</h4>
                                 <p>{{ $userPhone }}</p>
                                 <p>{{ $userEmail }}</p>
                             </div>
                         </div>
-                        <div class="dropdown-section-title">Tài khoản khách hàng</div>
-                        <ul class="dropdown-menu-list">
-                            <li>
-                                <a href="javascript:void(0);" onclick="checkCustomerPermission(event, '{{ url('/orders') }}')">
-                                    <span><i class="fa-solid fa-receipt icon-left"></i> Đơn hàng của tôi</span>
-                                    <i class="fa-solid fa-chevron-right icon-right"></i>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="javascript:void(0);" onclick="checkCustomerPermission(event, '{{ url('/cart') }}')">
-                                    <span><i class="fa-solid fa-cart-shopping icon-left"></i> Giỏ hàng</span>
-                                    <i class="fa-solid fa-chevron-right icon-right"></i>
-                                </a>
-                            </li>
-                        </ul>
+                        @if (! $isAdminArea)
+                            <div class="dropdown-section-title">Tài khoản khách hàng</div>
+                            <ul class="dropdown-menu-list">
+                                <li>
+                                    <a href="javascript:void(0);" onclick="checkCustomerPermission(event, '{{ url('/orders') }}')">
+                                        <span><i class="fa-solid fa-receipt icon-left"></i> Đơn hàng của tôi</span>
+                                        <i class="fa-solid fa-chevron-right icon-right"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="javascript:void(0);" onclick="checkCustomerPermission(event, '{{ url('/cart') }}')">
+                                        <span><i class="fa-solid fa-cart-shopping icon-left"></i> Giỏ hàng</span>
+                                        <span class="cart-count-badge" id="cartCountBadge" aria-live="polite"></span>
+                                        <i class="fa-solid fa-chevron-right icon-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        @endif
                         <div class="dropdown-section-title">Tài khoản</div>
                         <ul class="dropdown-menu-list">
                             <li>
@@ -832,10 +851,10 @@
 
     <!-- SCRIPT XỬ LÝ GIAO DIỆN -->
     <script>
-
         function showSiteToast(message, type = 'success') {
             const existingToast = document.querySelector('.site-toast');
             if (existingToast) existingToast.remove();
+
             const toast = document.createElement('div');
             toast.className = `site-toast ${type === 'error' ? 'error' : (type === 'info' ? 'info' : '')}`;
             const icon = type === 'error'
@@ -844,6 +863,7 @@
             const title = type === 'error'
                 ? 'Có lỗi xảy ra'
                 : (type === 'info' ? 'Thông báo' : 'Thành công');
+
             toast.innerHTML = `
                 <div class="site-toast-icon"><i class="fa-solid ${icon}"></i></div>
                 <div class="site-toast-content">
@@ -857,6 +877,7 @@
             toast.querySelector('.site-toast-content span').textContent = message;
             document.body.appendChild(toast);
             requestAnimationFrame(() => toast.classList.add('active'));
+
             const removeToast = () => {
                 toast.classList.remove('active');
                 setTimeout(() => toast.remove(), 220);
@@ -867,85 +888,106 @@
 
         function checkCustomerPermission(event, targetUrl) {
             event.preventDefault();
-            var isAdmin = @json($isAdminArea);
-            if (isAdmin) {
-                alert("Chỉ khách hàng mới được thao tác");
-            } else {
-                window.location.href = targetUrl;
+            if (@json($isAdminArea)) {
+                alert('Chỉ khách hàng mới được thao tác');
+                return;
             }
+            window.location.href = targetUrl;
         }
 
         function toggleSidebar() {
-            var sidebar = document.getElementById("appSidebar");
-            var content = document.getElementById("appContent");
-            var button = document.getElementById("menuToggleBtn");
+            const sidebar = document.getElementById('appSidebar');
+            const content = document.getElementById('appContent');
+            const button = document.getElementById('menuToggleBtn');
             if (!sidebar || !content) return;
-            sidebar.classList.toggle("collapsed");
-            content.classList.toggle("expanded", sidebar.classList.contains("collapsed"));
-            if (button) button.classList.toggle("faded");
+
+            sidebar.classList.toggle('collapsed');
+            content.classList.toggle('expanded', sidebar.classList.contains('collapsed'));
+            if (button) button.classList.toggle('faded');
         }
 
         function toggleUserDropdown(event) {
             event.stopPropagation();
-            let panel = document.getElementById("userDropdownPanel");
-            if (panel) panel.classList.toggle("active");
+            const panel = document.getElementById('userDropdownPanel');
+            if (panel) panel.classList.toggle('active');
         }
-        window.onclick = function(event) {
+
+        window.onclick = function (event) {
             if (!event.target.closest('.user-profile')) {
-                let dropdowns = document.getElementsByClassName("user-dropdown-panel");
-                for (let i = 0; i < dropdowns.length; i++) {
-                    if (dropdowns[i].classList.contains('active')) {
-                        dropdowns[i].classList.remove('active');
-                    }
+                const dropdowns = document.getElementsByClassName('user-dropdown-panel');
+                for (let index = 0; index < dropdowns.length; index++) {
+                    dropdowns[index].classList.remove('active');
                 }
             }
-        }
+        };
 
         function openAddressModal() {
             if (!@json(session()->has('user_email'))) {
                 showSiteToast('Vui lòng đăng nhập để lưu địa chỉ.', 'info');
                 return;
             }
-            let modal = document.getElementById("addressModal");
-            if (modal) modal.classList.add("active");
-            let input = document.getElementById("addressInput");
-            let currentAddr = document.getElementById("displayAddress") ? document.getElementById("displayAddress").innerText.trim() : "";
+
+            const modal = document.getElementById('addressModal');
+            if (modal) modal.classList.add('active');
+            const input = document.getElementById('addressInput');
+            const currentAddress = document.getElementById('displayAddress')?.innerText.trim() || '';
             if (input) {
-                input.value = (currentAddr !== "Nhập địa chỉ") ? currentAddr : "";
+                input.value = currentAddress !== 'Nhập địa chỉ' ? currentAddress : '';
                 setTimeout(() => input.focus(), 100);
             }
         }
 
         function closeAddressModal() {
-            let modal = document.getElementById("addressModal");
-            if (modal) modal.classList.remove("active");
+            const modal = document.getElementById('addressModal');
+            if (modal) modal.classList.remove('active');
         }
 
         function closeOrderSuccessModal() {
-            let modal = document.getElementById("orderSuccessModal");
-            if (modal) modal.classList.remove("active");
+            const modal = document.getElementById('orderSuccessModal');
+            if (modal) modal.classList.remove('active');
         }
+
+        function refreshCartCount() {
+            const badge = document.getElementById('cartCountBadge');
+            if (!badge || !@json((int) $currentRole === 0)) return;
+
+            fetch(@json(route('cart.count')), {
+                headers: { 'Accept': 'application/json' }
+            })
+                .then((response) => {
+                    if (!response.ok) throw new Error('Không thể tải số lượng món trong giỏ hàng.');
+                    return response.json();
+                })
+                .then((data) => {
+                    if (!data.success) throw new Error(data.message || 'Không thể tải số lượng món trong giỏ hàng.');
+                    const count = Number(data.totalCount);
+                    badge.textContent = Number.isFinite(count) && count > 0 ? String(count) : '';
+                })
+                .catch((error) => console.error('Unable to load cart count:', error));
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
-            let orderSuccessModal = document.getElementById("orderSuccessModal");
-            if (orderSuccessModal) {
-                orderSuccessModal.classList.add("active");
-            }
+            const orderSuccessModal = document.getElementById('orderSuccessModal');
+            if (orderSuccessModal) orderSuccessModal.classList.add('active');
+            refreshCartCount();
         });
+
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                closeOrderSuccessModal();
-            }
+            if (event.key === 'Escape') closeOrderSuccessModal();
         });
 
         async function saveNewAddress() {
             const input = document.getElementById('addressInput');
             const button = document.querySelector('.btn-save-address');
-            const address = input?.value.trim();
+            if (!input || !button) return;
+
+            const address = input.value.trim();
             if (!address) {
                 showSiteToast('Vui lòng nhập địa chỉ!', 'error');
                 return;
             }
             if (button.disabled) return;
+
             button.disabled = true;
             button.textContent = 'ĐANG LƯU...';
             try {
@@ -962,10 +1004,11 @@
                 if (!response.ok || !data.success) {
                     throw new Error(data.errors?.address?.[0] || data.message || 'Không thể lưu địa chỉ.');
                 }
+
                 const display = document.getElementById('displayAddress');
                 if (display) display.textContent = data.address;
-                const checkout = document.querySelector('[name="customer_address"]');
-                if (checkout) checkout.value = data.address;
+                const checkoutAddress = document.querySelector('[name="customer_address"]');
+                if (checkoutAddress) checkoutAddress.value = data.address;
                 closeAddressModal();
                 showSiteToast('Đã cập nhật địa chỉ giao hàng.', 'success');
             } catch (error) {

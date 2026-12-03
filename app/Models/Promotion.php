@@ -14,6 +14,19 @@ class Promotion extends Model
 
     protected $primaryKey = 'id_promotion';
 
+    protected $fillable = [
+        'code',
+        'name',
+        'type',
+        'value',
+        'min_order_value',
+        'quantity',
+        'used',
+        'start_date',
+        'end_date',
+        'status',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -58,5 +71,20 @@ class Promotion extends Model
             self::TYPE_SHIPPING => min($shippingFee, $this->value),
             default => 0,
         };
+    }
+
+    public function statusLabel(): string
+    {
+        $now = now();
+
+        if ($this->status !== 1 || $this->end_date->lt($now)) {
+            return 'Expired';
+        }
+
+        if ($this->start_date->gt($now)) {
+            return 'Upcoming';
+        }
+
+        return 'Active';
     }
 }

@@ -56,6 +56,10 @@ class AuthController extends Controller
                 return redirect()->route('admin.dashboard');
             }
 
+            if ($user->role == 2) {
+                return redirect()->route('admin.orders.index');
+            }
+
             return redirect('/foods');
         }
 

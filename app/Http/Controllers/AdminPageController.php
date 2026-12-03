@@ -105,7 +105,7 @@ class AdminPageController extends Controller
      *   cancellationRate: float,
      *   daily: array<int, array{label: string, date: string, count: int}>,
      *   topCustomers: array<int, array{name: string, orders: int, spent: string}>,
-     *   topFoods: array<int, array{name: string, quantity: int}>
+     *   topFoods: array<int, array{name: string, quantity: int}>,
      *   pendingOrders: array<int, array{id: int, code: string, createdAt: string}>
      * }
      */

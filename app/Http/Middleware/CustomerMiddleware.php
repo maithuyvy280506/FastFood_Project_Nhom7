@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +20,24 @@ class CustomerMiddleware
             return redirect()->route('login');
         }
 
-        if ((int) session('user_role') !== 0) {
+        $sessionRole = (int) session('user_role');
+        $userId = session('user_id');
+
+        if ($userId !== null) {
+            $user = User::query()
+                ->where('id_user', (int) $userId)
+                ->first();
+
+            if (! $user || (int) $user->status !== 1) {
+                session()->flush();
+                abort(403, 'Tài khoản đã bị khóa hoặc không tồn tại.');
+            }
+
+            $sessionRole = (int) $user->role;
+            session(['user_role' => $sessionRole]);
+        }
+
+        if ($sessionRole !== 0) {
             abort(403, 'Chỉ khách hàng mới được thao tác');
         }
 

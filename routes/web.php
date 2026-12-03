@@ -1,7 +1,11 @@
 
 <?php
 
+use App\Http\Controllers\AdminBannerController;
+use App\Http\Controllers\AdminFlashSaleController;
 use App\Http\Controllers\AdminPageController;
+use App\Http\Controllers\AdminProductController;
+use App\Http\Controllers\AdminPromotionController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
@@ -121,7 +125,67 @@ Route::middleware('customer')->group(function () {
 
 // ==================== QUẢN TRỊ VIÊN ====================
 
+Route::middleware('staff')->group(function () {
+    // -------------------- MÓN ĂN - NHÂN VIÊN CHỈ CẬP NHẬT TRẠNG THÁI --------------------
+    Route::get('/admin/products', [AdminProductController::class, 'index'])
+        ->name('admin.products.index');
+    Route::patch('/admin/products/{product}/status', [AdminProductController::class, 'updateStatus'])
+        ->name('admin.products.update-status');
+
+    // -------------------- KHÁCH HÀNG - CHỈ XEM --------------------
+    Route::get('/admin/customers', [AdminPageController::class, 'customers'])
+        ->name('admin.customers.index');
+
+    // -------------------- BANNER - CHỈ XEM VÀ CHỈNH SỬA --------------------
+    Route::get('/admin/banners', [AdminBannerController::class, 'index'])
+        ->name('admin.banners.index');
+
+    Route::match(['PATCH', 'PUT'], '/admin/banners/{banner}', [AdminBannerController::class, 'update'])
+        ->name('admin.banners.update');
+
+    // -------------------- VOUCHER - CHỈ XEM --------------------
+    Route::get('/admin/promotions', [AdminPromotionController::class, 'index'])
+        ->name('admin.promotions.index');
+
+    // -------------------- FLASH SALE - CHỈ XEM --------------------
+    Route::get('/admin/flash-sales', [AdminFlashSaleController::class, 'index'])
+        ->name('admin.flash-sales.index');
+
+    // -------------------- QUẢN LÝ ĐƠN HÀNG --------------------
+    Route::get('/admin/orders', [AdminPageController::class, 'orders'])
+        ->name('admin.orders.index');
+
+    Route::get('/admin/orders/{id}', [AdminPageController::class, 'showOrder'])
+        ->name('admin.orders.show');
+
+    Route::match(['PATCH', 'POST'], '/admin/orders/{order}/status', [AdminPageController::class, 'updateOrderStatus'])
+        ->name('admin.orders.update-status');
+});
+
 Route::middleware('admin')->group(function () {
+
+    // -------------------- QUẢN LÝ MÓN ĂN --------------------
+
+    Route::resource('admin/products', AdminProductController::class)
+        ->except(['show', 'index'])
+        ->names('admin.products');
+
+    // -------------------- FLASH SALE VÀ BANNER --------------------
+
+    Route::post('/admin/flash-sales', [AdminFlashSaleController::class, 'store'])
+        ->name('admin.flash-sales.store');
+
+    Route::post('/admin/banners', [AdminBannerController::class, 'store'])
+        ->name('admin.banners.store');
+
+    Route::delete('/admin/banners/{banner}', [AdminBannerController::class, 'destroy'])
+        ->name('admin.banners.destroy');
+
+    // -------------------- QUẢN LÝ VOUCHER --------------------
+
+    Route::resource('admin/promotions', AdminPromotionController::class)
+        ->except(['show', 'index'])
+        ->names('admin.promotions');
 
     // -------------------- DASHBOARD --------------------
 
@@ -133,22 +197,8 @@ Route::middleware('admin')->group(function () {
 
     // -------------------- KHÁCH HÀNG --------------------
 
-    Route::get('/admin/customers', [AdminPageController::class, 'customers'])
-        ->name('admin.customers.index');
-
     Route::post('/admin/customers/{id}/toggle-status', [AdminPageController::class, 'toggleCustomerStatus'])
         ->name('admin.customers.toggle-status');
-
-    // -------------------- QUẢN LÝ ĐƠN HÀNG --------------------
-
-    Route::get('/admin/orders', [AdminPageController::class, 'orders'])
-        ->name('admin.orders.index');
-
-    Route::get('/admin/orders/{id}', [AdminPageController::class, 'showOrder'])
-        ->name('admin.orders.show');
-
-    Route::match(['PATCH', 'POST'], '/admin/orders/{order}/status', [AdminPageController::class, 'updateOrderStatus'])
-        ->name('admin.orders.update-status');
 
     // -------------------- QUẢN LÝ TÀI KHOẢN --------------------
 

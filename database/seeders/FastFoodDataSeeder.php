@@ -32,9 +32,15 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         $staffData = $this->readJsonData('users.json');
         foreach ($staffData as $user) {
+            $email = trim((string) $user['email']);
+
+            if (DB::table('users')->where('email', $email)->exists()) {
+                continue;
+            }
+
             DB::table('users')->insert([
                 'name' => $user['fullName'],
-                'email' => $user['email'],
+                'email' => $email,
                 'password' => Hash::make($user['password']),
                 'phone' => $user['sdt'] ?? null,
                 'address' => null,
@@ -47,15 +53,26 @@ class FastFoodDataSeeder extends Seeder
 
         $customerData = $this->readJsonData('customers.json');
         foreach ($customerData as $customer) {
+            $email = trim((string) $customer['email']);
+
+            if (DB::table('users')->where('email', $email)->exists()) {
+                continue;
+            }
+
+            $savedVouchers = $customer['SavedVouchers'] ?? null;
+            if (is_array($savedVouchers)) {
+                $savedVouchers = array_values(array_unique($savedVouchers));
+            }
+
             DB::table('users')->insert([
                 'name' => $customer['fullName'],
-                'email' => $customer['email'],
+                'email' => $email,
                 'password' => Hash::make($customer['password']),
                 'phone' => $customer['phone'] ?? null,
                 'address' => $customer['address'] ?? null,
                 'role' => 0,
                 'status' => ($customer['status'] == 'Active') ? 1 : 0,
-                'saved_vouchers' => isset($customer['SavedVouchers']) ? json_encode($customer['SavedVouchers']) : null,
+                'saved_vouchers' => is_array($savedVouchers) ? json_encode($savedVouchers) : null,
                 'created_at' => Carbon::parse($customer['createdAt']),
                 'updated_at' => Carbon::parse($customer['createdAt']),
             ]);
@@ -66,26 +83,61 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         $foodsData = $this->readJsonData('foods.json');
 
-        $categories = collect($foodsData)->pluck('category')->unique()->values();
+        $categories = collect($foodsData)->pluck('category')->filter()->unique()->values();
         $categoryMap = [];
         foreach ($categories as $catName) {
-            $id = DB::table('categories')->insertGetId([
-                'name' => $catName,
-                'status' => 1,
-            ]);
+            $catName = trim((string) $catName);
+            $id = DB::table('categories')
+                ->where('name', $catName)
+                ->value('id_category');
+
+            if ($id === null) {
+                $id = DB::table('categories')->insertGetId([
+                    'name' => $catName,
+                    'status' => 1,
+                ]);
+            }
+
             $categoryMap[$catName] = $id;
         }
 
         foreach ($foodsData as $food) {
+            $categoryName = trim((string) $food['category']);
+            $categoryId = $categoryMap[$categoryName];
+            $productName = trim((string) $food['name']);
+
+            if (
+                DB::table('products')
+                    ->where('id_category', $categoryId)
+                    ->where('name', $productName)
+                    ->exists()
+            ) {
+                continue;
+            }
+
+            $flashSaleType = null;
+            $flashSaleValue = null;
+            $discountPercent = (int) ($food['discountPercent'] ?? 0);
+            $discountFixedPrice = (int) ($food['discountFixedPrice'] ?? 0);
+
+            if ($discountPercent > 0) {
+                $flashSaleType = 1;
+                $flashSaleValue = $discountPercent;
+            } elseif ($discountFixedPrice > 0) {
+                $flashSaleType = 2;
+                $flashSaleValue = $discountFixedPrice;
+            }
+
             DB::table('products')->insert([
-                'id_category' => $categoryMap[$food['category']],
-                'name' => $food['name'],
+                'id_category' => $categoryId,
+                'name' => $productName,
                 'price' => $food['basePrice'],
                 'description' => $food['description'] ?? null,
                 'isFlashSale' => $food['isFlashSale'] ?? false,
-                'flash_sale_end_time' => null,
-                'flash_sale_type' => null,
-                'flash_sale_value' => null,
+                'flash_sale_start_time' => $this->parseDateField($food, ['flashSaleStartTime', 'flash_sale_start_time']),
+                'flash_sale_end_time' => $this->parseDateField($food, ['flashSaleEndTime', 'flash_sale_end_time']),
+                'flash_sale_type' => $flashSaleType,
+                'flash_sale_value' => $flashSaleValue,
                 'image' => $food['image'],
                 'is_active' => ($food['status'] === 'Available') ? 1 : 0,
                 'variants' => isset($food['variants']) ? json_encode($food['variants'], JSON_UNESCAPED_UNICODE) : null,
@@ -97,6 +149,12 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         $promosData = $this->readJsonData('promotions.json');
         foreach ($promosData as $promo) {
+            $promotionCode = trim((string) $promo['promotionId']);
+
+            if (DB::table('promotions')->where('code', $promotionCode)->exists()) {
+                continue;
+            }
+
             $type = 1;
             $val = 0;
             if ($promo['discount']['type'] == 'Percent') {
@@ -116,7 +174,7 @@ class FastFoodDataSeeder extends Seeder
             }
 
             DB::table('promotions')->insert([
-                'code' => $promo['promotionId'],
+                'code' => $promotionCode,
                 'name' => $promo['name'],
                 'type' => $type,
                 'value' => (int) $val,
@@ -136,8 +194,14 @@ class FastFoodDataSeeder extends Seeder
         // ---------------------------------------------------------
         $bannersData = $this->readJsonData('banners.json');
         foreach ($bannersData as $banner) {
+            $bannerImage = $banner['bannerUrl'];
+
+            if (DB::table('banners')->where('image', $bannerImage)->exists()) {
+                continue;
+            }
+
             DB::table('banners')->insert([
-                'image' => $banner['bannerUrl'],
+                'image' => $bannerImage,
                 'status' => 1,
             ]);
         }
@@ -154,7 +218,6 @@ class FastFoodDataSeeder extends Seeder
             $discountAmount = is_array($order['discountAmount']) ? ($order['discountAmount']['$numberDecimal'] ?? 0) : $order['discountAmount'];
             $shippingFee = is_array($order['deliveryFee']) ? ($order['deliveryFee']['$numberDecimal'] ?? 0) : $order['deliveryFee'];
 
-            // Giữ mã cũ: 1 Đã giao, 2 Đã hủy; mã mới: 4 Đang chuẩn bị, 5 Đang giao.
             $status = 0;
             if ($order['status'] === 'Đang chuẩn bị') {
                 $status = Order::STATUS_PREPARING;

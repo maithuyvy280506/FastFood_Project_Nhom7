@@ -7,7 +7,9 @@
     $statusBg = $isActive === 1 ? '#e8f8f5' : '#f8f9f9';
     $statusColor = $isActive === 1 ? '#2ecc71' : '#999';
     $statusText = $isActive === 1 ? 'Đang bán' : 'Tạm ngưng';
+    $isPrivileged = in_array((int) session('user_role', 0), [1, 2], true);
 
+    $currentPrice = $food->currentPrice();
     $variantsValue = $food->variants ?? null;
     $variants = is_string($variantsValue)
         ? json_decode($variantsValue, true)
@@ -31,8 +33,14 @@
 
                 <h1 style="font-size: 22px; font-weight: bold; color: #333; margin-bottom: 8px;">{{ $food->name }}</h1>
 
+                @if ($food->isFlashSaleActive())
+                    <div style="font-size:13px;color:#a4b0be;text-decoration:line-through;">
+                        {{ number_format($food->price, 0, ',', '.') }}đ
+                    </div>
+                    <span class="badge-flashsale" style="position:static;display:inline-block;margin-bottom:6px;">Flash Sale</span>
+                @endif
                 <div style="font-size: 20px; color: #e74c3c; font-weight: 900; margin-bottom: 12px;">
-                    {{ number_format($food->price, 0, ',', '.') }}đ
+                    {{ number_format($currentPrice, 0, ',', '.') }}đ
                 </div>
 
                 <label for="foodQuantity" style="display:block;margin-bottom:12px;font-size:13px;font-weight:bold;color:#444;">
@@ -80,10 +88,12 @@
                     <i class="fa-solid fa-arrow-left" style="margin-right: 4px;"></i>
                     Quay lại
                 </a>
-                <button id="addToCartButton" type="button" onclick="submitAddToCart('{{ $food->id_product }}')" style="flex: 2; background: linear-gradient(135deg, #e74c3c, #ff9f43); color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer;">
-                    <i class="fa-solid fa-cart-shopping" style="margin-right: 5px;"></i>
-                    Thêm vào giỏ hàng
-                </button>
+                @if(! $isPrivileged)
+                    <button id="addToCartButton" type="button" onclick="submitAddToCart('{{ $food->id_product }}')" style="flex: 2; background: linear-gradient(135deg, #e74c3c, #ff9f43); color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer;">
+                        <i class="fa-solid fa-cart-shopping" style="margin-right: 5px;"></i>
+                        Thêm vào giỏ hàng
+                    </button>
+                @endif
             </div>
         </div>
     </div>
@@ -149,6 +159,7 @@
         })
         .finally(() => {
             button.disabled = false;
+            button.innerHTML = '<i class="fa-solid fa-cart-shopping" style="margin-right: 5px;"></i>Thêm vào giỏ hàng';
         });
     }
 </script>

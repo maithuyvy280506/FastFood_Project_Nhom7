@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 @section('content')
 
@@ -840,7 +839,8 @@
                         }
                         $variantText = implode(', ', array_unique($variantNames));
                         $itemNote = $item->note ?? '';
-                        $itemTotal = $item->product->price * $item->quantity;
+                        $unitPrice = $item->product->currentPrice();
+                        $itemTotal = $unitPrice * $item->quantity;
                     @endphp
                     <div class="order-item">
                         <div class="item-image">
@@ -871,6 +871,11 @@
                             </div>
                         </div>
                         <div class="item-price">
+                            @if ($item->product->isFlashSaleActive())
+                                <span style="color:#a4b0be;font-size:11px;text-decoration:line-through;">
+                                    {{ number_format($item->product->price * $item->quantity, 0, ',', '.') }}đ
+                                </span><br>
+                            @endif
                             {{ number_format($itemTotal, 0, ',', '.') }}đ
                         </div>
                     </div>
