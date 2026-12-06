@@ -1,3 +1,8 @@
+@php
+    $authMode = request('mode');
+    $resetEmail = session('password_reset_email');
+    $showOtpForm = $resetEmail && ! request()->boolean('change_email');
+@endphp
 <!DOCTYPE html>
 <html>
 <head>
@@ -16,6 +21,11 @@
         .form-box { width: 50%; height: 100%; padding: 35px 45px; display: flex; flex-direction: column; justify-content: center; transition: all 0.6s ease-in-out; opacity: 0; z-index: 1; pointer-events: none; }
         .form-box.login-box { position: absolute; right: 0; opacity: 1; z-index: 2; pointer-events: all; }
         .form-box.register-box, .form-box.forgot-box { position: absolute; left: 0; }
+        .forgot-box { overflow-y: auto; justify-content: safe center; }
+        .forgot-box .subtitle, .forgot-box .alert, .forgot-box .input-group { margin-bottom: 12px; }
+        .reset-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; font-size: 12px; }
+        .reset-actions a, .reset-actions button { color: var(--text-dark); text-decoration: underline; }
+        .reset-actions button { border: 0; background: transparent; cursor: pointer; font: inherit; }
         .container.mode-register .login-box, .container.mode-register .forgot-box { opacity: 0; z-index: 1; pointer-events: none; }
         .container.mode-register .register-box { opacity: 1; z-index: 2; pointer-events: all; }
         .container.mode-forgot .login-box, .container.mode-forgot .register-box { opacity: 0; z-index: 1; pointer-events: none; }
@@ -59,7 +69,7 @@
 <body>
     <img src="{{ asset('https://channel.vcmedia.vn/prupload/439/2017/01/img20170115215316777.jpg') }}" alt="Background" class="page-bg-img">
 
-    <div class="container" id="container">
+    <div @class(['container', 'mode-register' => $authMode === 'register', 'mode-forgot' => $authMode === 'forgot']) id="container">
         <div class="overlay-container">
             <div class="overlay-bg">
                 <img src="{{ asset('https://channel.vcmedia.vn/prupload/439/2017/01/img20170115215316777.jpg') }}" class="overlay-img img-login" alt="Matcha Milk Tea">
@@ -114,12 +124,12 @@
                         <i class="fa-solid fa-circle-exclamation"></i> <span id="loginErrorText"></span>
                     </div>
                     <div class="options">
-                        <a href="#" id="toForgot" class="forgot-pass">Quên mật khẩu?</a>
+                        <a href="{{ route('login', ['mode' => 'forgot']) }}" id="toForgot" class="forgot-pass">Quên mật khẩu?</a>
                     </div>
                     <button type="submit" class="btn-submit">ĐĂNG NHẬP</button>
                 </form>
                 <p class="toggle-text">
-                    Chưa có tài khoản? <a href="#" id="toRegister">Tạo tài khoản</a>
+                    Chưa có tài khoản? <a href="{{ route('login', ['mode' => 'register']) }}" id="toRegister">Tạo tài khoản</a>
                 </p>
             </div>
 
@@ -164,45 +174,70 @@
                     <button type="submit" class="btn-submit">ĐĂNG KÝ</button>
                 </form>
                 <p class="toggle-text">
-                    Đã có tài khoản? <a href="#" class="toLogin">Đăng nhập</a>
+                    Đã có tài khoản? <a href="{{ route('login') }}" class="toLogin">Đăng nhập</a>
                 </p>
             </div>
 
             <!-- FORGOT PASSWORD -->
             <div class="form-box forgot-box">
                 <h2>Đặt lại mật khẩu</h2>
-                <p class="subtitle">Nhập thông tin để khôi phục tài khoản</p>
-                
-                @if (session('error'))
-                    <div class="alert alert-error">
-                        <i class="fa-solid fa-circle-exclamation"></i> {{ session('error') }}
-                    </div>
+                <p class="subtitle">
+                    @if ($showOtpForm)
+                        Nhập mã OTP gửi đến <strong>{{ $resetEmail }}</strong>.
+                    @else
+                        Nhập địa chỉ Gmail đã đăng ký để nhận mã OTP.
+                    @endif
+                </p>
+
+                @if ($errors->passwordReset->any())
+                    <div class="alert alert-error" role="alert">{{ $errors->passwordReset->first() }}</div>
+                @endif
+                @if (session('password_reset_status'))
+                    <div class="alert alert-success" role="status">{{ session('password_reset_status') }}</div>
                 @endif
 
-                <!-- Thêm id="forgotForm" để bắt sự kiện kiểm tra mật khẩu -->
-                <form id="forgotForm" action="{{ url('/forgot-password') }}" method="post">
-                    @csrf
-                    <div class="input-group">
-                        <i class="fa-regular fa-envelope"></i>
-                        <input type="email" name="Email" placeholder="Email đăng ký" required />
+                @if ($showOtpForm)
+                    <form action="{{ route('password.update') }}" method="post">
+                        @csrf
+                        <div class="input-group">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <input name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+                                   pattern="[0-9]{6}" maxlength="6" placeholder="Mã OTP 6 chữ số" aria-label="Mã OTP" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-solid fa-key"></i>
+                            <input name="password" type="password" autocomplete="new-password" minlength="6"
+                                   maxlength="72" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-solid fa-key"></i>
+                            <input name="password_confirmation" type="password" autocomplete="new-password"
+                                   minlength="6" maxlength="72" placeholder="Xác nhận mật khẩu mới"
+                                   aria-label="Xác nhận mật khẩu mới" required>
+                        </div>
+                        <button type="submit" class="btn-submit">ĐỔI MẬT KHẨU</button>
+                    </form>
+                    <div class="reset-actions">
+                        <form action="{{ route('password.otp') }}" method="post">
+                            @csrf
+                            <input type="hidden" name="email" value="{{ $resetEmail }}">
+                            <button type="submit">Gửi lại mã</button>
+                        </form>
+                        <a href="{{ route('login', ['mode' => 'forgot', 'change_email' => 1]) }}">Dùng Gmail khác</a>
                     </div>
-                    <div class="input-group">
-                        <i class="fa-solid fa-key"></i>
-                        <input type="password" id="forgotPassword" name="NewPassword" placeholder="Mật khẩu mới" autocomplete="new-password" required />
-                    </div>
-                    <div class="input-group">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <input type="password" name="ConfirmNewPassword" placeholder="Xác nhận mật khẩu mới" autocomplete="new-password" required />
-                    </div>
-                    <!-- Khu vực hiển thị thông báo lỗi client-side cho Forgot Password -->
-                    <div id="forgotError" class="alert alert-error" style="display: none;">
-                        <i class="fa-solid fa-circle-exclamation"></i> <span id="forgotErrorText"></span>
-                    </div>
-                    <button type="submit" class="btn-submit">XÁC NHẬN</button>
-                </form>
-                <p class="toggle-text">
-                    Quay lại? <a href="#" class="toLogin">Đăng nhập</a>
-                </p>
+                @else
+                    <form action="{{ route('password.otp') }}" method="post">
+                        @csrf
+                        <div class="input-group">
+                            <i class="fa-regular fa-envelope"></i>
+                            <input name="email" type="email" autocomplete="email" maxlength="255"
+                                   value="{{ old('email', $resetEmail) }}" placeholder="Gmail đã đăng ký"
+                                   aria-label="Gmail đã đăng ký" required>
+                        </div>
+                        <button type="submit" class="btn-submit">GỬI MÃ OTP</button>
+                    </form>
+                @endif
+                <p class="toggle-text"><a href="{{ route('login') }}" class="toLogin">Quay lại đăng nhập</a></p>
             </div>
         </div>
     </div>
@@ -231,18 +266,6 @@
                 container.classList.remove('mode-register', 'mode-forgot');
             });
         });
-
-        // Xử lý giữ nguyên trạng thái panel dựa trên nội dung lỗi từ Server
-        @if (session('error'))
-            const errorMsg = "{{ session('error') }}";
-            if (errorMsg.includes("đã tồn tại") || errorMsg.includes("không khớp") || errorMsg.includes("ký tự")) {
-                if (errorMsg.includes("mới")) {
-                    container.classList.add('mode-forgot');
-                } else if (!errorMsg.includes("đăng nhập") && !errorMsg.includes("tồn tại trong hệ thống")) {
-                    container.classList.add('mode-register');
-                }
-            }
-        @endif
 
         // ========================================================
         // KIỂM TRA ĐỘ DÀI MẬT KHẨU TRÊN CLIENT (TRƯỚC KHI SUBMIT)
@@ -278,20 +301,6 @@
             }
         });
 
-        // 3. Form Quên mật khẩu
-        document.getElementById('forgotForm').addEventListener('submit', function(e) {
-            const password = document.getElementById('forgotPassword').value;
-            const errorDiv = document.getElementById('forgotError');
-            const errorText = document.getElementById('forgotErrorText');
-
-            if (password.length < 6) {
-                e.preventDefault(); // Chặn không cho gửi form lên server
-                errorText.innerText = "Mật khẩu phải trên 6 kí tự";
-                errorDiv.style.display = 'flex';
-            } else {
-                errorDiv.style.display = 'none';
-            }
-        });
     </script>
 </body>
 </html>

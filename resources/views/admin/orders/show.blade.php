@@ -454,6 +454,11 @@
         width: 100%;
         text-align: left;
     }
+    .od-payment-time {
+        display: block;
+        color: #64748b;
+        font-weight: 400;
+    }
     .od-highlight {
         color: var(--od-primary) !important;
     }
@@ -865,6 +870,29 @@
                             @endif
                         </dd>
                     </div>
+                    @if ($order->isBankTransfer())
+                        <div class="od-info-row od-info-row-full">
+                            <dt>Trạng thái thanh toán:</dt>
+                            <dd>
+                                <strong class="payment-status-text">{{ $order->paymentStatusLabel() }}</strong>
+                                @if ($order->isPaid() && $order->created_at)
+                                    <time class="od-payment-time" datetime="{{ $order->created_at->toAtomString() }}">
+                                        {{ $order->created_at->format('d/m/Y H:i') }}
+                                    </time>
+                                @elseif ($order->canConfirmPayment())
+                                    <form action="{{ route('admin.orders.confirm-payment', $order) }}"
+                                          method="POST" class="od-status-form">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="od-save-button">
+                                            <i class="fa-solid fa-check"></i>
+                                            Xác nhận đã nhận thanh toán
+                                        </button>
+                                    </form>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
                     <div class="od-info-row">
                         <dt>Cập nhật lần cuối:</dt>
                         <dd>
@@ -908,7 +936,6 @@
                                         @endforeach
                                     </select>
                                     <button type="submit" class="od-save-button">
-                                        <i class="fa-regular fa-floppy-disk"></i>
                                         Lưu
                                     </button>
                                 </form>

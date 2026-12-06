@@ -4,10 +4,11 @@
 @php
     $title = 'Quản lý khuyến mãi';
     $isAdmin = (int) session('user_role', 0) === 1;
+    $now = $now ?? now();
 @endphp
 
 <style>
-    /* CẤU HÌNH CHUNG */
+    /* ==================== CẤU HÌNH CHUNG ==================== */
     .vc-page {
         --vc-primary: #d65c43;
         --vc-text: #293548;
@@ -31,7 +32,7 @@
         display: none !important;
     }
 
-    /* TIÊU ĐỀ */
+    /* ==================== TIÊU ĐỀ ==================== */
     .vc-header {
         display: flex;
         align-items: center;
@@ -75,7 +76,7 @@
         filter: brightness(.95);
     }
 
-    /* THÔNG BÁO */
+    /* ==================== THÔNG BÁO ==================== */
     .vc-alert {
         display: flex;
         align-items: center;
@@ -96,7 +97,7 @@
         color: #b91c1c;
     }
 
-    /* KHỐI DANH SÁCH */
+    /* ==================== KHỐI DANH SÁCH ==================== */
     .vc-panel {
         width: 100%;
         min-width: 0;
@@ -135,7 +136,7 @@
         white-space: nowrap;
     }
 
-    /* BỘ LỌC */
+    /* ==================== BỘ LỌC ==================== */
     .vc-filter-form {
         display: grid;
         grid-template-columns: minmax(180px,1.5fr) minmax(150px,1fr) auto;
@@ -231,7 +232,7 @@
         text-decoration: none;
     }
 
-    /* BẢNG KHUYẾN MÃI */
+    /* ==================== BẢNG KHUYẾN MÃI ==================== */
     .vc-table-scroll {
         display: block;
         width: 100%;
@@ -272,8 +273,11 @@
     .vc-center {
         text-align: center !important;
     }
+    .vc-table tr.vc-inactive-row td {
+        background: #fafafa;
+    }
 
-    /* MÃ KHUYẾN MÃI */
+    /* ==================== MÃ KHUYẾN MÃI ==================== */
     .vc-code {
         display: inline-flex;
         align-items: center;
@@ -295,7 +299,7 @@
         overflow-wrap: anywhere;
     }
 
-    /* LOẠI VÀ GIÁ TRỊ KHUYẾN MÃI */
+    /* ==================== LOẠI VÀ GIÁ TRỊ ==================== */
     .vc-discount {
         display: block;
         font-size: 14px;
@@ -326,6 +330,10 @@
         background: #e9f9ef;
         color: #15803d;
     }
+    .vc-type-unknown {
+        background: #f1f5f9;
+        color: #64748b;
+    }
     .vc-min-price {
         color: #465367;
         font-size: 12px;
@@ -333,7 +341,7 @@
         white-space: nowrap;
     }
 
-    /* SỐ LƯỢNG VÀ TIẾN TRÌNH */
+    /* ==================== TIẾN TRÌNH SỬ DỤNG ==================== */
     .vc-usage {
         min-width: 95px;
         max-width: 135px;
@@ -381,7 +389,7 @@
         color: #94a3b8;
     }
 
-    /* THỜI HẠN */
+    /* ==================== THỜI HẠN ==================== */
     .vc-date {
         display: flex;
         align-items: center;
@@ -401,7 +409,7 @@
         white-space: nowrap;
     }
 
-    /* TRẠNG THÁI */
+    /* ==================== TRẠNG THÁI ==================== */
     .vc-status {
         display: inline-flex;
         align-items: center;
@@ -432,12 +440,20 @@
         background: #f1f5f9;
         color: #64748b;
     }
-    .vc-status-unknown {
+    .vc-status-inactive {
         background: #feecec;
         color: #dc2626;
     }
+    .vc-status-soldout {
+        background: #fff1e6;
+        color: #c2410c;
+    }
+    .vc-status-unknown {
+        background: #f1f5f9;
+        color: #64748b;
+    }
 
-    /* THAO TÁC */
+    /* ==================== THAO TÁC ==================== */
     .vc-actions {
         display: flex;
         align-items: center;
@@ -471,40 +487,51 @@
         color: #fff;
         text-decoration: none;
     }
-    .vc-action-delete {
-        background: #fff5f5;
-        border-color: #fecaca;
-        color: #dc2626;
+    .vc-action-disable {
+        background: #fff4e5;
+        border-color: #fed7aa;
+        color: #ea580c;
     }
-    .vc-action-delete:hover {
-        background: #dc2626;
+    .vc-action-disable:hover:not(:disabled) {
+        background: #ea580c;
+        color: #fff;
+    }
+    .vc-action-enable {
+        background: #e9f9ef;
+        border-color: #bbf7d0;
+        color: #15803d;
+    }
+    .vc-action-enable:hover:not(:disabled) {
+        background: #15803d;
         color: #fff;
     }
     .vc-action-button:disabled {
-        opacity: .6;
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+        color: #94a3b8;
         cursor: not-allowed;
     }
 
-    /* CỐ ĐỊNH CỘT THAO TÁC */
-    .vc-table th:last-child,
-    .vc-table td:last-child:not([colspan]) {
+    /* ==================== CỐ ĐỊNH CỘT THAO TÁC ==================== */
+    .vc-table.has-actions th:last-child,
+    .vc-table.has-actions td:last-child:not([colspan]) {
         position: sticky;
         right: 0;
         background: #fff;
         box-shadow: -3px 0 8px rgba(0,0,0,.035);
     }
-    .vc-table th:last-child {
+    .vc-table.has-actions th:last-child {
         z-index: 3;
         background: #f8fafc;
     }
-    .vc-table td:last-child:not([colspan]) {
+    .vc-table.has-actions td:last-child:not([colspan]) {
         z-index: 2;
     }
-    .vc-table tbody tr:hover td:last-child:not([colspan]) {
+    .vc-table.has-actions tbody tr:hover td:last-child:not([colspan]) {
         background: #fffaf7;
     }
 
-    /* DANH SÁCH TRỐNG */
+    /* ==================== DANH SÁCH TRỐNG ==================== */
     .vc-empty {
         padding: 55px 20px !important;
         text-align: center;
@@ -540,7 +567,7 @@
         margin-top: 20px;
     }
 
-    /* PHÂN TRANG */
+    /* ==================== PHÂN TRANG ==================== */
     .vc-pagination {
         display: flex;
         align-items: center;
@@ -580,7 +607,7 @@
         height: 33px;
         padding: 5px 10px;
         background: #fff;
-        border: 1px solid var(--vc-border);
+        border: 1px solid #dce1e9;
         border-radius: 7px;
         color: #64748b;
         font-size: 12px;
@@ -592,7 +619,7 @@
         color: #fff;
     }
 
-    /* POPUP XÁC NHẬN XÓA */
+    /* ==================== POPUP THAY ĐỔI TRẠNG THÁI ==================== */
     .vc-modal {
         position: fixed;
         inset: 0;
@@ -649,10 +676,14 @@
         width: 70px;
         height: 70px;
         margin: 0 auto 18px;
-        background: #feecec;
-        color: #dc2626;
+        background: #fff4e5;
+        color: #ea580c;
         border-radius: 50%;
         font-size: 27px;
+    }
+    .vc-modal-icon.is-enable {
+        background: #e9f9ef;
+        color: #15803d;
     }
     .vc-modal-title {
         margin: 0 0 10px;
@@ -667,7 +698,7 @@
         line-height: 1.7;
     }
 
-    /* THÔNG TIN VOUCHER TRONG POPUP */
+    /* ==================== THÔNG TIN TRONG POPUP ==================== */
     .vc-modal-voucher {
         display: flex;
         align-items: center;
@@ -719,11 +750,15 @@
     .vc-modal-warning {
         padding: 13px;
         margin-bottom: 22px;
-        background: #fff5f5;
+        background: #fff4e5;
         border-radius: 8px;
-        color: #b91c1c;
+        color: #b45309;
         font-size: 12px;
         line-height: 1.7;
+    }
+    .vc-modal-warning.is-enable {
+        background: #e9f9ef;
+        color: #15803d;
     }
     .vc-modal-actions {
         display: grid;
@@ -753,20 +788,26 @@
         background: #f1f5f9;
     }
     .vc-modal-confirm {
-        background: #dc2626;
-        border-color: #dc2626;
+        background: #ea580c;
+        border-color: #ea580c;
         color: #fff;
     }
     .vc-modal-confirm:hover:not(:disabled) {
-        background: #b91c1c;
-        border-color: #b91c1c;
+        background: #c2410c;
+    }
+    .vc-modal-confirm.is-enable {
+        background: #15803d;
+        border-color: #15803d;
+    }
+    .vc-modal-confirm.is-enable:hover:not(:disabled) {
+        background: #166534;
     }
     .vc-modal-button:disabled {
         opacity: .6;
         cursor: not-allowed;
     }
 
-    /* RESPONSIVE */
+    /* ==================== RESPONSIVE ==================== */
     @media (max-width: 1200px) {
         .vc-table th, .vc-table td {
             padding: 13px 10px;
@@ -825,17 +866,19 @@
 </style>
 
 <div class="admin-page vc-page">
-    <!-- TIÊU ĐỀ -->
+    <!-- ==================== TIÊU ĐỀ ==================== -->
     <div class="vc-header">
         <h1>QUẢN LÝ KHUYẾN MÃI</h1>
         @if ($isAdmin)
-            <a href="{{ route('admin.promotions.create') }}" class="vc-add-button">
-                <i class="fa-solid fa-plus"></i> Thêm mã khuyến mãi
+            <a href="{{ route('admin.promotions.create') }}"
+               class="vc-add-button">
+                <i class="fa-solid fa-plus"></i>
+                Thêm mã khuyến mãi
             </a>
         @endif
     </div>
 
-    <!-- THÔNG BÁO -->
+    <!-- ==================== THÔNG BÁO ==================== -->
     @if(session('success'))
         <div class="vc-alert vc-alert-success" role="status">
             <i class="fa-solid fa-circle-check"></i>
@@ -855,53 +898,84 @@
         </div>
     @endif
 
-    <!-- DANH SÁCH KHUYẾN MÃI -->
+    <!-- ==================== DANH SÁCH KHUYẾN MÃI ==================== -->
     <section class="vc-panel">
         <div class="vc-panel-heading">
             <h2>Danh sách mã khuyến mãi</h2>
             <span class="vc-total-count">
+                <i class="fa-solid fa-ticket"></i>
                 {{ $promotions->total() }} mã khuyến mãi
             </span>
         </div>
 
-        <!-- BỘ LỌC -->
-        <form action="{{ route('admin.promotions.index') }}" method="GET" class="vc-filter-form">
+        <!-- ==================== BỘ LỌC ==================== -->
+        <form action="{{ route('admin.promotions.index') }}"
+              method="GET"
+              class="vc-filter-form">
             <div class="vc-field">
-                <label class="vc-label" for="vcSearch">Tìm mã / tên khuyến mãi</label>
+                <label class="vc-label" for="vcSearch">
+                    Tìm mã / tên khuyến mãi
+                </label>
                 <div class="vc-search-wrap">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="search" name="search" id="vcSearch" class="vc-input"
-                           value="{{ request('search') }}" placeholder="Nhập mã hoặc tên khuyến mãi...">
+                    <input type="search"
+                           name="search"
+                           id="vcSearch"
+                           class="vc-input"
+                           maxlength="100"
+                           value="{{ request('search') }}"
+                           placeholder="Nhập mã hoặc tên khuyến mãi...">
                 </div>
             </div>
             <div class="vc-field">
-                <label class="vc-label" for="vcStatus">Trạng thái</label>
-                <select name="status" id="vcStatus" class="vc-input">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="active" @selected(request('status') === 'active')>
+                <label class="vc-label" for="vcStatus">
+                    Trạng thái
+                </label>
+                <select name="status"
+                        id="vcStatus"
+                        class="vc-input">
+                    <option value="">
+                        Tất cả trạng thái
+                    </option>
+                    <option value="active"
+                            @selected(request('status') === 'active')>
                         Đang diễn ra
                     </option>
-                    <option value="upcoming" @selected(request('status') === 'upcoming')>
+                    <option value="upcoming"
+                            @selected(request('status') === 'upcoming')>
                         Sắp diễn ra
                     </option>
-                    <option value="expired" @selected(request('status') === 'expired')>
+                    <option value="expired"
+                            @selected(request('status') === 'expired')>
                         Đã kết thúc
+                    </option>
+                    <option value="inactive"
+                            @selected(request('status') === 'inactive')>
+                        Đã vô hiệu hóa
+                    </option>
+                    <option value="soldout"
+                            @selected(request('status') === 'soldout')>
+                        Hết lượt sử dụng
                     </option>
                 </select>
             </div>
             <div class="vc-filter-actions">
-                <button type="submit" class="vc-button vc-button-primary">
-                    <i class="fa-solid fa-filter"></i> Lọc
+                <button type="submit"
+                        class="vc-button vc-button-primary">
+                    <i class="fa-solid fa-filter"></i>
+                    Lọc
                 </button>
-                <a href="{{ route('admin.promotions.index') }}" class="vc-button vc-button-secondary">
-                    <i class="fa-solid fa-rotate-left"></i> Xóa lọc
+                <a href="{{ route('admin.promotions.index') }}"
+                   class="vc-button vc-button-secondary">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Xóa lọc
                 </a>
             </div>
         </form>
 
-        <!-- BẢNG KHUYẾN MÃI -->
+        <!-- ==================== BẢNG KHUYẾN MÃI ==================== -->
         <div class="vc-table-scroll">
-            <table class="vc-table">
+            <table class="vc-table {{ $isAdmin ? 'has-actions' : '' }}">
                 <thead>
                     <tr>
                         <th>Mã khuyến mãi</th>
@@ -919,51 +993,103 @@
                 <tbody>
                     @forelse($promotions as $promotion)
                         @php
-                            $statusLabel = strtolower(trim((string) $promotion->statusLabel()));
-                            $statusText = match($statusLabel) {
-                                'active' => 'Đang diễn ra',
-                                'upcoming' => 'Sắp diễn ra',
-                                'expired' => 'Đã kết thúc',
-                                default => 'Không xác định',
-                            };
-                            $statusClass = match($statusLabel) {
-                                'active' => 'vc-status-active',
-                                'upcoming' => 'vc-status-upcoming',
-                                'expired' => 'vc-status-expired',
-                                default => 'vc-status-unknown',
-                            };
+                            // Trạng thái kích hoạt
+                            $isEnabled = (int) $promotion->status === 1;
 
-                            $type = (int) $promotion->type;
-                            $typeLabel = match($type) {
-                                1 => 'Phần trăm',
-                                2 => 'VND',
-                                default => 'Vận chuyển',
-                            };
-                            $typeClass = match($type) {
-                                1 => 'vc-type-percent',
-                                2 => 'vc-type-fixed',
-                                default => 'vc-type-shipping',
-                            };
-                            $typeIcon = match($type) {
-                                1 => '',
-                                2 => '',
-                                default => '',
-                            };
-
-                            $discountText = $type === 1
-                                ? 'Giảm '.$promotion->value.'%'
-                                : 'Giảm '.number_format($promotion->value, 0, ',', '.').'đ';
-
+                            // Số lượt sử dụng
                             $used = max(0, (int) $promotion->used);
                             $quantity = max(0, (int) $promotion->quantity);
                             $remaining = max(0, $quantity - $used);
+                            $isFull = $used >= $quantity;
+
                             $usagePercent = $quantity > 0
                                 ? min(100, (int) floor(($used / $quantity) * 100))
                                 : 0;
 
-                            $isFull = $quantity > 0 && $used >= $quantity;
+                            // Kiểm tra thời gian
+                            $isExpired = $promotion->end_date
+                                && $promotion->end_date->lt($now);
+
+                            $isUpcoming = $promotion->start_date
+                                && $promotion->start_date->gt($now);
+
+                            // Xác định trạng thái hiển thị
+                            if (!$isEnabled) {
+                                $statusLabel = 'inactive';
+                            } elseif ($isExpired) {
+                                $statusLabel = 'expired';
+                            } elseif ($isFull) {
+                                $statusLabel = 'soldout';
+                            } elseif ($isUpcoming) {
+                                $statusLabel = 'upcoming';
+                            } elseif (
+                                $promotion->start_date
+                                && $promotion->end_date
+                            ) {
+                                $statusLabel = 'active';
+                            } else {
+                                $statusLabel = 'unknown';
+                            }
+
+                            $statusText = match($statusLabel) {
+                                'active' => 'Đang diễn ra',
+                                'upcoming' => 'Sắp diễn ra',
+                                'expired' => 'Đã kết thúc',
+                                'inactive' => 'Đã vô hiệu hóa',
+                                'soldout' => 'Hết lượt sử dụng',
+                                default => 'Không xác định',
+                            };
+
+                            $statusClass = match($statusLabel) {
+                                'active' => 'vc-status-active',
+                                'upcoming' => 'vc-status-upcoming',
+                                'expired' => 'vc-status-expired',
+                                'inactive' => 'vc-status-inactive',
+                                'soldout' => 'vc-status-soldout',
+                                default => 'vc-status-unknown',
+                            };
+
+                            // Loại khuyến mãi
+                            $type = (int) $promotion->type;
+
+                            $typeLabel = match($type) {
+                                1 => 'Phần trăm',
+                                2 => 'VND',
+                                3 => 'Vận chuyển',
+                                default => 'Không xác định',
+                            };
+
+                            $typeClass = match($type) {
+                                1 => 'vc-type-percent',
+                                2 => 'vc-type-fixed',
+                                3 => 'vc-type-shipping',
+                                default => 'vc-type-unknown',
+                            };
+
+                            $typeIcon = match($type) {
+                                1 => 'fa-percent',
+                                2 => 'fa-money-bill-wave',
+                                3 => 'fa-truck',
+                                default => 'fa-circle-question',
+                            };
+
+                            $discountText = $type === 1
+                                ? 'Giảm '.$promotion->value.'%'
+                                : 'Giảm '.number_format(
+                                    $promotion->value,
+                                    0,
+                                    ',',
+                                    '.'
+                                ).'đ';
+                            // Xác định thao tác dựa trên trạng thái trong database
+                            $actionTitle = $isEnabled
+                                ? 'Vô hiệu hóa mã khuyến mãi'
+                                : 'Kích hoạt lại mã khuyến mãi';
+
+                            $nextStatus = $isEnabled ? 0 : 1;
                         @endphp
-                        <tr>
+
+                        <tr class="{{ !$isEnabled ? 'vc-inactive-row' : '' }}">
                             <!-- MÃ KHUYẾN MÃI -->
                             <td>
                                 <strong class="vc-code">
@@ -992,7 +1118,12 @@
                             <!-- ĐƠN TỐI THIỂU -->
                             <td>
                                 <span class="vc-min-price">
-                                    {{ number_format($promotion->min_order_value, 0, ',', '.') }}đ
+                                    {{ number_format(
+                                        $promotion->min_order_value,
+                                        0,
+                                        ',',
+                                        '.'
+                                    ) }}đ
                                 </span>
                             </td>
 
@@ -1000,21 +1131,27 @@
                             <td>
                                 <div class="vc-usage">
                                     <div class="vc-usage-text">
-                                        <strong>{{ $used }} / {{ $quantity }}</strong>
+                                        <strong>
+                                            {{ $used }} / {{ $quantity }}
+                                        </strong>
                                         <span class="vc-usage-percent">
                                             {{ $usagePercent }}%
                                         </span>
                                     </div>
-                                    <div class="vc-progress" role="progressbar"
+                                    <div class="vc-progress"
+                                         role="progressbar"
                                          aria-label="Tỷ lệ sử dụng khuyến mãi"
-                                         aria-valuemin="0" aria-valuemax="100"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100"
                                          aria-valuenow="{{ $usagePercent }}">
                                         <div class="vc-progress-bar {{ $isFull ? 'is-full' : '' }}"
-                                         @style(['width: ' . $usagePercent . '%'])>
+                                             @style(['width: '.$usagePercent.'%'])>
                                         </div>
                                     </div>
                                     <small class="vc-usage-note">
-                                        {{ $isFull ? 'Đã dùng hết' : 'Còn '.$remaining.' lượt' }}
+                                        {{ $isFull
+                                            ? 'Đã dùng hết'
+                                            : 'Còn '.$remaining.' lượt' }}
                                     </small>
                                 </div>
                             </td>
@@ -1037,51 +1174,76 @@
                                 </span>
                             </td>
 
-                            <!-- THAO TÁC -->
-                            @if ($isAdmin)
+                        <!-- ==================== THAO TÁC ADMIN ==================== -->
+                        @if ($isAdmin)
                             <td>
                                 <div class="vc-actions">
+                                    <!-- CHỈNH SỬA VOUCHER -->
                                     <a href="{{ route('admin.promotions.edit', $promotion) }}"
-                                       class="vc-action-button vc-action-edit"
-                                       title="Chỉnh sửa mã khuyến mãi"
-                                       aria-label="Chỉnh sửa {{ $promotion->code }}">
+                                    class="vc-action-button vc-action-edit"
+                                    title="Chỉnh sửa mã khuyến mãi"
+                                    aria-label="Chỉnh sửa {{ $promotion->code }}">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </a>
-                                    <form action="{{ route('admin.promotions.destroy', $promotion) }}"
-                                          method="POST"
-                                          class="vc-action-form vc-delete-form"
-                                          data-code="{{ $promotion->code }}"
-                                          data-name="{{ $promotion->name }}"
-                                          data-value="{{ $discountText }}"
-                                          data-used="{{ $used }}">
+
+                                    <!-- KÍCH HOẠT / VÔ HIỆU HÓA VOUCHER -->
+                                    <form action="{{ route('admin.promotions.status', $promotion) }}"
+                                        method="POST"
+                                        class="vc-action-form vc-status-form"
+                                        data-code="{{ $promotion->code }}"
+                                        data-name="{{ $promotion->name }}"
+                                        data-value="{{ $discountText }}"
+                                        data-used="{{ $used }}"
+                                        data-next-status="{{ $nextStatus }}">
                                         @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                                class="vc-action-button vc-action-delete"
-                                                title="Xóa mã khuyến mãi"
-                                                aria-label="Xóa {{ $promotion->code }}">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
+                                        @method('PATCH')
+
+                                        <input type="hidden" name="status" value="{{ $nextStatus }}">
+
+                                        @if ($isEnabled)
+                                            <button type="submit"
+                                                    class="vc-action-button vc-action-disable"
+                                                    title="Vô hiệu hóa mã khuyến mãi"
+                                                    aria-label="Vô hiệu hóa {{ $promotion->code }}">
+                                                <i class="fa-solid fa-lock"></i>
+                                            </button>
+                                        @else
+                                            <button type="submit"
+                                                    class="vc-action-button vc-action-enable"
+                                                    title="Kích hoạt lại mã khuyến mãi"
+                                                    aria-label="Kích hoạt {{ $promotion->code }}">
+                                                <i class="fa-solid fa-lock-open"></i>
+                                            </button>
+                                        @endif
                                     </form>
                                 </div>
                             </td>
-                            @endif
+                        @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $isAdmin ? 8 : 7 }}" class="vc-empty">
+                            <td colspan="{{ $isAdmin ? 8 : 7 }}"
+                                class="vc-empty">
                                 <div class="vc-empty-icon">
                                     <i class="fa-solid fa-ticket"></i>
                                 </div>
                                 <h3>Không tìm thấy mã khuyến mãi</h3>
-                                <p>Chưa có mã khuyến mãi phù hợp với điều kiện tìm kiếm.</p>
+                                <p>
+                                    Chưa có mã khuyến mãi phù hợp với điều kiện tìm kiếm.
+                                </p>
                                 <div class="vc-empty-actions">
-                                    <a href="{{ route('admin.promotions.index') }}" class="vc-button vc-button-secondary">
-                                        <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
+                                    <a href="{{ route('admin.promotions.index') }}"
+                                       class="vc-button vc-button-secondary">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                        Xóa bộ lọc
                                     </a>
-                                    <a href="{{ route('admin.promotions.create') }}" class="vc-add-button">
-                                        <i class="fa-solid fa-plus"></i> Thêm mã khuyến mãi
-                                    </a>
+                                    @if ($isAdmin)
+                                        <a href="{{ route('admin.promotions.create') }}"
+                                           class="vc-add-button">
+                                            <i class="fa-solid fa-plus"></i>
+                                            Thêm mã khuyến mãi
+                                        </a>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -1090,12 +1252,16 @@
             </table>
         </div>
 
-        <!-- PHÂN TRANG -->
+        <!-- ==================== PHÂN TRANG ==================== -->
         <div class="vc-pagination">
             <div class="vc-pagination-info">
                 @if($promotions->count() > 0)
                     Hiển thị
-                    <strong>{{ $promotions->firstItem() }} - {{ $promotions->lastItem() }}</strong>
+                    <strong>
+                        {{ $promotions->firstItem() }}
+                        -
+                        {{ $promotions->lastItem() }}
+                    </strong>
                     trong tổng số
                     <strong>{{ $promotions->total() }}</strong>
                     mã khuyến mãi
@@ -1109,51 +1275,76 @@
         </div>
     </section>
 
-    <!-- POPUP XÁC NHẬN XÓA -->
-    <dialog class="vc-modal" id="vcDeleteModal"
-            aria-labelledby="vcModalTitle"
-            aria-describedby="vcModalDescription">
-        <button type="button" class="vc-modal-close" id="vcModalClose" aria-label="Đóng">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-        <div class="vc-modal-icon">
-            <i class="fa-solid fa-trash-can"></i>
-        </div>
-        <h2 class="vc-modal-title" id="vcModalTitle">
-            Xác nhận xóa khuyến mãi
-        </h2>
-        <p class="vc-modal-description" id="vcModalDescription">
-            Bạn có chắc chắn muốn xóa mã khuyến mãi này không?
-        </p>
-        <div class="vc-modal-voucher">
-            <div class="vc-modal-ticket">
-                <i class="fa-solid fa-ticket"></i>
-            </div>
-            <div class="vc-modal-voucher-info">
-                <strong class="vc-modal-code" id="vcModalCode"></strong>
-                <span class="vc-modal-name" id="vcModalName"></span>
-                <small class="vc-modal-value" id="vcModalValue"></small>
-            </div>
-        </div>
-        <div class="vc-modal-warning" id="vcModalWarning">
-            Mã khuyến mãi có thể bị xóa khỏi hệ thống.
-        </div>
-        <div class="vc-modal-actions">
-            <button type="button" class="vc-modal-button vc-modal-cancel"
-                    id="vcModalCancel" autofocus>
-                Hủy bỏ
+    <!-- ==================== POPUP XÁC NHẬN ==================== -->
+    @if ($isAdmin)
+        <dialog class="vc-modal"
+                id="vcStatusModal"
+                aria-labelledby="vcModalTitle"
+                aria-describedby="vcModalDescription">
+
+            <button type="button"
+                    class="vc-modal-close"
+                    id="vcModalClose"
+                    aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
             </button>
-            <button type="button" class="vc-modal-button vc-modal-confirm"
-                    id="vcModalConfirm">
-                <i class="fa-solid fa-trash-can"></i> Xác nhận xóa
-            </button>
-        </div>
-    </dialog>
+
+            <div class="vc-modal-icon" id="vcModalIcon">
+                <i class="fa-solid fa-power-off"></i>
+            </div>
+
+            <h2 class="vc-modal-title" id="vcModalTitle">
+                Xác nhận thay đổi trạng thái
+            </h2>
+
+            <p class="vc-modal-description" id="vcModalDescription">
+                Bạn có chắc chắn muốn thay đổi trạng thái mã khuyến mãi này không?
+            </p>
+
+            <div class="vc-modal-voucher">
+                <div class="vc-modal-ticket">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+                <div class="vc-modal-voucher-info">
+                    <strong class="vc-modal-code"
+                            id="vcModalCode"></strong>
+                    <span class="vc-modal-name"
+                          id="vcModalName"></span>
+                    <small class="vc-modal-value"
+                           id="vcModalValue"></small>
+                </div>
+            </div>
+
+            <div class="vc-modal-warning" id="vcModalWarning">
+                Dữ liệu mã khuyến mãi vẫn được lưu trong hệ thống.
+            </div>
+
+            <div class="vc-modal-actions">
+                <button type="button"
+                        class="vc-modal-button vc-modal-cancel"
+                        id="vcModalCancel"
+                        autofocus>
+                    Hủy bỏ
+                </button>
+                <button type="button"
+                        class="vc-modal-button vc-modal-confirm"
+                        id="vcModalConfirm">
+                    <i class="fa-solid fa-power-off"></i>
+                    Xác nhận
+                </button>
+            </div>
+        </dialog>
+    @endif
 </div>
 
+<!-- ==================== JAVASCRIPT ==================== -->
+@if ($isAdmin)
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const modal = document.getElementById('vcDeleteModal');
+        const modal = document.getElementById('vcStatusModal');
+        const modalTitle = document.getElementById('vcModalTitle');
+        const modalDescription = document.getElementById('vcModalDescription');
+        const modalIcon = document.getElementById('vcModalIcon');
         const modalCode = document.getElementById('vcModalCode');
         const modalName = document.getElementById('vcModalName');
         const modalValue = document.getElementById('vcModalValue');
@@ -1161,47 +1352,75 @@
         const closeButton = document.getElementById('vcModalClose');
         const cancelButton = document.getElementById('vcModalCancel');
         const confirmButton = document.getElementById('vcModalConfirm');
-        const deleteForms = document.querySelectorAll('.vc-delete-form');
+        const statusForms = document.querySelectorAll('.vc-status-form');
+
+        if (!modal) return;
 
         let selectedForm = null;
         let previousFocus = null;
         let submitting = false;
 
-        // MỞ POPUP XÁC NHẬN
-        function openDeleteModal(form) {
+        // ==================== MỞ POPUP ====================
+        function openStatusModal(form) {
             if (submitting || modal.open) return;
 
             selectedForm = form;
             previousFocus = document.activeElement;
 
+            const nextStatus = Number(form.dataset.nextStatus);
+            const isEnable = nextStatus === 1;
+            const used = Number(form.dataset.used) || 0;
+
             modalCode.textContent = form.dataset.code || '';
             modalName.textContent = form.dataset.name || '';
             modalValue.textContent = form.dataset.value || '';
 
-            const used = Number(form.dataset.used) || 0;
+            modalIcon.classList.toggle('is-enable', isEnable);
+            modalWarning.classList.toggle('is-enable', isEnable);
+            confirmButton.classList.toggle('is-enable', isEnable);
 
-            if (used > 0) {
+            if (isEnable) {
+                modalTitle.textContent = 'Kích hoạt mã khuyến mãi';
+
+                modalDescription.textContent =
+                    'Bạn có chắc chắn muốn kích hoạt lại mã khuyến mãi này không?';
+
                 modalWarning.textContent =
-                    'Mã khuyến mãi này đã được sử dụng ' + used +
-                    ' lượt. Hệ thống có thể từ chối xóa nếu mã có liên kết với dữ liệu đơn hàng.';
+                    'Khách hàng có thể tiếp tục lưu và sử dụng mã khi đáp ứng đầy đủ điều kiện khuyến mãi.';
+
+                modalIcon.innerHTML =
+                    '<i class="fa-solid fa-circle-check"></i>';
+
+                confirmButton.innerHTML =
+                    '<i class="fa-solid fa-check"></i> Kích hoạt';
             } else {
+                modalTitle.textContent = 'Vô hiệu hóa mã khuyến mãi';
+
+                modalDescription.textContent =
+                    'Bạn có chắc chắn muốn ngừng áp dụng mã khuyến mãi này không?';
+
                 modalWarning.textContent =
-                    'Mã khuyến mãi có thể bị xóa khỏi hệ thống và khách hàng sẽ không thể tiếp tục sử dụng mã này.';
+                    'Mã đã được sử dụng ' + used + ' lượt. ' +
+                    'Dữ liệu mã khuyến mãi và lịch sử đơn hàng vẫn được giữ nguyên. ' +
+                    'Khách hàng sẽ không thể tiếp tục sử dụng mã sau khi vô hiệu hóa.';
+
+                modalIcon.innerHTML =
+                    '<i class="fa-solid fa-power-off"></i>';
+
+                confirmButton.innerHTML =
+                    '<i class="fa-solid fa-ban"></i> Vô hiệu hóa';
             }
 
             confirmButton.disabled = false;
             cancelButton.disabled = false;
             closeButton.disabled = false;
 
-            confirmButton.innerHTML =
-                '<i class="fa-solid fa-trash-can"></i> Xác nhận xóa';
-
             modal.showModal();
             cancelButton.focus();
         }
 
-        // ĐÓNG POPUP
-        function closeDeleteModal() {
+        // ==================== ĐÓNG POPUP ====================
+        function closeStatusModal() {
             if (!submitting && modal.open) {
                 modal.close();
             }
@@ -1209,21 +1428,40 @@
 
         modal.addEventListener('close', function () {
             selectedForm = null;
+
             if (previousFocus) {
                 previousFocus.focus();
                 previousFocus = null;
             }
         });
 
-        // CHẶN GỬI FORM KHI CHƯA XÁC NHẬN
-        deleteForms.forEach(function (form) {
+        // ==================== XÁC NHẬN TRƯỚC KHI GỬI FORM ====================
+        statusForms.forEach(function (form) {
             form.addEventListener('submit', function (event) {
                 event.preventDefault();
+
                 if (submitting) return;
 
+                const actionButton = form.querySelector(
+                    'button[type="submit"]'
+                );
+
+                if (actionButton && actionButton.disabled) {
+                    return;
+                }
+
+                // Hỗ trợ trình duyệt không có dialog
                 if (typeof modal.showModal !== 'function') {
+                    const isEnable =
+                        Number(form.dataset.nextStatus) === 1;
+
+                    const action = isEnable
+                        ? 'kích hoạt'
+                        : 'vô hiệu hóa';
+
                     const confirmed = window.confirm(
-                        'Bạn có chắc chắn muốn xóa mã ' +
+                        'Bạn có chắc chắn muốn ' +
+                        action + ' mã ' +
                         form.dataset.code + ' không?'
                     );
 
@@ -1231,25 +1469,29 @@
                         submitting = true;
                         HTMLFormElement.prototype.submit.call(form);
                     }
+
                     return;
                 }
 
-                openDeleteModal(form);
+                openStatusModal(form);
             });
         });
 
-        // HỦY THAO TÁC
-        closeButton.addEventListener('click', closeDeleteModal);
-        cancelButton.addEventListener('click', closeDeleteModal);
+        // ==================== HỦY THAO TÁC ====================
+        closeButton.addEventListener('click', closeStatusModal);
+        cancelButton.addEventListener('click', closeStatusModal);
 
         modal.addEventListener('cancel', function (event) {
-            if (submitting) event.preventDefault();
+            if (submitting) {
+                event.preventDefault();
+            }
         });
 
         modal.addEventListener('click', function (event) {
             if (event.target !== modal) return;
 
             const rect = modal.getBoundingClientRect();
+
             const outside =
                 event.clientX < rect.left ||
                 event.clientX > rect.right ||
@@ -1257,15 +1499,16 @@
                 event.clientY > rect.bottom;
 
             if (outside) {
-                closeDeleteModal();
+                closeStatusModal();
             }
         });
 
-        // XÁC NHẬN XÓA
+        // ==================== XÁC NHẬN THAY ĐỔI TRẠNG THÁI ====================
         confirmButton.addEventListener('click', function () {
             if (!selectedForm || submitting) return;
 
             submitting = true;
+
             confirmButton.disabled = true;
             cancelButton.disabled = true;
             closeButton.disabled = true;
@@ -1273,7 +1516,10 @@
             confirmButton.innerHTML =
                 '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
 
-            const actionButton = selectedForm.querySelector('button[type="submit"]');
+            const actionButton = selectedForm.querySelector(
+                'button[type="submit"]'
+            );
+
             if (actionButton) {
                 actionButton.disabled = true;
             }
@@ -1281,7 +1527,17 @@
             HTMLFormElement.prototype.submit.call(selectedForm);
         });
 
-        // KHÔI PHỤC KHI QUAY LẠI TRANG
+        // ==================== KHÔI PHỤC KHI QUAY LẠI TRANG ====================
+        const initialButtonStates = new Map();
+
+        statusForms.forEach(function (form) {
+            const button = form.querySelector('button[type="submit"]');
+
+            if (button) {
+                initialButtonStates.set(button, button.disabled);
+            }
+        });
+
         window.addEventListener('pageshow', function (event) {
             if (!event.persisted) return;
 
@@ -1292,9 +1548,8 @@
                 modal.close();
             }
 
-            deleteForms.forEach(function (form) {
-                const button = form.querySelector('button[type="submit"]');
-                if (button) button.disabled = false;
+            initialButtonStates.forEach(function (disabled, button) {
+                button.disabled = disabled;
             });
 
             confirmButton.disabled = false;
@@ -1303,4 +1558,5 @@
         });
     });
 </script>
+@endif
 @endsection

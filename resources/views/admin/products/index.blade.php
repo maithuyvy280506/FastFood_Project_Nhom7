@@ -833,34 +833,7 @@
                             $productCode = 'MA'.str_pad((string) $product->id_product, 3, '0', STR_PAD_LEFT);
                             $isActive = (bool) $product->is_active;
                             $productPrice = number_format($product->price, 0, ',', '.').'đ';
-                            $imagePath = trim((string) $product->image);
-                            $productImage = '';
-
-                            if ($imagePath !== '') {
-                                $imagePath = str_replace('\\', '/', $imagePath);
-
-                                if (\Illuminate\Support\Str::startsWith($imagePath, ['http://', 'https://'])) {
-                                    $productImage = $imagePath;
-                                } else {
-                                    $imagePath = ltrim($imagePath, '/');
-
-                                    if (\Illuminate\Support\Str::startsWith($imagePath, 'storage/app/public/')) {
-                                        $imagePath = \Illuminate\Support\Str::after($imagePath, 'storage/app/public/');
-                                        $productImage = asset('storage/'.$imagePath);
-                                    } elseif (\Illuminate\Support\Str::startsWith($imagePath, 'public/storage/')) {
-                                        $imagePath = \Illuminate\Support\Str::after($imagePath, 'public/storage/');
-                                        $productImage = asset('storage/'.$imagePath);
-                                    } elseif (\Illuminate\Support\Str::startsWith($imagePath, 'storage/')) {
-                                        $productImage = asset($imagePath);
-                                    } elseif (\Illuminate\Support\Str::startsWith($imagePath, 'public/')) {
-                                        $productImage = asset(\Illuminate\Support\Str::after($imagePath, 'public/'));
-                                    } elseif (is_file(public_path($imagePath))) {
-                                        $productImage = asset($imagePath);
-                                    } else {
-                                        $productImage = asset('storage/'.$imagePath);
-                                    }
-                                }
-                            }
+                            $productImage = $product->imageUrl();
                         @endphp
                         <tr>
                             <td>

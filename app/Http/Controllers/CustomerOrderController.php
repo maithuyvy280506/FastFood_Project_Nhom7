@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Support\DashboardOrderChanges;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -36,6 +37,7 @@ class CustomerOrderController extends Controller
         return response()->json([
             'status' => $order->status,
             'statusLabel' => $order->statusLabel(),
+            'paymentPaid' => $order->isPaid(),
             'canBeCancelled' => $order->canBeCancelled(),
             'updatedAt' => $order->updated_at?->toIso8601String(),
         ]);
@@ -50,6 +52,7 @@ class CustomerOrderController extends Controller
         }
 
         $order->update(['status' => Order::STATUS_CANCELLED]);
+        DashboardOrderChanges::publish();
 
         return back()->with('success', 'Đơn hàng đã được hủy');
     }

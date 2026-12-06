@@ -18,12 +18,23 @@ class AdminStaticPagesTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('TỔNG QUAN QUẢN LÝ')
-            ->assertSee('ĐƠN HÀNG TUẦN NÀY')
+            ->assertSee('THỐNG KÊ ĐƠN HÀNG')
             ->assertSee('CHỜ XÁC NHẬN');
+    }
+
+    public function test_dashboard_event_stream_authorizes_only_admins(): void
+    {
+        $url = route('admin.dashboard.events-auth');
+
+        $this->getJson($url)->assertForbidden();
+        $this->withSession(['user_role' => 2])->getJson($url)->assertForbidden();
+        $this->withSession(['user_role' => 1])->getJson($url)->assertNoContent();
     }
 
     public function test_admin_dashboard_stats_filter_returns_real_totals(): void
     {
+        $this->travelTo('2026-11-20 15:00:00');
+
         DB::table('users')->insert([
             'id_user' => 100,
             'name' => 'Dashboard Customer',
@@ -51,11 +62,22 @@ class AdminStaticPagesTest extends TestCase
             ]);
         }
 
-        $this->withSession(['user_role' => 1])
-            ->getJson(route('admin.dashboard.stats', [
-                'from' => '2026-11-20',
-                'to' => '2026-11-20',
-            ]))
+        $dashboard = $this->withSession(['user_role' => 1])
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('dateFrom', '2026-11-14')
+            ->assertViewHas('dateTo', '2026-11-20');
+
+        $initialStats = $dashboard->viewData('stats');
+        $this->assertSame(100000, $initialStats['revenue']);
+        $this->assertSame(3, $initialStats['total']);
+        $this->assertSame(['label' => '20/11', 'date' => '2026-11-20', 'count' => 3], $initialStats['daily'][6]);
+        $dashboard->assertSee('100.000đ');
+
+        $this->getJson(route('admin.dashboard.stats', [
+            'from' => '2026-11-20',
+            'to' => '2026-11-20',
+        ]))
             ->assertOk()
             ->assertJson([
                 'success' => true,

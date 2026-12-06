@@ -296,6 +296,25 @@
         accent-color: var(--primary);
         cursor: pointer;
     }
+    .checkout-page .transfer-instructions {
+        display: none;
+        gap: 8px;
+        justify-items: center;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        text-align: center;
+    }
+    .checkout-page .payment-list:has(input[name="method"][value="2"]:checked) .transfer-instructions {
+        display: grid;
+    }
+    .checkout-page .transfer-instructions img {
+        display: block;
+        width: min(100%, 210px);
+        height: auto;
+        padding: 10px;
+        background: #fff;
+    }
 
     /* ==================== TÓM TẮT ĐƠN HÀNG ==================== */
     .checkout-page .order-summary {
@@ -647,6 +666,7 @@
     <form id="checkoutForm"
           method="POST"
           action="{{ route('cart.place-order') }}"
+          data-checkout-url="{{ route('cart.checkout') }}"
           class="checkout-layout">
         @csrf
 
@@ -790,6 +810,11 @@
                                @checked((string) old('method', 1) === '2')
                                required>
                     </label>
+                    <div class="transfer-instructions">
+                        <strong>Quét mã QR để chuyển khoản</strong>
+                        <img src="{{ asset('payment-qr.jpg') }}" width="822" height="822"
+                             alt="Mã QR chuyển khoản FastFood Store">
+                    </div>
                 </div>
                 @error('method')
                     <span class="field-error">{{ $message }}</span>
@@ -841,11 +866,12 @@
                         $itemNote = $item->note ?? '';
                         $unitPrice = $item->product->currentPrice();
                         $itemTotal = $unitPrice * $item->quantity;
+                        $productImage = $item->product->imageUrl();
                     @endphp
                     <div class="order-item">
                         <div class="item-image">
-                            @if (!empty($item->product->image))
-                                <img src="{{ asset($item->product->image) }}"
+                            @if ($productImage)
+                                <img src="{{ $productImage }}"
                                      alt="{{ $item->product->name }}"
                                      loading="lazy">
                             @else
@@ -969,11 +995,12 @@
 <script>
     const checkoutForm = document.getElementById('checkoutForm');
     const placeOrderButton = document.getElementById('placeOrderButton');
+    const initialOrderButtonDisabled = placeOrderButton?.disabled;
     const promotionSelect = document.getElementById('promotionSelect');
 
     // Cập nhật tổng tiền theo voucher được chọn
     promotionSelect?.addEventListener('change', function () {
-        const checkoutUrl = new URL(@json(route('cart.checkout')), window.location.origin);
+        const checkoutUrl = new URL(checkoutForm.dataset.checkoutUrl, window.location.origin);
         checkoutUrl.searchParams.set('promotion_id', this.value);
         const customerName = document.getElementById('customerName').value;
         const customerPhone = document.getElementById('customerPhone').value;
@@ -1026,7 +1053,7 @@
     // Khôi phục nút khi khách hàng quay lại trang
     window.addEventListener('pageshow', function (event) {
         if (event.persisted && placeOrderButton && checkoutForm) {
-            placeOrderButton.disabled = @json($cartItems->isEmpty());
+            placeOrderButton.disabled = initialOrderButtonDisabled;
             placeOrderButton.innerHTML = 'Xác nhận đặt hàng <i class="fa-solid fa-arrow-right"></i>';
         }
     });

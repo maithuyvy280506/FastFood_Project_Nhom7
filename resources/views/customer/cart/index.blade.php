@@ -624,13 +624,14 @@
     $note = $item->note ?? '';
     $unitPrice = $item->product->currentPrice();
     $itemTotal = $unitPrice * $item->quantity;
+    $productImage = $item->product->imageUrl();
                     @endphp
 
                     <div class="cart-item">
                         {{-- Hình ảnh món ăn --}}
                         <div class="cart-image">
-                            @if (!empty($item->product->image))
-                                <img src="{{ asset($item->product->image) }}"
+                            @if ($productImage)
+                                <img src="{{ $productImage }}"
                                      alt="{{ $item->product->name }}"
                                      loading="lazy">
                             @else

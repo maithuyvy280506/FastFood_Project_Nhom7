@@ -782,6 +782,12 @@
 
                         {{-- Người nhận và số lượng món --}}
                         <div class="order-information">
+                            @if ($order->isBankTransfer())
+                                <div class="information-item">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                    <span class="payment-status-text">{{ $order->paymentStatusLabel() }}</span>
+                                </div>
+                            @endif
                             <div class="information-item">
                                 <i class="fa-regular fa-user"></i>
                                 Người nhận:

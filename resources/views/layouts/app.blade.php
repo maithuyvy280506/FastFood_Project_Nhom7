@@ -25,6 +25,11 @@
             min-height: 100vh;
         }
 
+        .payment-status-text {
+            color: #b45309;
+            font-weight: 700;
+        }
+
         /* --- HEADER --- */
         .header-container {
             position: fixed;
@@ -833,9 +838,13 @@
                     </div>
                     <div class="order-success-actions">
                         <button type="button" onclick="window.location.href='{{ url('/foods') }}'">Tiếp tục mua</button>
-                        <a href="{{ route('customer.orders.index') }}">
-                            Xem đơn hàng <i class="fa-solid fa-arrow-right" style="margin-left:7px;"></i>
-                        </a>
+                        @if ($orderSuccess['payment_pending'] ?? false)
+                            <a href="#bankTransferPayment" onclick="closeOrderSuccessModal()">Xem mã QR chuyển khoản</a>
+                        @else
+                            <a href="{{ route('customer.orders.index') }}">
+                                Xem đơn hàng <i class="fa-solid fa-arrow-right" style="margin-left:7px;"></i>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>

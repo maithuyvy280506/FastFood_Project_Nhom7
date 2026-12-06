@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AdminBannerController;
@@ -11,6 +10,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\FoodController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PromotionController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,17 +33,23 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::post('/register', [AuthController::class, 'register']);
 
-Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/forgot-password/otp', [PasswordResetController::class, 'sendOtp'])
+    ->middleware('throttle:12,10,password-otp-send')
+    ->name('password.otp');
+Route::post('/forgot-password', [PasswordResetController::class, 'reset'])
+    ->middleware('throttle:25,10,password-otp-reset')
+    ->name('password.update');
 
 Route::get('/logout', [AuthController::class, 'logout']);
 
 // ==================== KHÁCH HÀNG ====================
 
 Route::middleware('customer')->group(function () {
-    Route::post('/customer/update-address', [AuthController::class, 'updateAddress'])
-        ->name('customer.update-address');
 
     // -------------------- THÔNG TIN KHÁCH HÀNG --------------------
+
+    Route::post('/customer/update-address', [AuthController::class, 'updateAddress'])
+        ->name('customer.update-address');
 
     Route::get('/profile', [AuthController::class, 'profile'])
         ->name('customer.profile');
@@ -118,106 +124,152 @@ Route::middleware('customer')->group(function () {
     Route::get('/promotions', [PromotionController::class, 'index'])
         ->name('promotions.index');
 
-    // Lưu voucher
+    // Lưu voucher vào kho voucher cá nhân
     Route::post('/promotions/{promotion}/save', [PromotionController::class, 'store'])
         ->name('promotions.save');
 });
 
-// ==================== QUẢN TRỊ VIÊN ====================
+// ==================== QUYỀN CHUNG ADMIN VÀ STAFF ====================
 
 Route::middleware('staff')->group(function () {
-    // -------------------- MÓN ĂN - NHÂN VIÊN CHỈ CẬP NHẬT TRẠNG THÁI --------------------
+
+    // -------------------- QUẢN LÝ MÓN ĂN --------------------
+
+    // Xem, tìm kiếm và lọc món ăn
     Route::get('/admin/products', [AdminProductController::class, 'index'])
         ->name('admin.products.index');
+
+    // Cập nhật trạng thái kinh doanh món ăn
     Route::patch('/admin/products/{product}/status', [AdminProductController::class, 'updateStatus'])
         ->name('admin.products.update-status');
 
-    // -------------------- KHÁCH HÀNG - CHỈ XEM --------------------
+    // -------------------- KHÁCH HÀNG --------------------
+
+    // Xem và tra cứu thông tin khách hàng
     Route::get('/admin/customers', [AdminPageController::class, 'customers'])
         ->name('admin.customers.index');
 
-    // -------------------- BANNER - CHỈ XEM VÀ CHỈNH SỬA --------------------
+    // -------------------- BANNER --------------------
+
+    // Xem danh sách banner
     Route::get('/admin/banners', [AdminBannerController::class, 'index'])
         ->name('admin.banners.index');
 
+    // Chỉnh sửa banner
     Route::match(['PATCH', 'PUT'], '/admin/banners/{banner}', [AdminBannerController::class, 'update'])
         ->name('admin.banners.update');
 
-    // -------------------- VOUCHER - CHỈ XEM --------------------
+    // -------------------- VOUCHER --------------------
+
+    // Admin và Staff được xem, tìm kiếm và lọc voucher
     Route::get('/admin/promotions', [AdminPromotionController::class, 'index'])
         ->name('admin.promotions.index');
 
-    // -------------------- FLASH SALE - CHỈ XEM --------------------
+    // -------------------- FLASH SALE --------------------
+
+    // Xem, tìm kiếm và lọc Flash Sale
     Route::get('/admin/flash-sales', [AdminFlashSaleController::class, 'index'])
         ->name('admin.flash-sales.index');
 
     // -------------------- QUẢN LÝ ĐƠN HÀNG --------------------
+
+    // Danh sách đơn hàng
     Route::get('/admin/orders', [AdminPageController::class, 'orders'])
         ->name('admin.orders.index');
 
+    // Xem chi tiết đơn hàng
     Route::get('/admin/orders/{id}', [AdminPageController::class, 'showOrder'])
         ->name('admin.orders.show');
 
+    // Cập nhật trạng thái đơn hàng
     Route::match(['PATCH', 'POST'], '/admin/orders/{order}/status', [AdminPageController::class, 'updateOrderStatus'])
         ->name('admin.orders.update-status');
+
+    Route::patch('/admin/orders/{order}/payment', [AdminPageController::class, 'confirmPayment'])
+        ->name('admin.orders.confirm-payment');
 });
+
+// ==================== QUYỀN RIÊNG ADMIN ====================
 
 Route::middleware('admin')->group(function () {
 
     // -------------------- QUẢN LÝ MÓN ĂN --------------------
 
+    // Thêm, sửa và xóa món ăn
     Route::resource('admin/products', AdminProductController::class)
         ->except(['show', 'index'])
         ->names('admin.products');
 
-    // -------------------- FLASH SALE VÀ BANNER --------------------
+    // -------------------- QUẢN LÝ FLASH SALE --------------------
 
+    // Thiết lập chương trình Flash Sale
     Route::post('/admin/flash-sales', [AdminFlashSaleController::class, 'store'])
         ->name('admin.flash-sales.store');
 
+    // -------------------- QUẢN LÝ BANNER --------------------
+
+    // Thêm banner
     Route::post('/admin/banners', [AdminBannerController::class, 'store'])
         ->name('admin.banners.store');
 
+    // Xóa banner
     Route::delete('/admin/banners/{banner}', [AdminBannerController::class, 'destroy'])
         ->name('admin.banners.destroy');
 
     // -------------------- QUẢN LÝ VOUCHER --------------------
 
+    // Thêm và chỉnh sửa voucher
+    // Không khai báo Route destroy để ngăn xóa voucher
     Route::resource('admin/promotions', AdminPromotionController::class)
-        ->except(['show', 'index'])
+        ->except(['show', 'index', 'destroy'])
         ->names('admin.promotions');
+
+    // Kích hoạt hoặc vô hiệu hóa voucher
+    Route::patch('/admin/promotions/{promotion}/status', [AdminPromotionController::class, 'updateStatus'])
+        ->name('admin.promotions.status');
 
     // -------------------- DASHBOARD --------------------
 
+    // Trang tổng quan
     Route::get('/admin/dashboard', [AdminPageController::class, 'dashboard'])
         ->name('admin.dashboard');
 
+    // Thống kê doanh thu và đơn hàng
     Route::get('/admin/dashboard/stats', [AdminPageController::class, 'dashboardStats'])
         ->name('admin.dashboard.stats');
 
-    // -------------------- KHÁCH HÀNG --------------------
+    Route::get('/admin/dashboard/events-auth', fn () => response()->noContent())
+        ->name('admin.dashboard.events-auth');
 
+    // -------------------- QUẢN LÝ KHÁCH HÀNG --------------------
+
+    // Khóa hoặc mở khóa tài khoản khách hàng
     Route::post('/admin/customers/{id}/toggle-status', [AdminPageController::class, 'toggleCustomerStatus'])
         ->name('admin.customers.toggle-status');
 
     // -------------------- QUẢN LÝ TÀI KHOẢN --------------------
 
+    // Danh sách tài khoản
     Route::get('/admin/users', [AdminUserController::class, 'index'])
         ->name('admin.users.index');
 
+    // Giao diện thêm tài khoản
     Route::get('/admin/users/create', [AdminUserController::class, 'create'])
         ->name('admin.users.create');
 
+    // Giao diện chỉnh sửa tài khoản
     Route::get('/admin/users/{id}/edit', [AdminUserController::class, 'edit'])
         ->name('admin.users.edit');
 
+    // Cập nhật thông tin tài khoản
     Route::match(['PATCH', 'PUT'], '/admin/users/{id}', [AdminUserController::class, 'update'])
         ->name('admin.users.update');
 
+    // Lưu tài khoản mới
     Route::post('/admin/users', [AdminUserController::class, 'store'])
         ->name('admin.users.store');
 
+    // Khóa hoặc mở khóa tài khoản
     Route::post('/admin/users/{id}/toggle-status', [AdminUserController::class, 'toggleStatus'])
         ->name('admin.users.toggle-status');
-
 });

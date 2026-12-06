@@ -1012,6 +1012,7 @@
                                         Chuyển khoản
 
                                     </span>
+                                    <div><small class="payment-status-text">{{ $order->paymentStatusLabel }}</small></div>
 
                                 @else
 

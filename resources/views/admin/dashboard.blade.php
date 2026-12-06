@@ -140,6 +140,12 @@
         cursor: not-allowed;
     }
 
+    .db-refresh-button {
+        border: 1px solid var(--db-border);
+        background: #ffffff;
+        color: var(--db-text);
+    }
+
     /* ==================== THẺ THỐNG KÊ ==================== */
 
     .db-stat-grid {
@@ -805,7 +811,14 @@
     }
 </style>
 
-<div class="admin-page db-page">
+<div
+    class="admin-page db-page"
+    id="adminDashboard"
+    data-stats-url="{{ route('admin.dashboard.stats') }}"
+    data-order-base-url="{{ route('admin.orders.index') }}"
+    data-initial-daily-orders="{{ json_encode($stats['daily'], JSON_THROW_ON_ERROR) }}"
+    data-events-port="{{ config('dashboard.events_enabled') ? config('dashboard.events_port') : '' }}"
+>
 
     <!-- ==================== TIÊU ĐỀ VÀ BỘ LỌC ==================== -->
 
@@ -850,6 +863,11 @@
             >
                 <i class="fa-solid fa-filter"></i>
                 Lọc dữ liệu
+            </button>
+
+            <button type="button" class="db-filter-button db-refresh-button" id="dashboardRefreshButton">
+                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                Làm mới
             </button>
 
         </form>
@@ -1270,15 +1288,17 @@
 
     <!-- ==================== THÔNG TIN CẬP NHẬT ==================== -->
 
-    <div class="db-footer">
+    <div class="db-footer" role="status">
 
-        <span class="db-live-dot" id="dbLiveDot"></span>
+        <span class="db-live-dot" id="dbLiveDot" aria-hidden="true"></span>
 
         <span id="dbLiveStatus">
-            Tự động cập nhật mỗi 15 giây
+            @if (config('dashboard.events_enabled'))
+                Đang kết nối cập nhật số liệu
+            @endif
         </span>
 
-        <span>•</span>
+        <span id="dbRefreshError" hidden>Chưa thể tải số liệu mới</span>
 
         <span id="dbLastUpdated">
             Cập nhật lúc: {{ now()->format('H:i:s') }}
@@ -1301,9 +1321,8 @@
 
         // ==================== KHAI BÁO ====================
 
-        const statsUrl = @json(route('admin.dashboard.stats'));
-
-        const orderBaseUrl = @json(url('/admin/orders'));
+        const dashboard = document.getElementById('adminDashboard');
+        const { statsUrl, orderBaseUrl, initialDailyOrders, eventsPort } = dashboard.dataset;
 
         const form = document.getElementById('dashboardDateFilter');
 
@@ -1314,10 +1333,10 @@
         const filterButton =
             document.getElementById('dashboardFilterButton');
 
+        const refreshButton = document.getElementById('dashboardRefreshButton');
+        const refreshError = document.getElementById('dbRefreshError');
         const tooltip =
             document.getElementById('dbChartTooltip');
-
-        const initialDashboardData = @json($stats);
 
         let appliedFrom = fromInput.value;
 
@@ -1327,7 +1346,8 @@
 
         let requestVersion = 0;
 
-        let isFiltering = false;
+        let refreshQueued = false;
+        let orderEvents = null;
 
         // ==================== ĐỊNH DẠNG DỮ LIỆU ====================
 
@@ -1963,25 +1983,13 @@
                 'Cập nhật lúc: ' + time
             );
 
-            setText(
-                'dbLiveStatus',
-                'Tự động cập nhật mỗi 15 giây'
-            );
-
-            document.getElementById('dbLiveDot')
-                ?.classList.remove('is-error');
+            refreshError.hidden = true;
 
         }
 
         function showRefreshError() {
 
-            setText(
-                'dbLiveStatus',
-                'Chưa thể cập nhật dữ liệu'
-            );
-
-            document.getElementById('dbLiveDot')
-                ?.classList.add('is-error');
+            refreshError.hidden = false;
 
         }
 
@@ -2035,11 +2043,6 @@
 
         async function loadDashboard(from, to, manual = false) {
 
-            // Không gửi yêu cầu tự động khi đang lọc
-            if (!manual && activeRequest) {
-                return;
-            }
-
             // Hủy yêu cầu cũ khi người dùng lọc lại
             if (activeRequest) {
                 activeRequest.abort();
@@ -2050,10 +2053,9 @@
             activeRequest = controller;
 
             const currentVersion = ++requestVersion;
+            refreshButton.disabled = true;
 
             if (manual) {
-
-                isFiltering = true;
 
                 filterButton.disabled = true;
 
@@ -2144,12 +2146,17 @@
 
                     activeRequest = null;
 
-                    isFiltering = false;
 
                     filterButton.disabled = false;
 
+                    refreshButton.disabled = false;
                     filterButton.innerHTML =
                         '<i class="fa-solid fa-filter"></i> Lọc dữ liệu';
+
+                    if (refreshQueued) {
+                        refreshQueued = false;
+                        refreshDashboard();
+                    }
 
                 }
 
@@ -2183,39 +2190,56 @@
 
         validateDateRange();
 
-        renderDashboardChart(
-            initialDashboardData.daily ?? []
-        );
+        renderDashboardChart(JSON.parse(initialDailyOrders));
 
-        // ==================== TỰ ĐỘNG CẬP NHẬT ====================
+        function refreshDashboard() {
+            if (document.hidden) return;
 
-        window.setInterval(function () {
-
-            if (document.hidden || isFiltering) {
+            if (activeRequest) {
+                refreshQueued = true;
                 return;
             }
 
-            loadDashboard(
-                appliedFrom,
-                appliedTo,
-                false
-            );
+            loadDashboard(appliedFrom, appliedTo);
+        }
 
-        }, 15000);
+        function setConnectionStatus(message, hasError) {
+            setText('dbLiveStatus', message);
+            document.getElementById('dbLiveDot')?.classList.toggle('is-error', hasError);
+        }
 
-        // Cập nhật khi quay lại tab Dashboard
-        document.addEventListener('visibilitychange', function () {
+        function connectToOrderEvents() {
+            if (!eventsPort || (orderEvents && orderEvents.readyState !== EventSource.CLOSED)) return;
 
-            if (!document.hidden && !isFiltering) {
+            const eventsUrl = new URL('/dashboard-events', window.location.href);
+            eventsUrl.port = eventsPort;
+            orderEvents = new EventSource(eventsUrl, { withCredentials: true });
+            orderEvents.addEventListener('open', function () {
+                setConnectionStatus('Đã kết nối cập nhật số liệu', false);
+                refreshDashboard();
+            });
+            orderEvents.addEventListener('order-changed', refreshDashboard);
+            orderEvents.addEventListener('error', function () {
+                setConnectionStatus('Mất kết nối cập nhật số liệu', true);
+            });
+        }
 
-                loadDashboard(
-                    appliedFrom,
-                    appliedTo,
-                    false
-                );
+        function refreshVisibleDashboard() {
+            if (document.hidden) return;
 
-            }
+            connectToOrderEvents();
+            refreshDashboard();
+        }
 
+        connectToOrderEvents();
+        refreshButton.addEventListener('click', refreshVisibleDashboard);
+        document.addEventListener('visibilitychange', refreshVisibleDashboard);
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) refreshVisibleDashboard();
+        });
+        window.addEventListener('pagehide', function () {
+            orderEvents?.close();
+            orderEvents = null;
         });
 
     });

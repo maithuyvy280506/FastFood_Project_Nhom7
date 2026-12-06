@@ -426,6 +426,22 @@
         font-weight: 600;
         line-height: 1.5;
     }
+    .order-detail-page .bank-transfer-payment {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 13px;
+        scroll-margin-top: 90px;
+    }
+    .order-detail-page .bank-transfer-payment img {
+        width: min(100%, 210px);
+        height: auto;
+        padding: 10px;
+        background: #fff;
+    }
 
     /* ==================== HỖ TRỢ ĐƠN HÀNG ==================== */
     .order-detail-page .support-card {
@@ -730,6 +746,8 @@
             <span id="orderStatus"
                   class="order-status"
                   data-status="{{ $order->status }}"
+                  data-payment-paid="{{ (int) $order->isPaid() }}"
+                  data-status-url="{{ route('customer.orders.status', $order) }}"
                   style="--status-color: {{ $statusColor }};">
                 <span class="status-dot"></span>
                 <span id="orderStatusLabel">{{ $statusLabel }}</span>
@@ -801,11 +819,12 @@
                         $optionText = implode(', ', array_unique($optionList));
                         $itemNote = $detail->note ?: implode(', ', array_unique($noteList));
                         $itemTotal = $detail->price * $detail->quantity;
+                        $productImage = $detail->product?->imageUrl();
                     @endphp
                     <div class="product-item">
                         <div class="product-image">
-                            @if (!empty($detail->product?->image))
-                                <img src="{{ asset($detail->product->image) }}"
+                            @if ($productImage)
+                                <img src="{{ $productImage }}"
                                      alt="{{ $detail->product?->name ?? 'Món ăn' }}"
                                      loading="lazy">
                             @else
@@ -952,6 +971,19 @@
                                 {{ (string) $order->method === '1' ? 'Tiền mặt khi nhận hàng' : 'Chuyển khoản ngân hàng' }}
                             </div>
                         </div>
+                    </div>
+                @endif
+
+                @if ($order->isBankTransfer())
+                    <div class="bank-transfer-payment" id="bankTransferPayment">
+                        <strong class="payment-status-text">{{ $order->paymentStatusLabel() }}</strong>
+                        @if ($order->canConfirmPayment())
+                            <img src="{{ asset('payment-qr.jpg') }}" width="822" height="822"
+                                 alt="Mã QR chuyển khoản FastFood Store">
+                            <p>Số tiền chuyển khoản <strong>{{ number_format($totalPrice, 0, ',', '.') }}đ</strong></p>
+                            <p>Nội dung chuyển khoản <strong>{{ $orderCode }}</strong></p>
+                            <p>Trạng thái sẽ cập nhật sau khi cửa hàng xác nhận đã nhận tiền.</p>
+                        @endif
                     </div>
                 @endif
 
@@ -1112,13 +1144,13 @@
 </script>
 
 {{-- ==================== TỰ ĐỘNG CẬP NHẬT TRẠNG THÁI ==================== --}}
-@if ($isTracking)
+@if ($isTracking || $order->canConfirmPayment())
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const statusElement = document.getElementById('orderStatus');
         const statusLabel = document.getElementById('orderStatusLabel');
         const trackingMessage = document.getElementById('trackingMessage');
-        const statusUrl = @json(route('customer.orders.status', $order));
+        const statusUrl = statusElement.dataset.statusUrl;
         let isChecking = false;
         let trackingTimer;
 
@@ -1143,7 +1175,8 @@
                 const newStatus = String(data.status);
 
                 // Tải lại khi trạng thái thay đổi
-                if (newStatus !== currentStatus) {
+                const paymentChanged = String(Number(data.paymentPaid)) !== statusElement.dataset.paymentPaid;
+                if (newStatus !== currentStatus || paymentChanged) {
                     clearInterval(trackingTimer);
                     window.location.reload();
                     return;

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -178,6 +179,33 @@ class Product extends Model
             0,
             (int) $this->price - $this->flashSaleDiscount()
         );
+    }
+
+    public function imageUrl(): ?string
+    {
+        $path = str_replace('\\', '/', trim((string) $this->image));
+        if ($path === '') {
+            return null;
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+        if (Str::startsWith($path, 'storage/app/public/')) {
+            return asset('storage/'.Str::after($path, 'storage/app/public/'));
+        }
+
+        if (Str::startsWith($path, 'public/')) {
+            return asset(Str::after($path, 'public/'));
+        }
+
+        if (Str::startsWith($path, 'storage/') || is_file(public_path($path))) {
+            return asset($path);
+        }
+
+        return asset('storage/'.$path);
     }
 
     // ==================== QUAN HỆ DATABASE ====================

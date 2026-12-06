@@ -33,12 +33,12 @@ class AuthController extends Controller
         if ($user) {
             // Kiểm tra mật khẩu (Sử dụng Hash thay vì so sánh chuỗi thô)
             if (! Hash::check($request->Password, $user->password)) {
-                return back()->with('error', 'Mật khẩu không đúng.');
+                return redirect()->route('login')->with('error', 'Mật khẩu không đúng.');
             }
 
             // Kiểm tra trạng thái khóa (1: Active, 0: Locked)
             if ($user->status == 0) {
-                return back()->with('error', 'Tài khoản của bạn đã bị khóa.');
+                return redirect()->route('login')->with('error', 'Tài khoản của bạn đã bị khóa.');
             }
 
             // Lưu thông tin vào Session
@@ -63,19 +63,21 @@ class AuthController extends Controller
             return redirect('/foods');
         }
 
-        return back()->with('error', 'Email không tồn tại trong hệ thống.');
+        return redirect()->route('login')->with('error', 'Email không tồn tại trong hệ thống.');
     }
 
     // XỬ LÝ ĐĂNG KÝ
     public function register(Request $request)
     {
+        $registrationForm = redirect()->route('login', ['mode' => 'register']);
+
         // Kiểm tra độ dài mật khẩu đăng ký tối thiểu 6 ký tự
         if (strlen($request->Password) < 6) {
-            return back()->with('error', 'Mật khẩu đăng ký phải có ít nhất 6 ký tự.');
+            return $registrationForm->with('error', 'Mật khẩu đăng ký phải có ít nhất 6 ký tự.');
         }
 
         if ($request->Password !== $request->ConfirmPassword) {
-            return back()->with('error', 'Mật khẩu xác nhận không khớp.');
+            return $registrationForm->with('error', 'Mật khẩu xác nhận không khớp.');
         }
 
         $email = trim($request->Email);
@@ -83,7 +85,7 @@ class AuthController extends Controller
         // Kiểm tra trùng email
         $exists = DB::table('users')->where('email', $email)->exists();
         if ($exists) {
-            return back()->with('error', 'Email đã tồn tại trong hệ thống.');
+            return $registrationForm->with('error', 'Email đã tồn tại trong hệ thống.');
         }
 
         // Thêm tài khoản mới (Khách hàng mặc định role = 0, status = 1)
@@ -98,34 +100,7 @@ class AuthController extends Controller
             'updated_at' => now(),
         ]);
 
-        return back()->with('success', 'Đăng ký thành công! Vui lòng đăng nhập.');
-    }
-
-    // XỬ LÝ QUÊN MẬT KHẨU
-    public function forgotPassword(Request $request)
-    {
-        // Kiểm tra độ dài mật khẩu mới tối thiểu 6 ký tự
-        if (strlen($request->NewPassword) < 6) {
-            return back()->with('error', 'Mật khẩu mới phải có ít nhất 6 ký tự.');
-        }
-
-        if ($request->NewPassword !== $request->ConfirmNewPassword) {
-            return back()->with('error', 'Mật khẩu mới không khớp.');
-        }
-
-        $email = trim($request->Email);
-        $user = DB::table('users')->where('email', $email)->first();
-
-        if ($user) {
-            // Cập nhật mật khẩu mới
-            DB::table('users')
-                ->where('email', $email)
-                ->update(['password' => Hash::make($request->NewPassword), 'updated_at' => now()]);
-
-            return back()->with('success', 'Đặt lại mật khẩu thành công! Vui lòng đăng nhập.');
-        }
-
-        return back()->with('error', 'Email không tồn tại trong hệ thống.');
+        return redirect()->route('login')->with('success', 'Đăng ký thành công! Vui lòng đăng nhập.');
     }
 
     public function updateAddress(Request $request)

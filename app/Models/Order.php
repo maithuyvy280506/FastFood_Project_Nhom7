@@ -18,6 +18,8 @@ class Order extends Model
 
     public const STATUS_CANCELLED = 4;
 
+    public const PAYMENT_BANK_TRANSFER = 2;
+
     protected $primaryKey = 'id_order';
 
     protected $fillable = [
@@ -42,6 +44,7 @@ class Order extends Model
             'discount_amount' => 'integer',
             'total_price' => 'integer',
             'shipping_fee' => 'integer',
+            'paid_at' => 'datetime',
         ];
     }
 
@@ -82,5 +85,29 @@ class Order extends Model
     public function canBeCancelled(): bool
     {
         return $this->status === self::STATUS_PENDING;
+    }
+
+    public function isBankTransfer(): bool
+    {
+        return $this->method === self::PAYMENT_BANK_TRANSFER;
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->paid_at !== null;
+    }
+
+    public function canConfirmPayment(): bool
+    {
+        return $this->isBankTransfer() && ! $this->isPaid() && $this->status !== self::STATUS_CANCELLED;
+    }
+
+    public function paymentStatusLabel(): string
+    {
+        return match (true) {
+            $this->isPaid() => 'Đã thanh toán',
+            $this->status === self::STATUS_CANCELLED => 'Chưa thanh toán',
+            default => 'Chờ xác nhận thanh toán',
+        };
     }
 }

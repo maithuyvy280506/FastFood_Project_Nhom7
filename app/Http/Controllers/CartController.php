@@ -8,6 +8,7 @@ use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\Promotion;
 use App\Models\User;
+use App\Support\DashboardOrderChanges;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -389,6 +390,7 @@ class CartController extends Controller
             return $order;
         });
 
+        DashboardOrderChanges::publish();
         session()->forget('cart_promotion_id');
 
         return redirect()
@@ -396,6 +398,7 @@ class CartController extends Controller
             ->with('order_success', [
                 'code' => 'DH'.str_pad((string) $order->id_order, 3, '0', STR_PAD_LEFT),
                 'total' => number_format($order->total_price, 0, ',', '.').'đ',
+                'payment_pending' => $order->isBankTransfer(),
             ]);
     }
 

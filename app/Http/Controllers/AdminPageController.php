@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\User;
+use App\Support\DashboardOrderChanges;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -48,22 +49,10 @@ class AdminPageController extends Controller
         $to = CarbonImmutable::today();
         $from = $to->subDays(6);
 
-        $stats = $this->getDashboardStats($from, $to);
-
-        $pendingOrders = Order::query()
-            ->where('status', Order::STATUS_PENDING)
-            ->latest('created_at')
-            ->limit(5)
-            ->get()
-            ->map(fn (Order $order): array => [
-                'id' => $order->id_order,
-                'code' => 'DH'.str_pad((string) $order->id_order, 3, '0', STR_PAD_LEFT),
-                'createdAt' => $order->created_at?->format('d/m H:i') ?? '',
-            ])
-            ->all();
+        $stats = $this->getDashboardStats($from, $to->endOfDay());
 
         return view('admin.dashboard', [
-            'pendingOrders' => $pendingOrders,
+            'pendingOrders' => $stats['pendingOrders'],
             'topCustomers' => $stats['topCustomers'],
             'topFoods' => $stats['topFoods'],
             'stats' => $stats,
@@ -258,6 +247,7 @@ class AdminPageController extends Controller
                         return match ($name) {
                             'statusLabel' => $this->order->statusLabel(),
                             'statusClass' => $this->statusClasses[$this->order->status] ?? 'status-unknown',
+                            'paymentStatusLabel' => $this->order->paymentStatusLabel(),
                             default => $this->order->{$name},
                         };
                     }
@@ -323,6 +313,32 @@ class AdminPageController extends Controller
         ]);
     }
 
+    public function confirmPayment(Request $request, Order $order): RedirectResponse
+    {
+        $userId = $request->session()->get('user_id');
+        abort_unless($userId, 403);
+
+        $confirmed = Order::query()->whereKey($order->getKey())
+            ->where('method', Order::PAYMENT_BANK_TRANSFER)
+            ->where('status', '!=', Order::STATUS_CANCELLED)
+            ->whereNull('paid_at')
+            ->update([
+                'paid_at' => now(),
+                'payment_confirmed_by' => $userId,
+            ]);
+
+        if ($confirmed) {
+            DashboardOrderChanges::publish();
+        }
+
+        $redirect = redirect()->route('admin.orders.show', $order->getKey());
+        if ($confirmed || ($order->refresh()->isBankTransfer() && $order->isPaid())) {
+            return $redirect->with('success', 'Đã xác nhận nhận thanh toán.');
+        }
+
+        return $redirect->with('error', 'Đơn hàng này không thể xác nhận thanh toán chuyển khoản.');
+    }
+
     public function updateOrderStatus(Request $request, Order $order): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
@@ -354,6 +370,10 @@ class AdminPageController extends Controller
         }
 
         $order->refresh();
+
+        if ($updated > 0) {
+            DashboardOrderChanges::publish();
+        }
 
         if (! $request->expectsJson()) {
             return redirect()
