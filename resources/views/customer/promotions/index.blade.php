@@ -5,7 +5,7 @@
 @php
     $title = 'Kho Voucher';
     $totalPromotions = $promotions->count();
-    $totalSaved = collect($savedVoucherCodes)->count();
+    $totalSaved = $promotions->filter(fn ($promotion) => in_array($promotion->code, $savedVoucherCodes, true))->count();
 @endphp
 
 <style>
@@ -56,14 +56,14 @@
         max-width: 75%;
     }
     .voucher-page .banner-label {
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         font-weight: 600;
         letter-spacing: 1.5px;
         color: #ffe4d7;
         margin-bottom: 12px;
     }
     .voucher-page .banner-title {
-        font-size: 30px;
+        font-size: var(--ff-font-title);
         font-weight: 700;
         line-height: 1.3;
         margin: 0 0 10px;
@@ -115,7 +115,7 @@
         margin-bottom: 16px;
     }
     .voucher-page .page-title {
-        font-size: 25px;
+        font-size: var(--ff-font-title);
         font-weight: 750;
         color: var(--primary);
         margin: 0 0 5px;
@@ -175,7 +175,7 @@
         color: #666;
         border: 1px solid #e5e5e5;
         border-radius: 20px;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
@@ -206,7 +206,7 @@
     .voucher-page .voucher-search input {
         width: 100%;
         padding: 10px 12px 10px 34px;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         border: 1px solid #e3e3e3;
         border-radius: 7px;
         background: #fff;
@@ -333,7 +333,7 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: 10px;
+        font-size: var(--ff-font-badge);
         font-weight: 600;
         color: #888;
         background: #f4f4f4;
@@ -349,7 +349,7 @@
         color: var(--primary);
     }
     .voucher-page .voucher-name {
-        font-size: 15px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
         line-height: 1.4;
         color: #292929;
@@ -422,7 +422,7 @@
         background: transparent;
         border: none;
         padding: 4px 0;
-        font-size: 11px;
+        font-size: var(--ff-font-control);
         cursor: pointer;
     }
     .voucher-page .copy-code:hover {
@@ -439,7 +439,7 @@
         border-radius: 6px;
         background: var(--primary);
         color: #fff;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         font-weight: 700;
         white-space: nowrap;
         cursor: pointer;
@@ -498,7 +498,7 @@
         margin-bottom: 15px;
     }
     .voucher-page .voucher-empty h3 {
-        font-size: 18px;
+        font-size: var(--ff-font-heading);
         margin: 0 0 8px;
     }
     .voucher-page .voucher-empty p {
@@ -588,7 +588,7 @@
             padding: 20px;
         }
         .voucher-page .banner-title {
-            font-size: 22px;
+            font-size: var(--ff-font-title);
         }
         .voucher-page .banner-decoration {
             font-size: 65px;
@@ -599,7 +599,7 @@
             max-width: 85%;
         }
         .voucher-page .voucher-ticket {
-            width: 95px;
+            width: clamp(72px, 24cqw, 95px);
         }
         .voucher-page .ticket-value {
             font-size: 23px;
@@ -608,22 +608,32 @@
             padding: 13px 11px;
         }
         .voucher-page .voucher-tab {
+            min-height: 44px;
             padding: 8px 10px;
-            font-size: 11px;
+            font-size: var(--ff-font-control);
+        }
+        .voucher-page :is(.saved-wallet, .voucher-search input, .copy-code, .voucher-button) {
+            min-height: 44px;
+        }
+        .voucher-page .voucher-card-footer {
+            flex-wrap: wrap;
+        }
+        .voucher-page .voucher-button {
+            white-space: normal;
         }
         .voucher-page .page-title {
-            font-size: 22px;
+            font-size: var(--ff-font-title);
         }
     }
     @media (max-width: 600px) {
         .voucher-page {
-            margin: 15px auto;
-            padding: 0 12px 20px;
+            margin: 4px auto 12px;
+            padding: 0;
         }
     }
 </style>
 
-<main class="voucher-page">
+<div class="voucher-page">
     {{-- ==================== BANNER ==================== --}}
     <section class="promotion-banner">
         <div class="banner-content">
@@ -781,9 +791,7 @@
                     $statusText = '';
                     $statusClass = '';
                     if ($isSoldOut) {
-                        $statusText = 'Đã hết lượt';
-                    } elseif ($isExpired) {
-                        $statusText = 'Hết hạn';
+                        $statusText = 'Hết lượt';
                     } elseif (!$promotion->status) {
                         $statusText = 'Ngừng áp dụng';
                     } elseif ($promotion->start_date->isFuture()) {
@@ -836,6 +844,9 @@
                                     {{ $statusText }}
                                 </span>
                             @endif
+                            @if ($isSaved && $statusText !== 'Đã lưu' && !$isUsed)
+                                <span class="voucher-status saved"><i class="fa-solid fa-check"></i> Đã lưu</span>
+                            @endif
                         </div>
                         <h3 class="voucher-name">
                             {{ $promotion->name }}
@@ -862,7 +873,7 @@
                             <div class="usage-info">
                                 <span>Đã dùng {{ round($usedPercent) }}%</span>
                                 <span class="{{ $isLimited ? 'limited' : '' }}">
-                                    Còn {{ $remaining }} lượt
+                                    {{ $isSoldOut ? 'Hết lượt' : 'Còn '.$remaining.' lượt' }}
                                 </span>
                             </div>
                         </div>
@@ -878,11 +889,7 @@
                             </button>
                             @if ($isSoldOut)
                                 <button class="voucher-button" type="button" disabled>
-                                    Đã hết
-                                </button>
-                            @elseif ($isExpired)
-                                <button class="voucher-button" type="button" disabled>
-                                    Hết hạn
+                                    Hết lượt
                                 </button>
                             @elseif (!$isAvailable)
                                 <button class="voucher-button" type="button" disabled>
@@ -927,7 +934,7 @@
 
     {{-- ==================== THÔNG BÁO SAO CHÉP ==================== --}}
     <div class="voucher-toast" id="voucherToast" role="status" aria-live="polite"></div>
-</main>
+</div>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -1006,9 +1013,6 @@
 
         // Xem voucher đã lưu
         savedButton?.addEventListener('click', function () {
-            if (searchInput) {
-                searchInput.value = '';
-            }
             setFilter('saved');
         });
 

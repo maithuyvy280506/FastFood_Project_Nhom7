@@ -10,6 +10,8 @@
     $selectedPromotion = $selectedPromotion ?? null;
     $promotionError = $promotionError ?? null;
     $total = max(0, $subtotal + $shippingFee - $discountAmount);
+    $isShippingVoucher = $selectedPromotion && !$promotionError
+        && (int) $selectedPromotion->type === \App\Models\Promotion::TYPE_SHIPPING;
 
     // Chuyển dữ liệu tùy chọn thành chuỗi hiển thị
     $formatOptions = function ($value) use (&$formatOptions) {
@@ -98,13 +100,13 @@
     /* ==================== TIÊU ĐỀ ==================== */
     .cart-page .cart-title {
         color: var(--primary);
-        font-size: 26px;
+        font-size: var(--ff-font-title);
         font-weight: 700;
         margin: 0 0 6px;
     }
     .cart-page .cart-subtitle {
         color: #888;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         margin: 0 0 18px;
     }
 
@@ -135,7 +137,7 @@
     }
     .cart-page .cart-header h3 {
         margin: 0;
-        font-size: 17px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
     }
     .cart-page .cart-item {
@@ -185,7 +187,7 @@
     }
     .cart-page .cart-detail {
         color: #808080;
-        font-size: 13px;
+        font-size: var(--ff-font-small);
         font-weight: 400;
         line-height: 1.5;
         margin: 3px 0;
@@ -196,7 +198,7 @@
     }
     .cart-page .cart-price {
         color: var(--primary);
-        font-size: 14px;
+        font-size: var(--ff-font-price);
         font-weight: 600;
         margin-top: 6px;
     }
@@ -244,7 +246,7 @@
         outline: none;
         background: transparent;
         text-align: center;
-        font-size: 14px;
+        font-size: var(--ff-font-control);
         font-weight: 500;
         color: #222;
     }
@@ -261,7 +263,7 @@
         border-radius: 6px;
         background: #fff0ed;
         color: var(--primary);
-        font-size: 14px;
+        font-size: var(--ff-font-control);
         cursor: pointer;
         transition: .2s;
     }
@@ -275,7 +277,7 @@
         color: var(--primary);
         padding: 7px 10px;
         border-radius: 6px;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         cursor: pointer;
         white-space: nowrap;
         transition: .2s;
@@ -306,7 +308,7 @@
     }
     .cart-page .order-summary h3 {
         margin: 0 0 15px;
-        font-size: 18px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
     }
 
@@ -323,7 +325,7 @@
         align-items: center;
         gap: 7px;
         color: var(--primary);
-        font-size: 14px;
+        font-size: var(--ff-font-text);
         font-weight: 700;
         margin-bottom: 8px;
     }
@@ -348,7 +350,7 @@
         padding: 8px;
         background: #fff;
         color: var(--primary);
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
         transition: .2s;
@@ -408,7 +410,7 @@
     }
     .cart-page .summary-total strong {
         color: var(--primary);
-        font-size: 21px;
+        font-size: var(--ff-font-metric);
     }
 
     /* ==================== THANH TOÁN ==================== */
@@ -424,7 +426,7 @@
         padding: 12px;
         background: var(--primary);
         color: #fff;
-        font-size: 14px;
+        font-size: var(--ff-font-control);
         font-weight: 700;
         cursor: pointer;
         transition: .2s;
@@ -462,7 +464,7 @@
         margin-bottom: 15px;
     }
     .cart-page .empty-cart h2 {
-        font-size: 21px;
+        font-size: var(--ff-font-heading);
         margin: 0 0 10px;
     }
     .cart-page .empty-cart p {
@@ -491,8 +493,11 @@
     }
     @container (max-width: 460px) {
         .cart-page .cart-item {
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: 62px minmax(0, 1fr) 44px;
+            align-items: start;
             gap: 10px;
+            padding: 12px;
         }
         .cart-page .cart-image {
             width: 62px;
@@ -502,22 +507,42 @@
             font-size: 14px;
         }
         .cart-page .cart-detail {
-            font-size: 12px;
+            font-size: var(--ff-font-small);
+        }
+        .cart-page .cart-info {
+            grid-column: 2 / -1;
         }
         .cart-page .cart-item-total {
-            margin-left: auto;
+            grid-column: 1 / span 2;
+            align-self: center;
+            justify-self: end;
+        }
+        .cart-page .quantity-control button,
+        .cart-page .remove-button {
+            width: 44px;
+            height: 44px;
+        }
+        .cart-page .quantity-control input,
+        .cart-page .clear-button,
+        .cart-page .voucher-select,
+        .cart-page .voucher-button {
+            min-height: 44px;
+        }
+        .cart-page .quantity-control {
+            border: 1px solid var(--border);
+            border-radius: 7px;
         }
         .cart-page .cart-header h3 {
-            font-size: 15px;
+            font-size: var(--ff-font-heading);
         }
     }
     @media (max-width: 600px) {
         .cart-page {
-            padding: 0 10px;
-            margin: 15px auto;
+            padding: 0;
+            margin: 4px auto 12px;
         }
         .cart-page .cart-title {
-            font-size: 23px;
+            font-size: var(--ff-font-title);
         }
         .cart-page .cart-layout {
             grid-template-columns: 1fr;
@@ -741,7 +766,7 @@
                             <option value="">Không sử dụng voucher</option>
                             @foreach ($availablePromotions as $promotion)
                                 <option value="{{ $promotion->id_promotion }}"
-                                        @selected((string) old('promotion_id', $selectedPromotion?->id_promotion) === (string) $promotion->id_promotion)
+                                        @selected((string) $selectedPromotion?->id_promotion === (string) $promotion->id_promotion)
                                         @disabled($subtotal < $promotion->min_order_value)>
                                     {{ $promotion->code }} - {{ $promotion->name }}
                                     (Tối thiểu {{ number_format($promotion->min_order_value, 0, ',', '.') }}đ)
@@ -757,6 +782,9 @@
                             <i class="fa-solid fa-circle-check"></i>
                             Đã áp dụng voucher
                             <strong>{{ $selectedPromotion->code }}</strong>
+                            @if ($isShippingVoucher)
+                                <br>Phí ship sẽ được giảm tại trang thanh toán.
+                            @endif
                         </div>
                     @endif
                     @if ($promotionError)
@@ -786,8 +814,8 @@
                 {{-- Giảm giá --}}
                 <div class="summary-row discount-row">
                     <span>
-                        Giảm giá
-                        @if ($selectedPromotion)
+                        {{ $isShippingVoucher ? 'Giảm phí ship (tại thanh toán)' : 'Giảm giá món ăn' }}
+                        @if ($selectedPromotion && !$promotionError)
                             ({{ $selectedPromotion->code }})
                         @endif
                     </span>
@@ -804,11 +832,6 @@
 
                 {{-- Thanh toán --}}
                 <form method="GET" action="{{ route('cart.checkout') }}">
-                    @if ($selectedPromotion && !$promotionError)
-                        <input type="hidden"
-                               name="promotion_id"
-                               value="{{ $selectedPromotion->id_promotion }}">
-                    @endif
                     <button type="submit" class="checkout-button">
                         Tiến hành thanh toán
                         <i class="fa-solid fa-arrow-right"></i>

@@ -46,7 +46,7 @@
     }
     .pm-header h1 {
         margin: 0;
-        font-size: 22px;
+        font-size: var(--ff-font-title);
         font-weight: 700;
         color: var(--pm-text);
     }
@@ -61,7 +61,7 @@
         color: #fff;
         border: none;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
@@ -116,7 +116,7 @@
     }
     .pm-panel-heading h2 {
         margin: 0;
-        font-size: 17px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
     }
     .pm-total-count {
@@ -149,7 +149,7 @@
         display: block;
         margin-bottom: 7px;
         color: #465367;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         font-weight: 600;
     }
     .pm-input {
@@ -162,7 +162,7 @@
         border-radius: 8px;
         background: #fff;
         color: var(--pm-text);
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         outline: none;
         transition: .2s;
     }
@@ -200,7 +200,7 @@
         min-height: 43px;
         padding: 10px 15px;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         white-space: nowrap;
         text-decoration: none;
@@ -247,7 +247,7 @@
         padding: 15px 18px;
         border-bottom: 1px solid var(--pm-border);
         color: #64748b;
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 600;
         text-align: left;
         white-space: nowrap;
@@ -310,7 +310,7 @@
     .pm-product-name {
         display: block;
         color: var(--pm-text);
-        font-size: 13px;
+        font-size: var(--ff-font-table);
         font-weight: 700;
         line-height: 1.5;
         overflow-wrap: anywhere;
@@ -329,12 +329,12 @@
         background: #f1f5f9;
         color: #64748b;
         border-radius: 6px;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         font-weight: 500;
     }
     .pm-price {
         color: var(--pm-primary);
-        font-size: 15px;
+        font-size: var(--ff-font-table);
         font-weight: 700;
         white-space: nowrap;
     }
@@ -344,7 +344,7 @@
         gap: 6px;
         padding: 6px 11px;
         border-radius: 20px;
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         font-weight: 600;
         white-space: nowrap;
     }
@@ -382,7 +382,7 @@
         height: 35px;
         border: 1px solid transparent;
         border-radius: 7px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         text-decoration: none;
         cursor: pointer;
         transition: .2s;
@@ -494,7 +494,7 @@
     }
     .pm-pagination-info {
         color: var(--pm-muted);
-        font-size: 12px;
+        font-size: var(--ff-font-small);
     }
     .pm-pagination-info strong {
         color: var(--pm-text);
@@ -566,12 +566,12 @@
     }
     .pm-modal-title {
         margin: 0 0 10px;
-        font-size: 21px;
+        font-size: var(--ff-font-dialog);
         font-weight: 700;
     }
     .pm-modal-description {
         margin: 0 0 18px;
-        font-size: 13px;
+        font-size: var(--ff-font-small);
         line-height: 1.7;
         color: #64748b;
     }
@@ -650,7 +650,7 @@
         padding: 10px 13px;
         border: 1px solid transparent;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
     }
@@ -692,12 +692,12 @@
             padding: 13px 12px;
         }
     }
-    @media (max-width: 768px) {
+    @container admin-content (max-width: 760px) {
         .pm-header, .pm-panel-heading {
             padding: 17px;
         }
         .pm-header h1 {
-            font-size: 19px;
+            font-size: var(--ff-font-title);
         }
         .pm-filter-form {
             grid-template-columns: repeat(2,minmax(0,1fr));
@@ -714,7 +714,7 @@
             padding: 16px;
         }
     }
-    @media (max-width: 480px) {
+    @container admin-content (max-width: 480px) {
         .pm-filter-form {
             grid-template-columns: 1fr;
         }
@@ -731,22 +731,115 @@
             padding: 25px 20px;
         }
     }
+    /* Đồng bộ trang khách hàng: bảng ngang trên mọi kích thước. */
+    .admin-page.pm-page { display:flex; flex-direction:column; gap:20px; line-height:1.5; }
+    .pm-page .pm-header { margin:0; padding:20px 24px; gap:12px; }
+    .pm-page .pm-alert { margin:0; padding:13px 16px; }
+    .pm-page .pm-panel { container:product-panel / inline-size; }
+    .pm-page .pm-panel-heading { padding:18px 22px; }
+    .pm-page .pm-panel-heading h2 { display:flex; align-items:center; gap:10px; }
+    .pm-page .pm-panel-heading h2 i { color:var(--pm-primary); }
+    .pm-page .pm-total-count { padding:10px 14px; border-radius:8px; font-size:13px; }
+    .pm-page .pm-filter-form { padding:14px 22px; gap:12px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto; }
+    .pm-page .pm-filter-actions { grid-column:auto; }
+    .pm-page .pm-table-scroll { width:100%; max-width:100%; min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .pm-page .pm-table { display:table; width:100%; min-width:800px; max-width:none; table-layout:fixed; }
+    .pm-page .pm-table colgroup { display:table-column-group; }
+    .pm-page .pm-table thead { display:table-header-group; }
+    .pm-page .pm-table tbody { display:table-row-group; }
+    .pm-page .pm-table tr { display:table-row; }
+    .pm-page .pm-table th, .pm-page .pm-table td { display:table-cell; padding:15px 14px; font-size:var(--ff-font-table); vertical-align:middle; }
+    .pm-page .pm-table th { white-space:nowrap; background:#f8f9fc; }
+    .pm-page .pm-table td { overflow-wrap:anywhere; }
+    .pm-page .pm-table td::before { content:none; }
+    .pm-page .pm-table tbody tr:nth-child(even) { background:#f8f9fc; }
+    .pm-page .pm-table tbody tr:hover { background:#fffaf7; }
+    .pm-page .pm-table th:last-child, .pm-page .pm-table td:last-child:not([colspan]) { position:static; box-shadow:none; background:transparent; }
+    .pm-page .pm-table th:last-child { background:#f8f9fc; }
+    .pm-page .pm-table tbody tr:hover td:last-child:not([colspan]) { background:transparent; }
+    .pm-page .pm-product { min-width:0; gap:11px; }
+    .pm-page .pm-product-image-wrap { width:54px; height:54px; }
+    .pm-page .pm-product-code { margin-top:3px; font-size:12px; }
+    .pm-page .pm-category { white-space:normal; overflow-wrap:anywhere; }
+    .pm-page .pm-price { font-size:var(--ff-font-table); }
+    .pm-page .pm-status { border-radius:7px; padding:6px 8px; }
+    .pm-page .pm-status::before { display:none; }
+    .pm-page .pm-status-active { border:1px solid #bbf7d0; }
+    .pm-page .pm-status-inactive { border:1px solid #fecaca; }
+    .pm-page .pm-actions { gap:5px; flex-wrap:nowrap; }
+    .pm-page .pm-action-button { width:34px; height:34px; flex-shrink:0; }
+    .pm-page .pm-pagination { padding:15px 22px; gap:12px; }
+    .pm-page .pm-pagination .pagination { display:flex; flex-wrap:wrap; gap:5px; list-style:none; padding:0; margin:0; }
+    .pm-page .pm-pagination .page-link { display:inline-flex; align-items:center; justify-content:center; min-width:32px; height:32px; padding:5px 10px; border:1px solid var(--pm-border); border-radius:7px; background:#fff; color:#64748b; font-size:12px; text-decoration:none; }
+    .pm-page .pm-pagination .page-item.active .page-link { background:var(--pm-primary); border-color:var(--pm-primary); color:#fff; }
+    @container product-panel (max-width: 850px) {
+        .pm-page .pm-filter-form { grid-template-columns:repeat(2,minmax(0,1fr)); padding:14px; }
+        .pm-page .pm-field-search, .pm-page .pm-filter-actions { grid-column:1 / -1; }
+        .pm-page .pm-filter-actions .pm-button { flex:1; }
+    }
+    @media (max-width:767px) {
+        .admin-page.pm-page { gap:12px; }
+        .pm-page .pm-header, .pm-page .pm-panel-heading { padding:14px; }
+        .pm-page .pm-header h1 { font-size:var(--ff-font-title); }
+        .pm-page .pm-filter-form { grid-template-columns:repeat(2,minmax(0,1fr)); padding:12px; gap:10px; }
+        .pm-page .pm-field-search, .pm-page .pm-filter-actions { grid-column:1 / -1; }
+        .pm-page .pm-input { font-size:var(--ff-font-control); height:44px; }
+        .pm-page .pm-filter-actions .pm-button { flex:1; }
+        .pm-page .pm-table th, .pm-page .pm-table td { padding:12px 8px; font-size:var(--ff-font-table); }
+        .pm-page .pm-product-image-wrap { width:42px; height:42px; }
+        .pm-page .pm-product { gap:8px; }
+        .pm-page .pm-product-name { font-size:var(--ff-font-table); }
+        .pm-page .pm-pagination { justify-content:center; padding:12px; }
+        .pm-page .pm-pagination-info { width:100%; text-align:center; }
+        .pm-page .pm-pagination .pagination { justify-content:center; }
+        .pm-page .pm-modal { width:calc(100% - 24px); max-height:calc(100dvh - 24px); padding:22px 16px; }
+        .pm-page .pm-modal-button { min-height:44px; }
+    }
+    @media (max-width:360px) {
+        .pm-page .pm-filter-form { grid-template-columns:1fr; }
+        .pm-page .pm-modal-actions { grid-template-columns:1fr; }
+    }
+
+    /* Gộp tiêu đề, bộ lọc và bảng; giữ nguyên nghiệp vụ */
+    .admin-page.pm-page { gap: 10px; font-size: 12px; line-height: 1.45; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    .admin-page.pm-page .pm-compact-heading { padding: 10px 14px; gap: 8px; }
+    .admin-page.pm-page .pm-compact-heading h1 { margin: 0; font-size: var(--ff-font-title); line-height: 1.4; color: var(--pm-text); font-weight: 700; }
+    .admin-page.pm-page .pm-heading-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .admin-page.pm-page .pm-total-count { padding: 5px 8px; font-size: 11px !important; }
+    .admin-page.pm-page .pm-add-button { width: auto; min-height: 34px; padding: 6px 10px; font-size: var(--ff-font-control); }
+    .admin-page.pm-page .pm-filter-form { padding: 9px 14px; gap: 8px; }
+    .admin-page.pm-page .pm-label { margin-bottom: 3px; font-size: var(--ff-font-text); }
+    .admin-page.pm-page .pm-input { height: 34px; min-height: max(34px, var(--ff-touch-size)); padding: 5px 9px; font-size: var(--ff-font-control); line-height: 1.4; }
+    .admin-page.pm-page .pm-search-wrap input { padding-left: 29px; }
+    .admin-page.pm-page .pm-search-wrap i { top: 50%; left: 10px; transform: translateY(-50%); font-size: 11px; }
+    .admin-page.pm-page .pm-button { min-height: max(34px, var(--ff-touch-size)); padding: 5px 9px; font-size: var(--ff-font-control); }
+    .admin-page.pm-page .pm-table th, .admin-page.pm-page .pm-table td { font-size: var(--ff-font-table); padding: 9px 8px; }
+    .admin-page.pm-page .pm-product-name, .admin-page.pm-page .pm-price { font-size: var(--ff-font-table); }
+    .admin-page.pm-page .pm-category { font-size: var(--ff-font-small); }
+    .admin-page.pm-page .pm-product-code, .admin-page.pm-page .pm-status { font-size: var(--ff-font-badge); }
+    .admin-page.pm-page .pm-status { padding: 4px 6px; }
+    .admin-page.pm-page .pm-pagination { padding: 10px 14px; }
+    .admin-page.pm-page .pm-modal-title { font-size: var(--ff-font-dialog); }
+    .admin-page.pm-page .pm-modal-product-name, .admin-page.pm-page .pm-modal-product-price { font-size: var(--ff-font-text); }
+    @container product-panel (max-width: 850px) {
+        .admin-page.pm-page .pm-filter-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        .admin-page.pm-page .pm-field-search, .admin-page.pm-page .pm-filter-actions { grid-column: 1 / -1; }
+        .admin-page.pm-page .pm-filter-actions { justify-content: flex-end; }
+        .admin-page.pm-page .pm-filter-actions .pm-button { flex: 0 1 auto; }
+    }
+    @media (max-width: 767px) {
+        .admin-page.pm-page .pm-compact-heading { padding: 9px 10px; }
+        .admin-page.pm-page .pm-compact-heading h1 { font-size: var(--ff-font-title); }
+        .admin-page.pm-page .pm-filter-form { padding: 8px 10px; gap: 6px; }
+        .admin-page.pm-page .pm-filter-actions .pm-button { flex: 0 1 auto; }
+    }
+    .pm-page #pmSearchMessage { margin: 0; padding: 8px 14px; color: var(--pm-muted); font-size: var(--ff-font-small, 12px); }
+    .admin-page.pm-page .pm-filter-actions .pm-button { flex: 0 0 auto; min-width: 64px; }
+    .admin-page.pm-page .pm-filter-actions { justify-content: flex-end; }
 </style>
 
 <div class="admin-page pm-page">
     @include('admin.partials.food-management-tabs', ['activeTab' => 'products'])
-
-    <!-- TIÊU ĐỀ -->
-    <div class="pm-header">
-        <h1>QUẢN LÝ MÓN ĂN</h1>
-        @if ((int) session('user_role', 0) === 1)
-            @if ((int) session('user_role', 0) === 1)
-                <a href="{{ route('admin.products.create') }}" class="pm-add-button">
-                    <i class="fa-solid fa-plus"></i> Thêm món ăn
-                </a>
-            @endif
-        @endif
-    </div>
 
     <!-- THÔNG BÁO -->
     @if(session('success'))
@@ -769,21 +862,28 @@
     @endif
 
     <section class="pm-panel">
-        <div class="pm-panel-heading">
-            <h2>Danh sách món ăn</h2>
+        <div class="pm-panel-heading pm-compact-heading">
+            <h1>QUẢN LÝ MÓN ĂN</h1>
+            <div class="pm-heading-tools">
             <span class="pm-total-count">
                 <i class="fa-solid fa-utensils"></i>
                 {{ $products->total() }} món ăn
             </span>
+        @if ((int) session('user_role', 0) === 1)
+            <a href="{{ route('admin.products.create') }}" class="pm-add-button">
+                <i class="fa-solid fa-plus"></i> Thêm món ăn
+            </a>
+        @endif
+            </div>
         </div>
 
         <!-- BỘ LỌC -->
-        <form action="{{ route('admin.products.index') }}" method="GET" class="pm-filter-form">
+        <form action="{{ route('admin.products.index') }}" method="GET" class="pm-filter-form" id="pmFilterForm">
             <div class="pm-field pm-field-search">
                 <label class="pm-label" for="pmSearch">Tìm món ăn</label>
                 <div class="pm-search-wrap">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="search" name="search" id="pmSearch" class="pm-input" value="{{ request('search') }}" placeholder="Nhập tên món ăn...">
+                    <input type="search" name="search" id="pmSearch" class="pm-input" value="{{ request('search') }}" placeholder="Nhập tên hoặc mã món ăn..." maxlength="100">
                 </div>
             </div>
             <div class="pm-field">
@@ -807,27 +907,33 @@
             </div>
             <div class="pm-filter-actions">
                 <button type="submit" class="pm-button pm-button-primary">
-                    <i class="fa-solid fa-filter"></i> Lọc
+                    Lọc
                 </button>
-                <a href="{{ route('admin.products.index') }}" class="pm-button pm-button-secondary">
-                    <i class="fa-solid fa-rotate-left"></i> Xóa lọc
-                </a>
+
             </div>
         </form>
 
+        <p id="pmSearchMessage" role="status" aria-live="polite" hidden></p>
         <!-- BẢNG MÓN ĂN -->
         <div class="pm-table-scroll">
-            <table class="pm-table">
-                <thead>
-                    <tr>
-                        <th>Món ăn</th>
-                        <th>Danh mục</th>
-                        <th>Giá bán</th>
-                        <th>Trạng thái</th>
-                        <th class="pm-center">Thao tác</th>
+            <table role="table" aria-label="Danh sách món ăn" class="pm-table">
+                <colgroup>
+                    <col style="width:34%">
+                    <col style="width:19%">
+                    <col style="width:14%">
+                    <col style="width:16%">
+                    <col style="width:17%">
+                </colgroup>
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Món ăn</th>
+                        <th role="columnheader" scope="col">Danh mục</th>
+                        <th role="columnheader" scope="col">Giá bán</th>
+                        <th role="columnheader" scope="col">Trạng thái</th>
+                        <th role="columnheader" scope="col" class="pm-center">Thao tác</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @forelse($products as $product)
                         @php
                             $productCode = 'MA'.str_pad((string) $product->id_product, 3, '0', STR_PAD_LEFT);
@@ -835,8 +941,8 @@
                             $productPrice = number_format($product->price, 0, ',', '.').'đ';
                             $productImage = $product->imageUrl();
                         @endphp
-                        <tr>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" data-label="Món ăn" class="pm-product-cell">
                                 <div class="pm-product">
                                     <div class="pm-product-image-wrap">
                                         <span class="pm-image-placeholder">
@@ -852,18 +958,19 @@
                                     </div>
                                 </div>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Danh mục">
                                 <span class="pm-category">{{ $product->category_name ?? 'Chưa phân loại' }}</span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Giá bán">
                                 <strong class="pm-price">{{ $productPrice }}</strong>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Trạng thái">
                                 <span class="pm-status {{ $isActive ? 'pm-status-active' : 'pm-status-inactive' }}">
+                                    <i class="fa-solid {{ $isActive ? 'fa-circle-check' : 'fa-circle-xmark' }}" aria-hidden="true"></i>
                                     {{ $isActive ? 'Còn hàng' : 'Hết hàng' }}
                                 </span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Thao tác" class="pm-actions-cell">
                                 <div class="pm-actions">
                                     @if ((int) session('user_role', 0) === 1)
                                         <!-- SỬA -->
@@ -908,20 +1015,19 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="5" class="pm-empty">
+                        <tr role="row">
+                            <td role="cell" colspan="5" class="pm-empty">
                                 <div class="pm-empty-icon">
                                     <i class="fa-solid fa-utensils"></i>
                                 </div>
                                 <h3>Không tìm thấy món ăn</h3>
                                 <p>Chưa có món ăn phù hợp với điều kiện tìm kiếm.</p>
                                 <div class="pm-empty-actions">
-                                    <a href="{{ route('admin.products.index') }}" class="pm-button pm-button-secondary">
-                                        <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
-                                    </a>
-                                    <a href="{{ route('admin.products.create') }}" class="pm-add-button">
-                                        <i class="fa-solid fa-plus"></i> Thêm món ăn
-                                    </a>
+                                    @if ((int) session('user_role', 0) === 1)
+                                        <a href="{{ route('admin.products.create') }}" class="pm-add-button">
+                                            <i class="fa-solid fa-plus"></i> Thêm món ăn
+                                        </a>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -988,7 +1094,11 @@
         const closeButton = document.getElementById('pmModalClose');
         const cancelButton = document.getElementById('pmModalCancel');
         const confirmButton = document.getElementById('pmModalConfirm');
-        const actionForms = document.querySelectorAll('.pm-confirm-form');
+        const filterForm = document.getElementById('pmFilterForm');
+        const searchInput = document.getElementById('pmSearch');
+        const message = document.getElementById('pmSearchMessage');
+        let timer, controller;
+        let revision = 0, composing = false;
 
         let selectedForm = null;
         let previousFocus = null;
@@ -1089,22 +1199,89 @@
         });
 
         // CHẶN FORM GỬI NGAY
-        actionForms.forEach(function (form) {
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                if (submitting) return;
-
-                if (typeof modal.showModal !== 'function') {
-                    const settings = actionSettings[form.dataset.action];
-                    if (settings && window.confirm(settings.description + '\n\n' + form.dataset.name)) {
-                        submitting = true;
-                        HTMLFormElement.prototype.submit.call(form);
-                    }
-                    return;
+        document.querySelector('.pm-panel').addEventListener('submit', function (event) {
+            const form = event.target;
+            if (!form.matches('.pm-confirm-form')) return;
+            event.preventDefault();
+            if (submitting) return;
+            cancelSearch();
+            if (typeof modal.showModal !== 'function') {
+                const settings = actionSettings[form.dataset.action];
+                if (settings && window.confirm(settings.description + '\n\n' + form.dataset.name)) {
+                    submitting = true;
+                    HTMLFormElement.prototype.submit.call(form);
                 }
+                return;
+            }
+            openConfirmModal(form);
+        });
 
-                openConfirmModal(form);
-            });
+        function cancelSearch() {
+            clearTimeout(timer);
+            revision++;
+            controller?.abort();
+            message.hidden = true;
+        }
+        function filterUrl() {
+            const url = new URL(filterForm.action, location.href);
+            url.search = '';
+            for (const [key, value] of new FormData(filterForm)) {
+                if (String(value).trim() !== '') url.searchParams.set(key, String(value).trim());
+            }
+            return url;
+        }
+        async function loadResults(url) {
+            cancelSearch();
+            if (modal.open || submitting) return;
+            const version = revision;
+            controller = new AbortController();
+            message.textContent = 'Đang tìm kiếm...';
+            message.hidden = false;
+            try {
+                const response = await fetch(url, {
+                    signal: controller.signal,
+                    credentials: 'same-origin',
+                    headers: { Accept: 'text/html' },
+                    cache: 'no-store'
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+                if (version !== revision || modal.open || submitting) return;
+                const selectors = ['.pm-panel .pm-table-scroll', '.pm-panel .pm-pagination', '.pm-panel .pm-total-count'];
+                const replacements = selectors.map(selector => [document.querySelector(selector), doc.querySelector(selector)]);
+                if (replacements.some(([oldNode, newNode]) => !oldNode || !newNode)) throw new Error('Invalid response');
+                for (const [oldNode, newNode] of replacements) oldNode.replaceWith(newNode);
+                history.replaceState(history.state, '', url);
+                message.hidden = true;
+            } catch (error) {
+                if (version !== revision || error.name === 'AbortError') return;
+                message.textContent = 'Không thể cập nhật kết quả. Vui lòng nhấn Lọc để thử lại.';
+                message.hidden = false;
+            }
+        }
+        function scheduleSearch() {
+            cancelSearch();
+            if (!composing) timer = setTimeout(() => loadResults(filterUrl()), 350);
+        }
+        searchInput.addEventListener('compositionstart', () => { composing = true; cancelSearch(); });
+        searchInput.addEventListener('compositionend', () => { composing = false; scheduleSearch(); });
+        searchInput.addEventListener('input', scheduleSearch);
+        filterForm.querySelectorAll('select').forEach(select => select.addEventListener('change', () => loadResults(filterUrl())));
+        filterForm.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!composing) loadResults(filterUrl());
+        });
+        document.querySelector('.pm-panel').addEventListener('click', event => {
+            const link = event.target.closest('.pm-pagination a[href]');
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+            const url = new URL(link.href, location.href);
+            if (url.origin !== location.origin) return;
+            event.preventDefault();
+            // Nếu vừa đổi điều kiện, tìm từ trang đầu thay vì dùng link phân trang cũ.
+            const target = filterUrl();
+            const applied = new URL(location.href);
+            const sameFilters = ['search', 'category', 'status'].every(key => (target.searchParams.get(key) || '') === (applied.searchParams.get(key) || ''));
+            loadResults(sameFilters ? url : target);
         });
 
         closeButton.addEventListener('click', closeConfirmModal);
@@ -1147,7 +1324,7 @@
             selectedForm = null;
             if (modal.open) modal.close();
 
-            actionForms.forEach(function (form) {
+            document.querySelectorAll('.pm-confirm-form').forEach(function (form) {
                 const button = form.querySelector('button[type="submit"]');
                 if (button) button.disabled = false;
             });

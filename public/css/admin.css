@@ -1,10 +1,70 @@
+/* Cỡ chữ theo trang Quản lý nhân viên. */
+:root {
+    --ff-font-title: 1.125rem;
+    --ff-font-heading: 1.0625rem;
+    --ff-font-body: .875rem;
+    --ff-font-text: .8125rem;
+    --ff-font-table: .8125rem;
+    --ff-font-small: .75rem;
+    --ff-font-control: .75rem;
+    --ff-font-badge: .6875rem;
+    --ff-font-dialog: 1.3125rem;
+    --ff-font-metric: 1.3125rem;
+    --ff-font-price: .875rem;
+    --ff-touch-size: 0px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+@media (max-width: 767px) {
+    :root {
+        --ff-font-title: 1rem;
+        --ff-font-table: .75rem;
+        --ff-font-metric: 1.125rem;
+    }
+}
+
+body {
+    font-size: var(--ff-font-body);
+    line-height: 1.5;
+}
+
+:where(.main-content, .address-modal, .forms-wrapper) :where(input, select, textarea, button) {
+    font-size: var(--ff-font-control);
+}
+
+[data-search-form] .search-icon-submit {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+[data-search-form] .search-icon-submit i {
+    pointer-events: none;
+}
+
+.admin-main-content {
+    container: admin-content / inline-size;
+    padding: clamp(12px, 2vw, 28px);
+}
+
 .admin-page {
     display: grid;
     width: 100%;
     max-width: 1680px;
-    gap: 20px;
+    gap: clamp(12px, 2vw, 20px);
     margin: 0 auto;
     color: #233344;
+}
+
+.admin-page > .admin-page-header {
+    margin: 0;
+    padding: clamp(14px, 2vw, 22px);
+    gap: 12px;
 }
 
 .admin-panel {
@@ -23,13 +83,13 @@
 
 .admin-page h1 {
     color: #25364a;
-    font-size: 19px;
+    font-size: var(--ff-font-title);
     font-weight: 750;
 }
 
 .admin-page h2 {
     color: #df5c41;
-    font-size: 17px;
+    font-size: var(--ff-font-heading);
     font-weight: 750;
 }
 
@@ -48,7 +108,7 @@
     color: #ffffff;
     background: #df5c41;
     font: inherit;
-    font-size: 14px;
+    font-size: var(--ff-font-control);
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
@@ -105,7 +165,7 @@
     color: #344255;
     background: #ffffff;
     font: inherit;
-    font-size: 14px;
+    font-size: var(--ff-font-control);
 }
 
 .dashboard-date-filter input {
@@ -159,12 +219,12 @@
 .stat-card p {
     margin-bottom: 4px;
     color: #788493;
-    font-size: 13px;
+    font-size: var(--ff-font-small);
 }
 
 .stat-card strong {
     color: #172d44;
-    font-size: 21px;
+    font-size: var(--ff-font-metric);
     font-weight: 800;
 }
 
@@ -174,7 +234,7 @@
     padding: 4px 6px;
     color: #16835d;
     background: #e7f7ef;
-    font-size: 11px;
+    font-size: var(--ff-font-badge);
     font-weight: 700;
 }
 
@@ -242,7 +302,7 @@
 
 .chart-label {
     fill: #7b8592;
-    font-size: 12px;
+    font-size: var(--ff-font-small);
 }
 
 .pending-panel .admin-panel-heading h2 {
@@ -448,7 +508,7 @@
 .admin-table th {
     padding: 13px 12px;
     text-align: left;
-    font-size: 12px;
+    font-size: var(--ff-font-table);
     font-weight: 750;
 }
 
@@ -456,7 +516,7 @@
     border-top: 1px solid #eceff1;
     padding: 12px;
     color: #344255;
-    font-size: 12px;
+    font-size: var(--ff-font-table);
 }
 
 .admin-table tbody tr:nth-child(even) {
@@ -513,7 +573,7 @@
 .order-actions .admin-button {
     min-height: 36px;
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: var(--ff-font-control);
 }
 
 .icon-button {
@@ -536,7 +596,7 @@
     gap: 12px;
     padding: 15px 18px;
     color: #778291;
-    font-size: 12px;
+    font-size: var(--ff-font-small);
 }
 
 .admin-pagination nav {
@@ -602,7 +662,7 @@
 
 .admin-detail-heading h1 {
     color: #df5c41;
-    font-size: 24px;
+    font-size: var(--ff-font-title);
 }
 
 .order-detail-grid {
@@ -628,12 +688,12 @@
 }
 
 .detail-items-table th {
-    font-size: 13px;
+    font-size: var(--ff-font-table);
 }
 
 .detail-items-table td {
     height: 82px;
-    font-size: 13px;
+    font-size: var(--ff-font-table);
 }
 
 .detail-items-table th:not(:first-child),
@@ -758,7 +818,7 @@
 .action-button {
     min-height: 34px;
     padding: 7px 11px;
-    font-size: 12px;
+    font-size: var(--ff-font-control);
 }
 
 .action-edit {
@@ -797,7 +857,7 @@
     margin-bottom: 30px;
     color: #df5c41;
     text-align: center;
-    font-size: 25px;
+    font-size: var(--ff-font-title);
 }
 
 .admin-form-grid {
@@ -810,7 +870,7 @@
     display: grid;
     gap: 8px;
     color: #344255;
-    font-size: 14px;
+    font-size: var(--ff-font-text);
     font-weight: 700;
 }
 
@@ -818,7 +878,7 @@
     width: 100%;
     min-height: 46px;
     padding: 10px 13px;
-    font-size: 14px;
+    font-size: var(--ff-font-control);
     font-weight: 400;
 }
 
@@ -874,7 +934,7 @@
     flex: 1 1 180px;
     gap: 6px;
     color: #526174;
-    font-size: 12px;
+    font-size: var(--ff-font-text);
     font-weight: 700;
 }
 
@@ -891,7 +951,7 @@
 }
 
 .product-table td {
-    font-size: 13px;
+    font-size: var(--ff-font-table);
 }
 
 .product-name-cell {
@@ -1032,7 +1092,7 @@
 
 .flash-sale-form-panel .admin-panel-heading h1 {
     color: #25364a;
-    font-size: 17px;
+    font-size: var(--ff-font-title);
 }
 
 .flash-sale-form-panel .admin-panel-heading > span {
@@ -1050,7 +1110,7 @@
     display: grid;
     gap: 7px;
     color: #344255;
-    font-size: 13px;
+    font-size: var(--ff-font-text);
     font-weight: 700;
 }
 
@@ -1088,13 +1148,13 @@
 }
 
 .flash-sale-table td {
-    font-size: 13px;
+    font-size: var(--ff-font-table);
 }
 
 .flash-sale-table td small {
     display: block;
     margin-top: 4px;
-    font-size: 11px;
+    font-size: var(--ff-font-badge);
 }
 
 .flash-sale-category {
@@ -1158,17 +1218,24 @@
 }
 
 .admin-banner-heading h1 {
-    font-size: 16px;
+    font-size: var(--ff-font-title);
 }
 
 .admin-banner-heading > span {
     color: #778291;
-    font-size: 12px;
+    font-size: var(--ff-font-small);
+}
+
+.admin-banner-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
 }
 
 .admin-banner-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(136px, 150px));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
     align-items: start;
     gap: 12px;
 }
@@ -1199,8 +1266,8 @@
 }
 
 .admin-banner-actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    justify-content: flex-end;
     gap: 5px;
     align-items: center;
 }
@@ -1222,7 +1289,7 @@
     padding: 2px 4px;
     border: 1px solid #e4e7eb;
     border-radius: 5px;
-    font-size: 9px;
+    font-size: var(--ff-font-control);
 }
 
 .admin-banner-edit {
@@ -1266,8 +1333,7 @@
 }
 
 .admin-banner-create {
-    width: min(100%, 360px);
-    margin-top: 20px;
+    min-width: 0;
     border: 1px solid #e8eaed;
     border-radius: 9px;
     padding: 14px;
@@ -1277,7 +1343,7 @@
 .admin-banner-create h2 {
     margin-bottom: 10px;
     color: #df5c41;
-    font-size: 13px;
+    font-size: var(--ff-font-heading);
 }
 
 .admin-banner-create form {
@@ -1289,7 +1355,7 @@
     display: grid;
     gap: 6px;
     color: #344255;
-    font-size: 12px;
+    font-size: var(--ff-font-text);
     font-weight: 700;
 }
 
@@ -1297,7 +1363,7 @@
     width: 100%;
     min-height: 36px;
     padding: 7px 9px;
-    font-size: 12px;
+    font-size: var(--ff-font-control);
 }
 
 .admin-banner-create input[type="file"] {
@@ -1318,7 +1384,13 @@
     justify-self: start;
     min-height: 36px;
     padding: 7px 13px;
-    font-size: 12px;
+    font-size: var(--ff-font-control);
+}
+
+@container admin-content (min-width: 821px) {
+    .admin-banner-layout:has(> .admin-banner-create) {
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
+    }
 }
 
 @media (max-width: 1250px) {
@@ -1360,12 +1432,7 @@
     }
 }
 
-@media (max-width: 700px) {
-    .main-content.admin-main-content {
-        margin-left: 0;
-        padding: 14px;
-    }
-
+@container admin-content (max-width: 700px) {
     .dashboard-toolbar {
         align-items: flex-start;
         flex-direction: column;
@@ -1433,7 +1500,7 @@
     }
 
     .admin-detail-heading h1 {
-        font-size: 20px;
+        font-size: var(--ff-font-title);
     }
 
     .admin-form-panel {
@@ -1486,12 +1553,100 @@
         padding: 14px;
     }
 
+    .admin-banner-heading {
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+
+    .admin-banner-tabs {
+        flex-wrap: wrap;
+    }
+
     .admin-banner-tabs a {
-        padding-right: 14px;
-        padding-left: 14px;
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 44px;
+        padding-inline: 10px;
+    }
+
+    .admin-banner-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr));
+    }
+
+    .admin-banner-create label {
+        min-width: 0;
+    }
+
+    .admin-banner-create :is(.admin-input, .admin-button) {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .admin-banner-delete {
+        width: 44px;
+        height: 44px;
     }
 
     .admin-form-panel h1 {
-        font-size: 20px;
+        font-size: var(--ff-font-title);
+    }
+
+    .admin-form-grid label {
+        min-width: 0;
+    }
+
+    .admin-form-actions {
+        flex-wrap: wrap;
+    }
+
+    .admin-form-actions > * {
+        flex: 1 1 130px;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .admin-page > .admin-page-header :is(a, button, select) {
+        min-height: 44px;
+    }
+}
+
+.admin-page,
+.admin-page > *,
+.admin-page :is(.st-table-wrap, .cus-table-wrap, .pm-table-scroll, .vc-table-scroll, .od-table-scroll, .fs-table-scroll) {
+    min-width: 0;
+}
+
+.admin-page :is(.st-table, .cus-table, .pm-table, .vc-table, .od-table),
+.fs-page .fs-table {
+    max-width: none;
+}
+
+.admin-page :is(.st-table, .cus-table, .pm-table, .vc-table, .od-table) th,
+.fs-page .fs-table th {
+    white-space: nowrap;
+}
+
+.admin-page :is(.st-actions, .cus-actions, .pm-actions, .vc-actions, .od-actions, .od-update-form) {
+    flex-wrap: nowrap;
+}
+
+@media (pointer: coarse) {
+    :root {
+        --ff-touch-size: 44px;
+    }
+
+    [data-search-form] :is(input[type="search"], select),
+    .admin-page :is(.admin-input, .admin-button),
+    .fs-page :is(.fs-input, .fs-button),
+    .checkout-page :is(.form-control, .voucher-select, .place-order-button),
+    .cart-page :is(.voucher-button, .checkout-button),
+    .voucher-page :is(.voucher-search input, .voucher-button),
+    .form-box :is(.input-group input, .btn-submit) {
+        min-height: 44px;
+    }
+
+    [data-search-form] .search-icon-submit {
+        min-height: 44px;
     }
 }

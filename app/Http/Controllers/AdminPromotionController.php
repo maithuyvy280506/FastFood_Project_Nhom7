@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
 class AdminPromotionController extends Controller
@@ -29,9 +30,22 @@ class AdminPromotionController extends Controller
 
         $promotions = Promotion::query()
             ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(function (Builder $query) use ($search): void {
-                    $query->where('code', 'like', '%'.$search.'%')
-                        ->orWhere('name', 'like', '%'.$search.'%');
+                // Có dấu: giữ đúng dấu. Không dấu: tìm theo collation không dấu.
+                $hasDiacritics = Str::ascii($search, 'vi') !== $search;
+                $collation = $hasDiacritics ? 'utf8mb4_bin' : 'utf8mb4_unicode_ci';
+
+                // Escape ký tự wildcard để %, _ và ! được tìm như văn bản.
+                $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
+                $pattern = '%'.$escaped.'%';
+
+                $query->where(function (Builder $nested) use ($pattern, $collation): void {
+                    $nested->whereRaw(
+                        "LOWER(CONVERT(code USING utf8mb4)) COLLATE {$collation} LIKE LOWER(CONVERT(? USING utf8mb4)) COLLATE {$collation} ESCAPE '!'",
+                        [$pattern]
+                    )->orWhereRaw(
+                        "LOWER(CONVERT(name USING utf8mb4)) COLLATE {$collation} LIKE LOWER(CONVERT(? USING utf8mb4)) COLLATE {$collation} ESCAPE '!'",
+                        [$pattern]
+                    );
                 });
             })
             ->when($status === 'active', function (Builder $query) use ($now): void {

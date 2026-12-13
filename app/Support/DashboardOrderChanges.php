@@ -8,6 +8,17 @@ use Throwable;
 
 class DashboardOrderChanges
 {
+    public static function version(): ?string
+    {
+        if (! config('dashboard.events_enabled')) {
+            return null;
+        }
+
+        $path = config('dashboard.signal_path');
+
+        return File::exists($path) ? File::sharedGet($path) : '';
+    }
+
     public static function publish(): void
     {
         if (! config('dashboard.events_enabled')) {

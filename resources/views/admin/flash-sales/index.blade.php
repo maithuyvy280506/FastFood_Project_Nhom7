@@ -63,7 +63,7 @@
 }
 .fs-header h1 {
     font-family: inherit;
-    font-size: 22px;
+    font-size: var(--ff-font-title);
     font-weight: 700;
     line-height: 1.4;
     color: #293548;
@@ -84,13 +84,13 @@
     color: #e76f38;
     font-size: 16px;
 }
-@media (max-width: 576px) {
+@container admin-content (max-width: 560px) {
     .fs-header {
         padding: 16px;
         gap: 10px;
     }
     .fs-header h1 {
-        font-size: 18px;
+        font-size: var(--ff-font-title);
     }
     .fs-clock {
         font-size: 12px;
@@ -164,13 +164,13 @@
         color: #64748b;
     }
     .fs-stat-label {
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         font-weight: 500;
         color: var(--fs-muted);
         margin-bottom: 3px;
     }
     .fs-stat-number {
-        font-size: 26px;
+        font-size: var(--ff-font-metric);
         font-weight: 700;
         color: var(--fs-text);
         line-height: 1.3;
@@ -195,7 +195,7 @@
     }
     .fs-panel-title {
         margin: 0 0 4px;
-        font-size: 18px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
         color: var(--fs-text);
     }
@@ -216,7 +216,7 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 15px;
+        font-size: var(--ff-font-heading);
         font-weight: 650;
         margin: 0 0 17px;
     }
@@ -243,7 +243,7 @@
         border-radius: 8px;
         background: #fff;
         color: var(--fs-text);
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         outline: none;
         transition: .2s;
     }
@@ -256,7 +256,7 @@
     }
     .fs-label {
         display: block;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         font-weight: 600;
         margin-bottom: 7px;
         color: #465367;
@@ -268,7 +268,7 @@
     .fs-help {
         display: block;
         margin-top: 7px;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         color: var(--fs-muted);
     }
     .fs-field-error {
@@ -389,7 +389,7 @@
     .fs-product-category {
         display: block;
         color: var(--fs-muted);
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         margin-top: 3px;
     }
     .fs-product-price {
@@ -400,7 +400,7 @@
     }
     .fs-locked-label {
         display: block;
-        font-size: 10px;
+        font-size: var(--ff-font-badge);
         font-weight: 500;
         color: #b45309;
         margin-top: 3px;
@@ -438,7 +438,7 @@
         border-radius: 9px;
         min-height: 48px;
         padding: 12px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         color: #64748b;
         transition: .2s;
@@ -503,12 +503,12 @@
         border-bottom: 1px solid var(--fs-border);
     }
     .fs-preview-title {
-        font-size: 14px;
+        font-size: var(--ff-font-heading);
         font-weight: 650;
     }
     .fs-preview-count {
         color: var(--fs-muted);
-        font-size: 12px;
+        font-size: var(--ff-font-small);
     }
     .fs-preview-scroll {
         max-height: 280px;
@@ -517,14 +517,14 @@
     .fs-preview-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 13px;
+        font-size: var(--ff-font-table);
     }
     .fs-preview-table th {
         padding: 12px 17px;
         text-align: left;
         background: #fff;
         color: #64748b;
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 600;
         border-bottom: 1px solid var(--fs-border);
         white-space: nowrap;
@@ -575,7 +575,7 @@
         padding: 11px 19px;
         min-height: 43px;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
         transition: .2s;
@@ -624,7 +624,7 @@
         color: #64748b;
         border: 1px solid transparent;
         border-radius: 7px;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
     }
@@ -644,12 +644,12 @@
         width: 100%;
         min-width: 870px;
         border-collapse: collapse;
-        font-size: 13px;
+        font-size: var(--ff-font-table);
     }
     .fs-table th {
         padding: 15px 18px;
         text-align: left;
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 650;
         color: #68758a;
         background: #f8fafc;
@@ -678,7 +678,7 @@
         flex-shrink: 0;
     }
     .fs-table-product-name {
-        font-size: 13px;
+        font-size: var(--ff-font-table);
         font-weight: 650;
     }
     .fs-table-category {
@@ -718,7 +718,7 @@
     }
     .fs-time-label {
         color: var(--fs-muted);
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
     }
     /* ==================== TRẠNG THÁI ==================== */
     .fs-status {
@@ -727,7 +727,7 @@
         gap: 6px;
         padding: 6px 10px;
         border-radius: 20px;
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         font-weight: 650;
         white-space: nowrap;
     }
@@ -761,14 +761,14 @@
     .fs-countdown {
         display: block;
         margin-top: 6px;
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         color: #8490a3;
         white-space: nowrap;
     }
     .fs-table-footer {
         padding: 14px 24px;
         color: var(--fs-muted);
-        font-size: 12px;
+        font-size: var(--ff-font-small);
     }
     /* ==================== RESPONSIVE ==================== */
     @media (max-width: 1100px) {
@@ -783,9 +783,9 @@
             gap: 0;
         }
     }
-    @media (max-width: 850px) {
+    @container admin-content (max-width: 820px) {
         .fs-form-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
         .fs-time-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -795,9 +795,18 @@
             padding: 18px;
         }
     }
-    @media (max-width: 576px) {
+    @container admin-content (max-width: 760px) {
+        .fs-table :is(.fs-current-price, .fs-discount-tag, .fs-status, .fs-time-text, .fs-countdown) {
+            white-space: normal;
+        }
+        .fs-preview-table :is(th, td) {
+            padding: 8px 6px;
+            white-space: normal;
+        }
+    }
+    @container admin-content (max-width: 560px) {
         .fs-header h1 {
-            font-size: 21px;
+            font-size: var(--ff-font-title);
         }
         .fs-stat-grid {
             gap: 10px;
@@ -812,7 +821,7 @@
             font-size: 15px;
         }
         .fs-stat-number {
-            font-size: 21px;
+            font-size: var(--ff-font-metric);
         }
         .fs-product-tools,
         .fs-time-grid {
@@ -835,6 +844,9 @@
         .fs-button-group .fs-button {
             flex: 1;
         }
+        .fs-page :is(.fs-button, .fs-filter-button, .fs-input) {
+            min-height: 44px;
+        }
     }
 </style>
 <div class="admin-page fs-page"
@@ -846,7 +858,7 @@
         'activeTab' => 'flash-sales'
     ])
     <!-- ==================== TIÊU ĐỀ ==================== -->
-<div class="fs-header">
+<div class="fs-header admin-page-header">
     <div class="fs-header-left">
         <h1>QUẢN LÝ FLASH SALE</h1>
     </div>
@@ -906,7 +918,7 @@
                                     type="text"
                                     class="fs-input"
                                     id="fsProductSearch"
-                                    placeholder="Tìm kiếm món ăn..."
+                                    placeholder="Tìm tên, mã món, danh mục..."
                                 >
                             </div>
                             <select
@@ -1262,25 +1274,25 @@
                     type="text"
                     class="fs-input"
                     id="fsTableSearch"
-                    placeholder="Tìm trong danh sách..."
+                    placeholder="Tìm tên, mã món, danh mục..."
                 >
             </div>
         </div>
         <div class="fs-table-scroll">
-            <table class="fs-table">
-                <thead>
-                    <tr>
-                        <th>Món ăn</th>
-                        <th>Giá gốc</th>
-                        <th>Mức giảm</th>
-                        <th>Giá hiện tại</th>
-                        <th>Thời gian áp dụng</th>
-                        <th>Trạng thái</th>
+            <table role="table" aria-label="Danh sách Flash Sale" class="admin-table-cards fs-table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Món ăn</th>
+                        <th role="columnheader" scope="col">Giá gốc</th>
+                        <th role="columnheader" scope="col">Mức giảm</th>
+                        <th role="columnheader" scope="col">Giá hiện tại</th>
+                        <th role="columnheader" scope="col">Thời gian áp dụng</th>
+                        <th role="columnheader" scope="col">Trạng thái</th>
                     </tr>
                 </thead>
-                <tbody id="fsSaleTableBody">
+                <tbody role="rowgroup" id="fsSaleTableBody">
                     @foreach($flashSales as $flashSale)
-                        <tr
+                        <tr role="row"
                             class="fs-sale-row"
                             data-id="{{ $flashSale->id_product }}"
                             data-name="{{ $flashSale->name }}"
@@ -1294,7 +1306,7 @@
                             data-value="{{ $flashSale->flash_sale_value }}"
                             data-status="{{ $flashSale->flashSaleStatus() }}"
                         >
-                            <td>
+                            <td role="cell" data-label="Món ăn" class="admin-table-wide">
                                 <div class="fs-table-product">
                                     <img
                                         src="{{ $flashSale->image }}"
@@ -1312,12 +1324,12 @@
                                     </div>
                                 </div>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Giá gốc">
                                 <span class="fs-original-price">
                                     {{ number_format($flashSale->price, 0, ',', '.') }}đ
                                 </span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Mức giảm">
                                 @if($flashSale->flash_sale_type === 1)
                                     <span class="fs-discount-tag">
                                         -{{ $flashSale->flash_sale_value }}%
@@ -1330,12 +1342,12 @@
                                     <span>Chưa thiết lập</span>
                                 @endif
                             </td>
-                            <td>
+                            <td role="cell" data-label="Giá hiện tại">
                                 <span class="fs-current-price">
                                     {{ number_format($flashSale->currentPrice(), 0, ',', '.') }}đ
                                 </span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Thời gian áp dụng" class="fs-schedule-cell">
                                 <div class="fs-time-text">
                                     <span class="fs-time-label">Từ:</span>
                                     {{ $flashSale->flash_sale_start_time?->format('d/m/Y H:i') ?? '--' }}
@@ -1345,7 +1357,7 @@
                                     {{ $flashSale->flash_sale_end_time?->format('d/m/Y H:i') ?? '--' }}
                                 </div>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Trạng thái">
                                 <span class="fs-status fs-status-{{ $flashSale->flashSaleStatus() }}">
                                     {{ $flashSale->flashSaleStatusLabel() }}
                                 </span>
@@ -1353,8 +1365,8 @@
                             </td>
                         </tr>
                     @endforeach
-                    <tr id="fsTableEmpty" hidden>
-                        <td
+                    <tr role="row" id="fsTableEmpty" hidden>
+                        <td role="cell"
                             colspan="6"
                             class="fs-preview-empty"
                         >
@@ -1450,12 +1462,33 @@
             return new Intl.NumberFormat('vi-VN')
                 .format(Math.round(value)) + 'đ';
         }
-        function normalizeText(value) {
-            return String(value || '')
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd');
+        function normalizeText(value, ignoreAccents = false) {
+            const text = String(value ?? '')
+                .normalize('NFC')
+                .toLocaleLowerCase('vi-VN')
+                .trim()
+                .replace(/\s+/g, ' ');
+            return ignoreAccents
+                ? text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
+                : text;
+        }
+        function matchesKeyword(keyword, ...fields) {
+            const exact = normalizeText(keyword);
+            const folded = normalizeText(keyword, true);
+            const ignoreAccents = exact === folded;
+            const needle = ignoreAccents ? folded : exact;
+            return !needle || fields.some(field =>
+                normalizeText(field, ignoreAccents).includes(needle)
+            );
+        }
+        function matchesProduct(keyword, name, category, id) {
+            const code = normalizeText(keyword);
+            const numeric = code.match(/^(?:#?(?:sp|ma|mã)\s*)?([0-9]+)$/u);
+            if (numeric) {
+                return Number(numeric[1]) === Number(id)
+                    || matchesKeyword(keyword, name, category);
+            }
+            return matchesKeyword(keyword, name, category);
         }
         function getDiscountType() {
             return document.querySelector(
@@ -1482,17 +1515,17 @@
             if (!productSearch || !categoryFilter) {
                 return;
             }
-            const keyword = normalizeText(productSearch.value);
+            const keyword = productSearch.value;
             const category = categoryFilter.value;
             let visibleCount = 0;
             productOptions.forEach(function (option) {
-                const name = normalizeText(option.dataset.name);
+                const name = option.dataset.name;
                 const categoryName = option.dataset.category || '';
-                const matchName =
-                    name.includes(keyword);
+                const matchesSearch =
+                    matchesProduct(keyword, name, categoryName, option.dataset.productId);
                 const matchCategory =
                     !category || categoryName === category;
-                const visible = matchName && matchCategory;
+                const visible = matchesSearch && matchCategory;
                 option.hidden = !visible;
                 if (visible) {
                     visibleCount++;
@@ -1933,15 +1966,14 @@
         }
         // ==================== LỌC DANH SÁCH FLASH SALE ====================
         function filterSaleTable() {
-            const keyword = normalizeText(tableSearch.value);
+            const keyword = tableSearch?.value ?? '';
             let visibleCount = 0;
             saleRows.forEach(function (row) {
-                const name = normalizeText(row.dataset.name);
+                const name = row.dataset.name;
                 const category =
-                    normalizeText(row.dataset.category);
+                    row.dataset.category;
                 const matchSearch =
-                    name.includes(keyword)
-                    || category.includes(keyword);
+                    matchesProduct(keyword, name, category, row.dataset.id);
                 const matchStatus =
                     currentFilter === 'all'
                     || row.dataset.status === currentFilter;

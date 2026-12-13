@@ -1,0 +1,5 @@
+on_http_request:
+  - expressions:
+      - "req.method != 'POST' || req.url.path != '/api/webhooks/sepay'"
+    actions:
+      - type: deny

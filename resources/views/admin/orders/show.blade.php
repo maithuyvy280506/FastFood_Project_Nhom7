@@ -3,6 +3,13 @@
 @section('content')
 @php
     $title = 'Chi tiết đơn hàng';
+    $isBankTransfer = $order->isBankTransfer();
+    $isDelivered = (int) $order->status === \App\Models\Order::STATUS_DELIVERED;
+    $isCancelled = (int) $order->status === \App\Models\Order::STATUS_CANCELLED;
+    $hasPayment = $order->paid_at !== null;
+    $isRefundAdmin = (int) session('user_role', -1) === 1;
+    $canConfirmCod = (int) $order->method === \App\Models\Order::PAYMENT_COD && $isDelivered && !$hasPayment
+        && in_array((int) session('user_role', -1), [1, 2], true);
 
     $isFinalStatus = in_array((int) $order->status, [
         \App\Models\Order::STATUS_DELIVERED,
@@ -13,7 +20,7 @@
         \App\Models\Order::STATUS_PENDING => 'Chờ xác nhận',
         \App\Models\Order::STATUS_PREPARING => 'Đang chuẩn bị',
         \App\Models\Order::STATUS_DELIVERING => 'Đang giao',
-        \App\Models\Order::STATUS_DELIVERED => 'Đã giao',
+        \App\Models\Order::STATUS_AWAITING_RECEIPT => 'Đã giao',
         \App\Models\Order::STATUS_CANCELLED => 'Đã hủy',
     ];
 
@@ -88,7 +95,7 @@
     }
     .od-header h1 {
         margin: 0;
-        font-size: 21px;
+        font-size: var(--ff-font-title);
         font-weight: 700;
         line-height: 1.4;
     }
@@ -105,7 +112,7 @@
         border: 1px solid #dce1e9;
         border-radius: 8px;
         color: #64748b;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         text-decoration: none;
         transition: .2s;
@@ -174,7 +181,7 @@
     }
     .od-panel-heading h2 {
         margin: 0;
-        font-size: 15px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
         color: var(--od-text);
     }
@@ -198,7 +205,7 @@
         padding: 13px 10px;
         border-bottom: 1px solid var(--od-border);
         color: #64748b;
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 600;
         text-align: left;
     }
@@ -206,7 +213,7 @@
         padding: 16px 10px;
         border-bottom: 1px solid #eef0f4;
         vertical-align: top;
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         overflow-wrap: anywhere;
     }
     .od-table tbody tr:hover {
@@ -293,7 +300,7 @@
         display: block;
         margin-bottom: 5px;
         color: #64748b;
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         font-weight: 600;
     }
     .od-variant-list {
@@ -336,14 +343,6 @@
     .od-note-content {
         white-space: pre-wrap;
     }
-    .od-no-requirement {
-        display: block;
-        margin-top: 6px;
-        color: #94a3b8;
-        font-size: 11px;
-        font-style: italic;
-    }
-
     /* SỐ LƯỢNG VÀ GIÁ TIỀN */
     .od-quantity {
         display: inline-flex;
@@ -354,13 +353,13 @@
         background: #f1f5f9;
         border-radius: 6px;
         color: #465367;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         font-weight: 600;
         white-space: nowrap;
     }
     .od-unit-price {
         color: #465367;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         white-space: nowrap;
     }
     .od-line-total {
@@ -501,7 +500,7 @@
         border-radius: 7px;
         background: #fff;
         color: var(--od-text);
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         outline: none;
     }
     .od-status-select:focus {
@@ -519,7 +518,7 @@
         border-radius: 7px;
         background: var(--od-primary);
         color: #fff;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
     }
@@ -568,7 +567,7 @@
             padding: 13px 8px;
         }
     }
-    @media (max-width: 1000px) {
+    @container admin-content (max-width: 820px) {
         .od-grid {
             grid-template-columns: minmax(0, 1fr);
         }
@@ -577,12 +576,33 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
-    @media (max-width: 600px) {
-        .od-header {
-            padding: 16px;
+    @container admin-content (max-width: 760px) {
+        .od-page .od-items-table tbody .od-food-cell {
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--od-border);
+        }
+        .od-food:not(:has(.od-variants, .od-item-note)) {
+            align-items: center;
+        }
+        .od-quantity {
+            padding-block: 0;
+        }
+        .od-unit-price,
+        .od-line-total {
+            white-space: normal;
+        }
+        .od-back-button,
+        .od-status-form :is(.od-status-select, .od-save-button) {
+            min-height: 44px;
+        }
+    }
+    @container admin-content (max-width: 560px) {
+        .od-grid,
+        .od-aside {
+            gap: 12px;
         }
         .od-header h1 {
-            font-size: 18px;
+            font-size: var(--ff-font-title);
         }
         .od-aside {
             grid-template-columns: minmax(0, 1fr);
@@ -591,12 +611,96 @@
             padding: 15px;
         }
         .od-total-box {
-            margin: 14px;
+            margin: 8px;
+            padding: 12px;
+        }
+        .od-total-row {
+            margin-bottom: 6px;
+        }
+        .od-grand-total {
+            margin-top: 10px;
+            padding-top: 10px;
         }
         .od-grand-total strong {
             font-size: 18px;
         }
     }
+    /* Khối xác nhận thanh toán riêng */
+    .od-page .od-confirm-payment { padding: 14px 20px 18px; }
+    .od-page .od-confirm-payment .od-info-list { padding: 0; }
+    .od-page .od-payment-notice { margin: 10px 0; padding: 10px 12px; border-radius: 7px; background: #fff5dc; color: #92600d; font-size: var(--ff-font-small,12px); }
+    .od-page .od-payment-notice.is-paid { background: #e9f9ef; color: #15803d; }
+    .od-page .od-cod-confirm-form { margin: 12px 0 0; }
+    .od-page .od-cod-confirm-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 38px; padding: 8px 12px; border: 1px solid #15803d; border-radius: 7px; background: #15803d; color: #fff; font-size: var(--ff-font-control,12px); font-weight: 600; cursor: pointer; }
+    .od-page .od-cod-confirm-button:disabled { opacity: .6; cursor: wait; }
+    .od-page .od-refund-body { padding:14px 20px 18px; font-size:var(--ff-font-text,12px); }
+    .od-page .od-refund-body p { margin:8px 0; overflow-wrap:anywhere; }
+    .od-page .od-refund-summary { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; background:#fff2eb; border-radius:7px; }
+    .od-page .od-refund-summary strong { color:var(--od-primary); font-size:var(--ff-font-price,16px); white-space:nowrap; }
+    .od-page .od-refund-link { color:var(--od-primary); font-weight:600; display:inline-block; margin:4px 0 12px; }
+    .od-page #refundReconcileForm { display:grid; gap:8px; margin:0; }
+    .od-page #refundReconcileForm > input { width:100%; min-width:0; height:38px; border:1px solid #dce1e9; border-radius:7px; padding:8px 10px; font:inherit; }
+    .od-page #refundReconcileForm > label { font-weight:600; }
+    .od-page .od-refund-check { display:flex; align-items:flex-start; gap:8px; font-weight:400 !important; }
+    .od-page .od-refund-check input { flex-shrink:0; accent-color:var(--od-primary); }
+    .od-page #refundReconcileForm .od-save-button { width:100%; height:auto; min-height:44px; }
+    .od-page .od-refund-error { color:#b91c1c; }
+    .od-page .od-refund-hint { color:#64748b; font-size:11px; }
+    .od-page .od-header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .od-page .od-header-actions .od-back-button { min-height:38px; }
+    .od-page #printOrderInvoice { min-height:38px; }
+
+    .od-page .od-header-actions { max-width:100%; }
+    .od-page #printOrderInvoice { display:inline-flex !important; white-space:nowrap; }
+    @media (max-width:767px) {
+        .od-page .od-header-actions { width:100%; gap:8px; }
+        .od-page .od-header-actions > * { flex:1 1 auto; min-height:44px; justify-content:center; }
+    }
+    #invoicePreview[hidden] { display:none !important; }
+    #invoicePreview { position:fixed; inset:0; z-index:2147483000; background:rgba(15,23,42,.6); overflow:auto; overscroll-behavior:contain; padding:16px; color:#222; font:14px/1.5 Arial,sans-serif; }
+    #invoicePreview * { box-sizing:border-box; }
+    #invoicePreview .invoice-shell { max-width:800px; margin:0 auto; background:white; border-radius:10px; overflow:hidden; }
+    #invoicePreview .invoice-toolbar { position:sticky; top:0; background:white; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px; border-bottom:1px solid #ddd; z-index:1; }
+    #invoicePreview .invoice-toolbar button { font:600 13px Arial,sans-serif; border:0; border-radius:7px; padding:10px 14px; min-height:44px; cursor:pointer; }
+    #invoicePreviewPrint { background:#d65c43; color:#fff; }
+    #invoicePreviewClose { background:#eef0f4; color:#293548; }
+    #invoicePreview .invoice { display:block; width:100%; max-width:760px; margin:auto; padding:20px; color:#222; background:white; }
+    #invoicePreview .invoice header { position:static; display:block; text-align:center; border-bottom:2px solid #222; padding:0 0 12px; background:white; color:#222; }
+    #invoicePreview .invoice h1 { font-size:23px; margin:0; color:#222; }
+    #invoicePreview .invoice h2 { font-size:19px; margin:8px 0; color:#222; }
+    #invoicePreview .invoice p { margin:8px 0; }
+    #invoicePreview .invoice .info { display:grid; gap:6px; margin:16px 0; overflow-wrap:anywhere; }
+    #invoicePreview .invoice table { display:table; width:100%; table-layout:fixed; border-collapse:collapse; font-size:13px; }
+    #invoicePreview .invoice th, #invoicePreview .invoice td { border:1px solid #aaa; padding:8px; text-align:right; vertical-align:top; overflow-wrap:anywhere; }
+    #invoicePreview .invoice th:first-child, #invoicePreview .invoice td:first-child { text-align:left; width:46%; white-space:pre-wrap; }
+    #invoicePreview .invoice th:nth-child(2) { width:12%; }
+    #invoicePreview .invoice .totals { margin:16px 0 0 auto; max-width:350px; break-inside:avoid; }
+    #invoicePreview .invoice .totals div { display:flex; justify-content:space-between; gap:12px; padding:5px 0; }
+    #invoicePreview .invoice .grand { border-top:2px solid #222; font-size:16px; }
+    #invoicePreview .invoice .note { white-space:pre-wrap; overflow-wrap:anywhere; }
+    #invoicePreview .invoice .notice { font-weight:bold; }
+    #invoicePreview .invoice footer { position:static; display:block; text-align:center; background:white; color:#222; border-top:1px dashed #aaa; margin-top:24px; padding-top:12px; font-size:12px; }
+    @media (max-width:480px) {
+        #invoicePreview { padding:8px; }
+        #invoicePreview .invoice { padding:12px; font-size:12px; }
+        #invoicePreview .invoice h1 { font-size:19px; }
+        #invoicePreview .invoice h2 { font-size:16px; }
+        #invoicePreview .invoice table { font-size:11px; }
+        #invoicePreview .invoice th, #invoicePreview .invoice td { padding:5px 3px; }
+    }
+    @page { size:A4; margin:14mm; }
+    @media print {
+        html, body.invoice-print-active { height:auto !important; overflow:visible !important; }
+        body.invoice-print-active { display:block !important; margin:0 !important; padding:0 !important; background:white !important; }
+        body.invoice-print-active > :not(#invoicePreview) { display:none !important; }
+        body.invoice-print-active #invoicePreview { position:static !important; display:block !important; overflow:visible !important; height:auto !important; padding:0 !important; background:white !important; }
+        #invoicePreview .invoice-shell { max-width:none; overflow:visible; border-radius:0; }
+        #invoicePreview .invoice-toolbar { display:none !important; }
+        #invoicePreview .invoice { max-width:none; padding:0; font-size:13px; }
+        #invoicePreview .invoice thead { display:table-header-group; }
+        #invoicePreview .invoice tr { break-inside:avoid; page-break-inside:avoid; }
+    }
+
 </style>
 
 <div class="admin-page od-page">
@@ -621,14 +725,17 @@
     @endif
 
     <!-- TIÊU ĐỀ -->
-    <div class="od-header">
+    <div class="od-header admin-page-header">
         <h1>
             CHI TIẾT ĐƠN HÀNG:
             <span class="od-order-code">#{{ $orderCode }}</span>
         </h1>
+        <div class="od-header-actions">
+            <button type="button" id="printOrderInvoice" class="od-save-button"><i class="fa-solid fa-print"></i> In hóa đơn</button>
         <a href="{{ route('admin.orders.index') }}" class="od-back-button">
             <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
         </a>
+        </div>
     </div>
 
     <div class="od-grid">
@@ -639,16 +746,16 @@
                 <h2>DANH SÁCH MÓN ĂN CẦN LÀM</h2>
             </div>
             <div class="od-table-scroll">
-                <table class="od-table">
-                    <thead>
-                        <tr>
-                            <th>Món ăn &amp; Yêu cầu</th>
-                            <th class="od-center">SL</th>
-                            <th class="od-right">Đơn giá</th>
-                            <th class="od-right">Thành tiền</th>
+                <table role="table" aria-label="Món ăn trong đơn hàng" class="admin-table-cards od-table od-items-table">
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader" scope="col">Món ăn &amp; Yêu cầu</th>
+                            <th role="columnheader" scope="col" class="od-center">SL</th>
+                            <th role="columnheader" scope="col" class="od-right">Đơn giá</th>
+                            <th role="columnheader" scope="col" class="od-right">Thành tiền</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                         @forelse($items as $item)
                             @php
                                 $lineTotal = (int) $item->quantity * (int) $item->price;
@@ -728,8 +835,8 @@
                                 $itemNotes = array_values(array_unique($itemNotes));
                             @endphp
 
-                            <tr>
-                                <td>
+                            <tr role="row">
+                                <td role="cell" class="admin-table-wide od-food-cell">
                                     <div class="od-food">
                                         <!-- ẢNH MÓN ĂN -->
                                         <div class="od-food-image">
@@ -777,36 +884,34 @@
                                                 </div>
                                             @endif
 
-                                            @if(empty($variants) && empty($itemNotes))
-                                            @endif
                                         </div>
                                     </div>
                                 </td>
 
                                 <!-- SỐ LƯỢNG -->
-                                <td class="od-center">
+                                <td role="cell" data-label="Số lượng" class="od-center">
                                     <span class="od-quantity">
                                         ×{{ $item->quantity }}
                                     </span>
                                 </td>
 
                                 <!-- ĐƠN GIÁ -->
-                                <td class="od-right">
+                                <td role="cell" data-label="Đơn giá" class="od-right">
                                     <span class="od-unit-price">
                                         {{ number_format((int) $item->price, 0, ',', '.') }}đ
                                     </span>
                                 </td>
 
                                 <!-- THÀNH TIỀN -->
-                                <td class="od-right">
+                                <td role="cell" data-label="Thành tiền" class="od-right">
                                     <strong class="od-line-total">
                                         {{ number_format($lineTotal, 0, ',', '.') }}đ
                                     </strong>
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="4" class="od-empty">
+                            <tr role="row">
+                                <td role="cell" colspan="4" class="od-empty">
                                     <i class="fa-solid fa-utensils"></i>
                                     Đơn hàng chưa có món ăn.
                                 </td>
@@ -875,20 +980,16 @@
                             <dt>Trạng thái thanh toán:</dt>
                             <dd>
                                 <strong class="payment-status-text">{{ $order->paymentStatusLabel() }}</strong>
-                                @if ($order->isPaid() && $order->created_at)
-                                    <time class="od-payment-time" datetime="{{ $order->created_at->toAtomString() }}">
-                                        {{ $order->created_at->format('d/m/Y H:i') }}
+                                @if ($order->isPaid())
+                                    <time class="od-payment-time" datetime="{{ $order->paid_at->toAtomString() }}">
+                                        {{ $order->paid_at->format('d/m/Y H:i') }}
                                     </time>
-                                @elseif ($order->canConfirmPayment())
-                                    <form action="{{ route('admin.orders.confirm-payment', $order) }}"
-                                          method="POST" class="od-status-form">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="od-save-button">
-                                            <i class="fa-solid fa-check"></i>
-                                            Xác nhận đã nhận thanh toán
-                                        </button>
-                                    </form>
+                                    @if ($order->sepay_transaction_id)
+                                        <span>SePay · Giao dịch #{{ $order->sepay_transaction_id }}</span>
+                                    @endif
+                                @elseif ($order->payment_reported_at)
+                                    <p>Mã giao dịch khách báo <strong>{{ $order->payment_report_reference }}</strong></p>
+                                    <p>Gửi lúc {{ $order->payment_reported_at->format('H:i d/m/Y') }}. Đối chiếu khoản tiền vào trong SePay hoặc ứng dụng ngân hàng.</p>
                                 @endif
                             </dd>
                         </div>
@@ -912,7 +1013,9 @@
                     <div class="od-info-row od-info-row-full">
                         <dt>Cập nhật trạng thái:</dt>
                         <dd>
-                            @if($isFinalStatus)
+                            @if((int) $order->status === \App\Models\Order::STATUS_AWAITING_RECEIPT)
+                                <span class="od-status-locked">Đang chờ khách xác nhận đã nhận món.</span>
+                            @elseif($isFinalStatus)
                                 <span class="od-status-locked">
                                     <i class="fa-solid fa-lock"></i>
                                     Không thể đổi trạng thái
@@ -924,14 +1027,15 @@
                                       id="orderStatusForm"
                                       data-current-status="{{ $order->status }}">
                                     @csrf
+                                    <input type="hidden" name="expected_status" value="{{ $order->status }}">
                                     <select name="status"
                                             class="od-status-select"
                                             id="orderStatusSelect"
                                             aria-label="Cập nhật trạng thái đơn {{ $orderCode }}">
-                                        @foreach($orderStatuses as $statusValue => $statusName)
-                                            <option value="{{ $statusValue }}"
-                                                    @selected((int) $order->status === (int) $statusValue)>
-                                                {{ $statusName }}
+                                        <option value="{{ $order->status }}" selected>{{ $statusLabel }}</option>
+                                        @foreach($allowedStatuses as $statusValue)
+                                            <option value="{{ $statusValue }}">
+                                                {{ (int) $order->status === \App\Models\Order::STATUS_PENDING && $statusValue === \App\Models\Order::STATUS_PREPARING ? 'Nhận đơn' : $orderStatuses[$statusValue] }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -944,6 +1048,88 @@
                     </div>
                 </dl>
             </section>
+
+            <!-- XÁC NHẬN THANH TOÁN RIÊNG -->
+            <section class="od-panel">
+                <div class="od-panel-heading">
+                    <i class="fa-solid fa-wallet"></i>
+                    <h2>XÁC NHẬN THANH TOÁN</h2>
+                </div>
+                <div class="od-confirm-payment">
+                    <dl class="od-info-list">
+                        <div class="od-info-row"><dt>Phương thức:</dt><dd>{{ $isBankTransfer ? 'Chuyển khoản QR' : 'Tiền mặt (COD)' }}</dd></div>
+                        <div class="od-info-row"><dt>Số tiền:</dt><dd class="od-highlight">{{ number_format((int) $order->total_price, 0, ',', '.') }}đ</dd></div>
+                        <div class="od-info-row"><dt>Trạng thái thanh toán:</dt><dd>{{ $isBankTransfer ? $order->paymentStatusLabel() : ($hasPayment ? 'Đã thanh toán' : ($isCancelled ? 'Đã hủy' : ($isDelivered ? 'Chờ xác nhận thanh toán' : 'Chưa thanh toán'))) }}</dd></div>
+                        @if($hasPayment)
+                            <div class="od-info-row"><dt>Thời gian thanh toán:</dt><dd>{{ \Carbon\Carbon::parse($order->paid_at)->format('d/m/Y H:i') }}</dd></div>
+                        @endif
+                        @if(!$isBankTransfer && $hasPayment && $order->payment_confirmed_by)
+                            <div class="od-info-row"><dt>Người xác nhận:</dt><dd>{{ \App\Models\User::query()->where('id_user', $order->payment_confirmed_by)->value('name') ?? ('#'.$order->payment_confirmed_by) }}</dd></div>
+                        @endif
+                    </dl>
+                    @if($isCancelled)
+                        <div class="od-payment-notice">Đơn đã hủy, không ghi nhận doanh thu.</div>
+                    @elseif($isDelivered && $hasPayment)
+                        <div class="od-payment-notice is-paid">Đã đủ điều kiện ghi nhận doanh thu.</div>
+                    @elseif($canConfirmCod)
+                        <div class="od-payment-notice">Khách đã xác nhận nhận món. Chỉ xác nhận sau khi đã nhận đủ tiền mặt.</div>
+                        <form method="POST" class="od-cod-confirm-form" action="{{ route('admin.orders.update-status', $order->id_order) }}" onsubmit="if (!window.confirm('Xác nhận đã nhận đủ tiền?')) return false; this.querySelector('button').disabled = true;">
+                            @csrf
+                            <input type="hidden" name="action" value="confirm_cod_payment">
+                            <button type="submit" class="od-cod-confirm-button">Xác nhận đã nhận tiền</button>
+                        </form>
+                    @elseif($isBankTransfer)
+                        <div class="od-payment-notice">{{ $hasPayment ? 'Đã nhận tiền chuyển khoản. Chờ khách xác nhận nhận món để ghi nhận doanh thu.' : 'Chờ hệ thống xác nhận giao dịch chuyển khoản.' }}</div>
+                    @else
+                        <div class="od-payment-notice">{{ $isDelivered ? 'Chờ Admin hoặc Staff xác nhận đã nhận tiền.' : 'Chờ khách xác nhận đã nhận món.' }}</div>
+                    @endif
+                </div>
+            </section>
+
+            <!-- HOÀN TIỀN -->
+            @if($isBankTransfer && ($order->needsRefund() || $order->isRefunded()))
+                <section class="od-panel" id="refundPanel">
+                    <div class="od-panel-heading">
+                        <i class="fa-solid fa-money-bill-transfer"></i>
+                        <h2>HOÀN TIỀN</h2>
+                    </div>
+                    <div class="od-refund-body">
+                        <div class="od-refund-summary">
+                            <span>{{ $order->isRefunded() ? 'Số tiền đã hoàn' : 'Số tiền cần hoàn' }}</span>
+                            <strong>{{ number_format($order->total_price, 0, ',', '.') }}đ</strong>
+                        </div>
+                        @if($order->isRefunded())
+                            <div class="od-payment-notice is-paid"><i class="fa-solid fa-circle-check"></i> Hoàn tiền thành công</div>
+                            @if($isRefundAdmin)
+                                <p>Mã giao dịch: <strong>{{ $order->refund_reference }}</strong></p>
+                                <p>Thời gian xác nhận: {{ $order->refunded_at?->format('d/m/Y H:i') }}</p>
+                            @endif
+                        @elseif(!$isRefundAdmin)
+                            <div class="od-payment-notice">Chờ Admin thực hiện và đối soát hoàn tiền.</div>
+                        @else
+                            <div class="od-payment-notice">Chờ hoàn tiền · Chỉ xác nhận sau khi đã chuyển khoản cho khách.</div>
+                            <p>Admin liên hệ khách và hoàn tiền bên ngoài hệ thống. Nội dung chuyển khoản: <strong>{{ $order->refundMemo() }}</strong>.</p>
+                            <h3 style="font-size:var(--ff-font-heading,14px);margin:14px 0 4px">Đối soát giao dịch</h3>
+                            <a class="od-refund-link" href="https://my.sepay.vn/" target="_blank" rel="noopener noreferrer">Mở SePay <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            <form id="refundReconcileForm" method="POST" action="{{ route('admin.orders.confirm-refund', $order) }}" data-expected-amount="{{ (int) $order->total_price }}">
+                                @csrf
+                                @method('PATCH')
+                                <label for="refundReference">Mã giao dịch hoàn tiền (Reference number)</label>
+                                <input id="refundReference" name="refund_reference" maxlength="100" value="{{ old('refund_reference') }}" placeholder="Nhập mã tham chiếu trên SePay" required>
+                                @error('refund_reference') <p class="od-refund-error" role="alert">{{ $message }}</p> @enderror
+                                <label for="refundAmount">Số tiền đã hoàn (VNĐ)</label>
+                                <input id="refundAmount" type="number" name="refund_amount" min="1" step="1" value="{{ old('refund_amount') }}" placeholder="Nhập số tiền thực chuyển" required>
+                                @error('refund_amount') <p class="od-refund-error" role="alert">{{ $message }}</p> @enderror
+                                <label class="od-refund-check"><input type="checkbox" name="recipient_verified" value="1" required> Tôi đã đối chiếu tài khoản nhận tiền với chứng từ ngân hàng.</label>
+                                @error('recipient_verified') <p class="od-refund-error" role="alert">{{ $message }}</p> @enderror
+                                <p id="refundClientError" class="od-refund-error" role="alert" hidden></p>
+                                <button type="submit" class="od-save-button"><i class="fa-solid fa-magnifying-glass"></i> Kiểm tra và xác nhận hoàn tiền</button>
+                            </form>
+                            <p class="od-refund-hint">Hệ thống kiểm tra giao dịch thực tế trên SePay. Nhập thông tin không đồng nghĩa với đã hoàn tiền.</p>
+                        @endif
+                    </div>
+                </section>
+            @endif
 
             <!-- THÔNG TIN KHÁCH HÀNG -->
             <section class="od-panel">
@@ -981,7 +1167,128 @@
     </div>
 </div>
 
+
+<template id="orderInvoiceTemplate">
+    <main class="invoice">
+        <header><h1>FASTFOOD STORE</h1><h2>HÓA ĐƠN ĐƠN HÀNG</h2><p>Mã đơn: #{{ $orderCode }}</p></header>
+        <div class="info">
+            <div><strong>Ngày đặt:</strong> {{ $order->created_at?->format('d/m/Y H:i') ?? '—' }}</div>
+            <div><strong>Ngày in:</strong> <span data-print-time></span></div>
+            <div><strong>Khách hàng:</strong> {{ $order->customer_name }}</div>
+            <div><strong>Điện thoại:</strong> {{ $order->customer_phone ?: '—' }}</div>
+            <div><strong>Địa chỉ:</strong> {{ $order->customer_address ?: '—' }}</div>
+            <div><strong>Trạng thái đơn:</strong> {{ $statusLabel }}</div>
+            <div><strong>Phương thức:</strong> {{ $isBankTransfer ? 'Chuyển khoản QR' : 'Tiền mặt (COD)' }}</div>
+            <div><strong>Thanh toán:</strong> {{ $isBankTransfer ? $order->paymentStatusLabel() : ($hasPayment ? 'Đã thanh toán' : ($isCancelled ? 'Chưa thanh toán – Đã hủy' : 'Chưa thanh toán')) }}</div>
+            @if($hasPayment)
+                <div><strong>Thời gian thanh toán:</strong> {{ $order->paid_at?->format('d/m/Y H:i') }}</div>
+            @endif
+        </div>
+        <table><thead><tr><th>Món ăn / yêu cầu</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody data-invoice-items></tbody></table>
+        <div class="totals">
+            <div><span>Tổng tiền hàng</span><strong>{{ number_format((int) $itemTotal, 0, ',', '.') }}đ</strong></div>
+            <div><span>Phí vận chuyển</span><strong>{{ number_format((int) $order->shipping_fee, 0, ',', '.') }}đ</strong></div>
+            <div><span>Giảm giá</span><strong>-{{ number_format((int) $order->discount_amount, 0, ',', '.') }}đ</strong></div>
+            <div class="grand"><span>Tổng giá trị đơn</span><strong>{{ number_format((int) $order->total_price, 0, ',', '.') }}đ</strong></div>
+            @if($order->isRefunded())
+                <div><span>Đã hoàn tiền</span><strong>{{ number_format((int) $order->total_price, 0, ',', '.') }}đ</strong></div>
+            @elseif($order->needsRefund())
+                <div><span>Chờ hoàn tiền</span><strong>{{ number_format((int) $order->total_price, 0, ',', '.') }}đ</strong></div>
+            @endif
+        </div>
+        @if(filled($order->note))<p class="note"><strong>Ghi chú:</strong> {{ $order->note }}</p>@endif
+        @if($isCancelled)<p class="notice">ĐƠN ĐÃ HỦY – Không ghi nhận doanh thu.</p>
+        @elseif(!$hasPayment)<p class="notice">Đơn chưa được xác nhận thanh toán.</p>@endif
+        <footer>Cảm ơn quý khách!<br>Phiếu thông tin đơn hàng, không phải hóa đơn điện tử thuế.</footer>
+    </main>
+</template>
+<div id="invoicePreview" role="dialog" aria-modal="true" aria-label="Xem trước hóa đơn" hidden>
+    <div class="invoice-shell">
+        <div class="invoice-toolbar">
+            <strong>Xem trước hóa đơn</strong>
+            <div><button type="button" id="invoicePreviewPrint">In / Lưu PDF</button> <button type="button" id="invoicePreviewClose">Đóng</button></div>
+            <small style="width:100%;color:#64748b">Nếu điện thoại không mở hộp thoại in, hãy mở website bằng Chrome hoặc Safari thay vì trình duyệt Messenger.</small>
+        </div>
+        <div id="invoicePreviewContent"></div>
+    </div>
+</div>
+
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const printButton = document.getElementById('printOrderInvoice');
+        const preview = document.getElementById('invoicePreview');
+        const target = document.getElementById('invoicePreviewContent');
+        if (!printButton || !preview || !target) return;
+        document.body.appendChild(preview);
+        let oldOverflow = '';
+        function closePreview() {
+            preview.hidden = true;
+            document.body.classList.remove('invoice-print-active');
+            document.body.style.overflow = oldOverflow;
+            target.textContent = '';
+            printButton.focus();
+        }
+        printButton.addEventListener('click', function () {
+            const content = document.getElementById('orderInvoiceTemplate').content.cloneNode(true);
+            content.querySelector('[data-print-time]').textContent = new Date().toLocaleString('vi-VN');
+            const tbody = content.querySelector('[data-invoice-items]');
+            document.querySelectorAll('.od-items-table tbody tr').forEach(function (sourceRow) {
+                const cells = sourceRow.querySelectorAll('td');
+                if (cells.length !== 4) return;
+                const row = document.createElement('tr');
+                const food = cells[0].querySelector('.od-food-info');
+                const lines = [food?.querySelector('.od-food-name')?.textContent.trim() || 'Món ăn'];
+                const variants = Array.from(food?.querySelectorAll('.od-variant-item') || [], e => e.textContent.trim());
+                if (variants.length) lines.push('Phân loại / Topping: ' + variants.join(', '));
+                const note = food?.querySelector('.od-note-content')?.textContent.trim();
+                if (note) lines.push('Ghi chú: ' + note);
+                [lines.join('\n'), ...Array.from(cells).slice(1).map(e => e.textContent.trim())].forEach(function (value) {
+                    const td = document.createElement('td'); td.textContent = value; row.appendChild(td);
+                });
+                tbody.appendChild(row);
+            });
+            if (!tbody.children.length) { const row = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.textContent = 'Không có món ăn.'; row.appendChild(td); tbody.appendChild(row); }
+            target.textContent = '';
+            target.appendChild(content);
+            oldOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            document.body.classList.add('invoice-print-active');
+            preview.hidden = false;
+            preview.scrollTop = 0;
+            document.getElementById('invoicePreviewPrint').focus();
+        });
+        document.getElementById('invoicePreviewClose').addEventListener('click', closePreview);
+        document.getElementById('invoicePreviewPrint').addEventListener('click', function () {
+            if (typeof window.print === 'function') window.print();
+            else alert('Trình duyệt chưa hỗ trợ in. Hãy mở website bằng Chrome hoặc Safari và thử lại.');
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && !preview.hidden) closePreview();
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('refundReconcileForm');
+        if (!form) return;
+        const button = form.querySelector('button[type="submit"]');
+        const error = document.getElementById('refundClientError');
+        form.addEventListener('submit', function(event) {
+            error.hidden = true;
+            if (button.disabled) { event.preventDefault(); return; }
+            if (Number(form.elements.refund_amount.value) !== Number(form.dataset.expectedAmount)) {
+                event.preventDefault();
+                error.textContent = 'Số tiền đã hoàn phải đúng số tiền cần hoàn của đơn hàng.';
+                error.hidden = false;
+                return;
+            }
+            if (!window.confirm('Kiểm tra giao dịch hoàn tiền trên SePay?')) { event.preventDefault(); return; }
+            button.disabled = true;
+            button.textContent = 'Đang đối soát SePay...';
+        });
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) { button.disabled = false; button.textContent = 'Kiểm tra và xác nhận hoàn tiền'; }
+        });
+    });
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('orderStatusForm');
         const select = document.getElementById('orderStatusSelect');

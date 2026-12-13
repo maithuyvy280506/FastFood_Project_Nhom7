@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'sepay' => [
+        'bank_code' => env('SEPAY_BANK_CODE'),
+        'bank_gateway' => env('SEPAY_BANK_GATEWAY'),
+        'account_number' => env('SEPAY_ACCOUNT_NUMBER'),
+        'account_name' => env('SEPAY_ACCOUNT_NAME'),
+        'virtual_account' => env('SEPAY_VIRTUAL_ACCOUNT'),
+        'transfer_prefix' => env('SEPAY_TRANSFER_PREFIX'),
+        'webhook_api_key' => env('SEPAY_WEBHOOK_API_KEY'),
+    ],
+
 ];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Banner;
 use App\Models\Product;
+use App\Support\DatabaseSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -17,28 +18,19 @@ class FoodController extends Controller
         $query = Product::query();
 
         // Lọc danh mục
-        if ($request->filled('category')) {
+        $category = $request->query('category');
+        if (is_string($category) && ctype_digit($category)) {
 
             $query->where(
                 'id_category',
-                $request->input('category')
+                $category
             );
 
         }
 
         // Tìm kiếm món ăn
-        if ($request->filled('search')) {
-
-            $keyword = trim(
-                $request->input('search')
-            );
-
-            $query->where(
-                'name',
-                'like',
-                '%'.$keyword.'%'
-            );
-        }
+        $search = DatabaseSearch::keyword($request);
+        DatabaseSearch::apply($query, $search, ['name']);
 
         // Lấy danh sách món ăn
         $foods = $query->get();
@@ -98,6 +90,7 @@ class FoodController extends Controller
 
         return view('food.index', compact(
             'foods',
+            'search',
             'dbBanners',
             'flashSaleFoods',
             'flashSaleEndTime',

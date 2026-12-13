@@ -3,12 +3,31 @@
 
 @php
     $title = 'Chi tiết đơn hàng';
-    $orderCode = 'DH' . str_pad((string) $order->id_order, 3, '0', STR_PAD_LEFT);
+    $orderCode = $order->orderCode();
     $statusColor = $order->statusColor();
     $statusLabel = $order->statusLabel();
     $isCancelled = (string) $order->status === (string) \App\Models\Order::STATUS_CANCELLED;
     $isDelivered = (string) $order->status === (string) \App\Models\Order::STATUS_DELIVERED;
+    $paymentConfirmed = $order->isBankTransfer() && $order->isPaid()
+        && (int) $order->sepay_transaction_id > 0 && !$isCancelled;
+    $canConfirmReceipt = (int) $order->status === \App\Models\Order::STATUS_AWAITING_RECEIPT
+        && (!$order->isBankTransfer() || $order->paid_at !== null);
     $isTracking = !$isCancelled && !$isDelivered;
+    $shouldTrack = $isTracking || ($isDelivered && !$order->isBankTransfer() && !$order->isPaid())
+        || ($order->isBankTransfer() && (!$order->isPaid() || $order->needsRefund()));
+    // Thứ tự nghiệp vụ, không dùng giá trị số của status để suy ra tiến trình.
+    $progressSteps = [
+        \App\Models\Order::STATUS_PENDING => ['Chờ xác nhận', 'fa-clock'],
+        \App\Models\Order::STATUS_PREPARING => ['Đang chuẩn bị', 'fa-utensils'],
+        \App\Models\Order::STATUS_DELIVERING => ['Đang giao', 'fa-truck'],
+        \App\Models\Order::STATUS_AWAITING_RECEIPT => ['Đã giao', 'fa-box'],
+        \App\Models\Order::STATUS_DELIVERED => ['Đã nhận món', 'fa-circle-check'],
+    ];
+    if ($order->isBankTransfer()) {
+        $progressSteps = [\App\Models\Order::STATUS_AWAITING_PAYMENT => ['Chờ thanh toán', 'fa-wallet']] + $progressSteps;
+    }
+    $progressIndex = array_search((int) $order->status, array_keys($progressSteps), true);
+    $progressIndex = $progressIndex === false ? -1 : $progressIndex;
     $totalQuantity = $order->details->sum('quantity');
     $subtotal = $order->details->sum(fn($detail) => $detail->price * $detail->quantity);
     $shippingFee = $order->shipping_fee ?? 0;
@@ -50,7 +69,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 8px;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         color: #999;
         margin-bottom: 18px;
     }
@@ -79,7 +98,7 @@
     }
     .order-detail-page .page-title {
         color: var(--primary);
-        font-size: 27px;
+        font-size: var(--ff-font-title);
         font-weight: bold;
         margin: 0 0 6px;
     }
@@ -166,7 +185,7 @@
         background: #f5f5f5;
         background: color-mix(in srgb, var(--status-color) 10%, white);
         color: var(--status-color);
-        font-size: 13px;
+        font-size: var(--ff-font-badge);
         font-weight: 700;
         white-space: nowrap;
     }
@@ -185,7 +204,7 @@
         margin-top: 17px;
         padding-top: 14px;
         color: #888;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         line-height: 1.5;
     }
     .order-detail-page .tracking-info i {
@@ -234,7 +253,7 @@
         display: flex;
         align-items: center;
         gap: 9px;
-        font-size: 17px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
         margin: 0;
     }
@@ -244,7 +263,7 @@
     }
     .order-detail-page .section-count {
         color: #888;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         white-space: nowrap;
     }
 
@@ -283,7 +302,7 @@
         min-width: 0;
     }
     .order-detail-page .product-name {
-        font-size: 14px;
+        font-size: var(--ff-font-text);
         font-weight: 700;
         color: #333;
         margin: 0 0 5px;
@@ -292,7 +311,7 @@
     }
     .order-detail-page .product-detail {
         color: #888;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         line-height: 1.6;
         margin: 3px 0;
         overflow-wrap: anywhere;
@@ -306,7 +325,7 @@
         margin-top: 6px;
     }
     .order-detail-page .product-price {
-        font-size: 14px;
+        font-size: var(--ff-font-price);
         font-weight: 700;
         color: var(--text);
         white-space: nowrap;
@@ -345,12 +364,12 @@
         min-width: 0;
     }
     .order-detail-page .customer-label {
-        font-size: 11px;
+        font-size: var(--ff-font-small);
         color: #999;
         margin-bottom: 5px;
     }
     .order-detail-page .customer-value {
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         font-weight: 500;
         color: #333;
         line-height: 1.6;
@@ -369,7 +388,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         margin: 14px 0;
     }
     .order-detail-page .payment-row span {
@@ -396,7 +415,7 @@
     }
     .order-detail-page .payment-total strong {
         color: var(--primary);
-        font-size: 23px;
+        font-size: var(--ff-font-metric);
         font-weight: 800;
         white-space: nowrap;
     }
@@ -442,6 +461,29 @@
         padding: 10px;
         background: #fff;
     }
+    .order-detail-page .payment-status-success {
+        color: #15803d;
+    }
+    .order-detail-page .bank-transfer-form,
+    .order-detail-page .bank-transfer-form label {
+        display: grid;
+        gap: 6px;
+    }
+    .order-detail-page .bank-transfer-form input {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+    }
+    .order-detail-page .bank-transfer-form button {
+        justify-self: start;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        background: #b45309;
+        color: white;
+        cursor: pointer;
+    }
 
     /* ==================== HỖ TRỢ ĐƠN HÀNG ==================== */
     .order-detail-page .support-card {
@@ -466,7 +508,7 @@
         min-width: 0;
     }
     .order-detail-page .support-title {
-        font-size: 14px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
         margin: 0 0 6px;
     }
@@ -513,7 +555,7 @@
         color: var(--primary);
         border: 1px solid #f1aaa0;
         border-radius: 7px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
         transition: .2s;
@@ -564,13 +606,13 @@
         font-size: 25px;
     }
     .order-detail-page .modal-title {
-        font-size: 20px;
+        font-size: var(--ff-font-dialog);
         font-weight: 700;
         margin: 0 0 10px;
     }
     .order-detail-page .modal-description {
         color: #888;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         line-height: 1.7;
         margin: 0 0 22px;
     }
@@ -585,7 +627,7 @@
         border-radius: 7px;
         background: #fff;
         color: #555;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
     }
@@ -599,6 +641,37 @@
     }
     .order-detail-page .modal-button.confirm:hover {
         background: var(--primary-dark);
+    }
+
+    .order-detail-page .payment-success-dialog {
+        width: min(390px, calc(100% - 32px));
+        margin: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 14px;
+        color: var(--text);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, .15);
+    }
+    .order-detail-page .payment-success-dialog::backdrop {
+        background: rgba(0, 0, 0, .45);
+    }
+    .order-detail-page .payment-success-dialog .modal-content {
+        box-shadow: none;
+    }
+    .order-detail-page .payment-success-dialog .modal-icon {
+        background: #eafaf1;
+        color: #15803d;
+    }
+    .order-detail-page .payment-success-dialog .modal-button {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        text-decoration: none;
+    }
+    @media (max-width: 380px) {
+        .order-detail-page .payment-success-dialog .modal-actions {
+            grid-template-columns: 1fr;
+        }
     }
 
     /* ==================== THÔNG BÁO ==================== */
@@ -629,7 +702,7 @@
         align-items: center;
         gap: 8px;
         color: var(--primary);
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         text-decoration: none;
         margin-top: 20px;
@@ -641,7 +714,7 @@
     /* ==================== RESPONSIVE ==================== */
     @container (max-width: 780px) {
         .order-detail-page .order-layout {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
     @container (max-width: 450px) {
@@ -650,39 +723,99 @@
             padding: 14px;
         }
         .order-detail-page .product-item {
-            gap: 10px;
+            display: grid;
+            grid-template-columns: 55px minmax(0, 1fr);
+            align-items: start;
+            gap: 6px 10px;
         }
         .order-detail-page .product-image {
             width: 55px;
             height: 55px;
         }
         .order-detail-page .product-name {
-            font-size: 13px;
+            font-size: var(--ff-font-text);
         }
         .order-detail-page .product-price {
-            font-size: 12px;
+            grid-column: 2;
+            font-size: var(--ff-font-price);
+            white-space: normal;
         }
         .order-detail-page .product-detail {
-            font-size: 11px;
+            font-size: var(--ff-font-small);
         }
         .order-detail-page .payment-total strong {
-            font-size: 20px;
+            font-size: var(--ff-font-metric);
         }
         .order-detail-page .section-title {
-            font-size: 15px;
+            font-size: var(--ff-font-heading);
+        }
+    }
+    @media (max-width: 780px) {
+        .order-detail-page .bank-transfer-payment:has(> img) {
+            width: min(100%, 400px);
+            margin-inline: auto;
+            grid-template-columns: minmax(0, 1fr);
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+        .order-detail-page .bank-transfer-payment > img {
+            justify-self: center;
+        }
+        .order-detail-page .bank-transfer-payment:has(> img) details > :not(summary) {
+            text-align: start;
         }
     }
     @media (max-width: 600px) {
         .order-detail-page {
-            margin: 15px auto;
-            padding: 0 12px 20px;
+            margin: 4px auto 12px;
+            padding: 0;
         }
         .order-detail-page .page-title {
-            font-size: 23px;
+            font-size: var(--ff-font-title);
         }
-        .order-detail-page .order-layout {
-            grid-template-columns: 1fr;
+        .order-detail-page .bank-transfer-payment {
+            scroll-margin-top: 0;
         }
+        .order-detail-page :is(.cancel-button, .back-button, .bank-transfer-form input, .bank-transfer-form button) {
+            min-height: 44px;
+        }
+        .order-detail-page .cancel-modal {
+            padding: 12px;
+        }
+        .order-detail-page .modal-content {
+            max-height: 100%;
+            overflow-y: auto;
+        }
+    }
+    .order-detail-page .receipt-confirmation { margin-top: 16px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; }
+    .order-detail-page .receipt-confirmation p { margin: 0 0 10px; font-size: var(--ff-font-text,13px); }
+    .order-detail-page .receipt-confirmation button { width: 100%; min-height: 44px; border: 0; border-radius: 7px; background: var(--primary); color: white; font-weight: 600; cursor: pointer; font-size: var(--ff-font-control,12px); }
+    .order-detail-page .receipt-confirmation button:disabled { opacity: .6; cursor: not-allowed; }
+
+    .order-detail-page .order-progress { margin-top:18px; padding:16px 12px; background:#fffbf7; border:1px solid #f0e7df; border-radius:9px; }
+    .order-detail-page .order-progress h3 { margin:0 0 18px; font-size:var(--ff-font-heading,14px); display:flex; align-items:center; gap:8px; }
+    .order-detail-page .order-progress h3 i { color:var(--primary); }
+    .order-detail-page .progress-steps { display:grid; grid-template-columns:repeat(var(--step-count),minmax(0,1fr)); list-style:none; padding:0; margin:0; }
+    .order-detail-page .progress-step { position:relative; text-align:center; min-width:0; padding:0 4px; color:#94a3b8; }
+    .order-detail-page .progress-step:not(:last-child)::after { content:''; position:absolute; top:17px; left:calc(50% + 21px); width:calc(100% - 42px); height:2px; background:#dce1e7; }
+    .order-detail-page .progress-step.is-done::after { background:#198754; }
+    .order-detail-page .progress-icon { display:grid; place-items:center; width:36px; height:36px; margin:0 auto 9px; border-radius:50%; background:#e9edf1; color:#94a3b8; font-size:15px; }
+    .order-detail-page .progress-step.is-done .progress-icon { background:#198754; color:white; }
+    .order-detail-page .progress-step.is-current .progress-icon { background:var(--primary); color:white; box-shadow:0 0 0 4px #fbe4db; }
+    .order-detail-page .progress-step.is-current:last-child .progress-icon { background:#198754; box-shadow:0 0 0 4px #d9eee2; }
+    .order-detail-page .progress-label { display:block; font-size:var(--ff-font-small,12px); font-weight:700; color:var(--text); overflow-wrap:anywhere; }
+    .order-detail-page .progress-meta { display:block; font-size:11px; line-height:1.5; margin-top:5px; overflow-wrap:anywhere; }
+    .order-detail-page .progress-step.is-current .progress-meta { color:var(--primary); }
+    .order-detail-page .progress-step.is-done .progress-meta { color:#198754; }
+    .order-detail-page .progress-cancelled { color:#c0392b; font-size:var(--ff-font-text,13px); }
+    .order-detail-page .progress-refresh { margin:14px 0 0; font-size:11px; color:#888; text-align:center; }
+    @container (max-width:520px) {
+        .order-detail-page .progress-steps { grid-template-columns:minmax(0,1fr); gap:0; }
+        .order-detail-page .progress-step { display:grid; grid-template-columns:36px minmax(0,1fr); column-gap:12px; text-align:left; padding:0 0 16px; }
+        .order-detail-page .progress-step:last-child { padding-bottom:0; }
+        .order-detail-page .progress-icon { grid-row:1/3; margin:0; }
+        .order-detail-page .progress-step:not(:last-child)::after { top:39px; left:17px; width:2px; height:calc(100% - 42px); }
+        .order-detail-page .progress-meta { margin-top:2px; }
     }
 </style>
 
@@ -728,7 +861,9 @@
     @endif
 
     {{-- ==================== THÔNG TIN ĐƠN HÀNG ==================== --}}
-    <section class="order-overview">
+    <section class="order-overview" id="orderOverview"
+             data-version="{{ $order->trackingVersion() }}"
+             data-track="{{ $shouldTrack ? '1' : '0' }}">
         <div class="overview-header">
             <div class="order-identification">
                 <div class="order-main-icon">
@@ -745,19 +880,58 @@
             </div>
             <span id="orderStatus"
                   class="order-status"
-                  data-status="{{ $order->status }}"
-                  data-payment-paid="{{ (int) $order->isPaid() }}"
-                  data-status-url="{{ route('customer.orders.status', $order) }}"
+                  data-status-url="{{ route('customer.orders.status', $order, absolute: false) }}"
                   style="--status-color: {{ $statusColor }};">
                 <span class="status-dot"></span>
                 <span id="orderStatusLabel">{{ $statusLabel }}</span>
             </span>
         </div>
+        <section class="order-progress" aria-label="Tiến trình đơn hàng">
+            <h3><i class="fa-solid fa-route" aria-hidden="true"></i> Tiến trình đơn hàng</h3>
+            @if ($isCancelled)
+                <div class="progress-cancelled"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Đơn hàng đã hủy.</div>
+            @else
+                <ol class="progress-steps" style="--step-count: {{ count($progressSteps) }};">
+                    @foreach ($progressSteps as $stepStatus => [$stepLabel, $stepIcon])
+                        @php
+                            $stepDone = $loop->index < $progressIndex || ($isDelivered && $loop->index === $progressIndex);
+                            $stepCurrent = $loop->index === $progressIndex;
+                        @endphp
+                        <li class="progress-step {{ $stepDone ? 'is-done' : '' }} {{ $stepCurrent ? 'is-current' : '' }}" @if($stepCurrent) aria-current="step" @endif>
+                            <span class="progress-icon"><i class="fa-solid {{ $stepDone ? 'fa-check' : $stepIcon }}" aria-hidden="true"></i></span>
+                            <span class="progress-label">{{ $stepLabel }}</span>
+                            <span class="progress-meta">
+                                @if ($stepCurrent && $isDelivered) Đã hoàn tất
+                                @elseif ($stepCurrent && $canConfirmReceipt) Chờ bạn xác nhận
+                                @elseif ($stepCurrent) Đang xử lý
+                                @elseif ($stepDone) Đã xử lý
+                                @else Chưa đến bước này
+                                @endif
+                            </span>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
+            @if ($shouldTrack)
+                <p class="progress-refresh" id="trackingMessage" role="status">Trạng thái tự cập nhật mỗi 1 giây.</p>
+            @endif
+        </section>
         @if ($isDelivered)
             <div class="tracking-info delivered">
                 <i class="fa-solid fa-circle-check"></i>
-                Đơn hàng đã được giao thành công.
+                Bạn đã xác nhận nhận món thành công.
             </div>
+        @elseif ((int) $order->status === \App\Models\Order::STATUS_AWAITING_RECEIPT)
+            <div class="tracking-info"><i class="fa-solid fa-truck"></i> Cửa hàng đã giao món, đang chờ bạn xác nhận.</div>
+            @if ($canConfirmReceipt)
+                <div class="receipt-confirmation">
+                    <p>Chỉ xác nhận khi bạn thực sự đã nhận đầy đủ món ăn.</p>
+                    <form id="confirmReceiptForm" method="POST" action="{{ route('customer.orders.confirm-receipt', $order) }}">
+                        @csrf
+                        <button type="submit">Xác nhận đã nhận món</button>
+                    </form>
+                </div>
+            @endif
         @elseif ($isCancelled)
             <div class="tracking-info cancelled">
                 <i class="fa-solid fa-circle-xmark"></i>
@@ -925,7 +1099,7 @@
             </section>
 
             {{-- Chi tiết thanh toán --}}
-            <section class="detail-card">
+            <section class="detail-card" id="orderPaymentState">
                 <div class="section-heading">
                     <h3 class="section-title">
                         <i class="fa-solid fa-wallet"></i>
@@ -976,17 +1150,77 @@
 
                 @if ($order->isBankTransfer())
                     <div class="bank-transfer-payment" id="bankTransferPayment">
-                        <strong class="payment-status-text">{{ $order->paymentStatusLabel() }}</strong>
-                        @if ($order->canConfirmPayment())
-                            <img src="{{ asset('payment-qr.jpg') }}" width="822" height="822"
-                                 alt="Mã QR chuyển khoản FastFood Store">
+                        <strong role="status" @class(['payment-status-text', 'payment-status-success' => ($order->isPaid() && ! $isCancelled) || $order->isRefunded()])>
+                            {{ $paymentConfirmed ? 'Thanh toán thành công' : $order->paymentStatusLabel() }}
+                        </strong>
+                        @if ($order->needsRefund())
+                            <p>Số tiền hoàn <strong>{{ number_format($totalPrice, 0, ',', '.') }}đ</strong></p>
+                            @if ($order->refund_account === null)
+                                <p>Nhập tài khoản đã dùng để chuyển khoản để cửa hàng đối chiếu và hoàn tiền.</p>
+                                <form class="bank-transfer-form" method="POST" action="{{ route('customer.orders.refund-account', $order) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <label>Ngân hàng <input name="bank" maxlength="100" required></label>
+                                    @error('bank') <p role="alert">{{ $message }}</p> @enderror
+                                    <label>Số tài khoản <input name="account_number" minlength="3" maxlength="34" required></label>
+                                    @error('account_number') <p role="alert">{{ $message }}</p> @enderror
+                                    <label>Chủ tài khoản <input name="account_holder" maxlength="100" required></label>
+                                    @error('account_holder') <p role="alert">{{ $message }}</p> @enderror
+                                    <button type="submit">Gửi tài khoản nhận hoàn tiền</button>
+                                </form>
+                            @else
+                                <p>Cửa hàng đã nhận thông tin tài khoản hoàn tiền. Đang chờ Admin chuyển khoản và đối soát giao dịch tiền ra trên SePay.</p>
+                            @endif
+                        @elseif ($order->isRefunded())
+                            <p>Đã hoàn <strong>{{ number_format($totalPrice, 0, ',', '.') }}đ</strong></p>
+                            <p>Mã giao dịch hoàn tiền: <strong>{{ $order->refund_reference }}</strong></p>
+                            <p>Đối soát lúc: {{ $order->refunded_at?->format('d/m/Y H:i') }}</p>
+                        @elseif ($order->payment_reported_at)
+                            <p>Cửa hàng đang tra soát khoản chuyển. Vui lòng chờ kết quả trước khi chuyển lại.</p>
+                        @elseif ($bankTransfer)
+                            <p>Quét mã VietQR bằng ứng dụng ngân hàng và xác nhận chuyển khoản.</p>
+                            <img src="{{ $bankTransfer['qrUrl'] }}" width="210" height="210"
+                                 alt="Mã VietQR chuyển khoản cho đơn {{ $orderCode }}" referrerpolicy="no-referrer">
                             <p>Số tiền chuyển khoản <strong>{{ number_format($totalPrice, 0, ',', '.') }}đ</strong></p>
-                            <p>Nội dung chuyển khoản <strong>{{ $orderCode }}</strong></p>
-                            <p>Trạng thái sẽ cập nhật sau khi cửa hàng xác nhận đã nhận tiền.</p>
+                            <p>Ngân hàng <strong>{{ $bankTransfer['bank'] }}</strong></p>
+                            <p>Số tài khoản <strong>{{ $bankTransfer['accountNumber'] }}</strong></p>
+                            @if ($bankTransfer['accountName'] !== '')
+                                <p>Chủ tài khoản <strong>{{ $bankTransfer['accountName'] }}</strong></p>
+                            @endif
+                            <p>Nội dung chuyển khoản <strong>{{ $bankTransfer['content'] }}</strong></p>
+                            <p>Trang này tự cập nhật khi giao dịch được xác nhận.</p>
+                        @elseif ($order->canPayByBankTransfer() && $totalPrice > 0)
+                            <p>Chưa thể hiển thị mã VietQR. Vui lòng liên hệ cửa hàng để thanh toán.</p>
+                        @endif
+                        @if ($order->canReportPayment())
+                            <details @if ($order->payment_reported_at || $errors->has('payment_report_reference')) open @endif>
+                                <summary>Tài khoản đã bị trừ tiền?</summary>
+                                <p>Hãy giữ biên lai và liên hệ ngân hàng chuyển tiền để tra soát. Vui lòng chờ kết quả trước khi chuyển lại.</p>
+                                <p>Ngân hàng xử lý khoản chuyển chưa ghi có. Nếu tiền vào tài khoản cửa hàng sau khi đơn bị hủy, cửa hàng hoàn toàn bộ số tiền đã nhận về tài khoản của bạn.</p>
+                                @if ($order->payment_reported_at)
+                                    <p>Cửa hàng đã tiếp nhận yêu cầu tra soát của bạn.</p>
+                                @else
+                                    <form class="bank-transfer-form" method="POST" action="{{ route('customer.orders.payment-report', $order) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <label>Mã giao dịch trên biên lai <input name="payment_report_reference" maxlength="100" required></label>
+                                        @error('payment_report_reference') <p role="alert">{{ $message }}</p> @enderror
+                                        <button type="submit">Gửi yêu cầu tra soát</button>
+                                    </form>
+                                @endif
+                            </details>
                         @endif
                     </div>
                 @endif
 
+                @if (!$order->isBankTransfer())
+                    <div class="bank-transfer-payment">
+                        <strong>{{ $order->paymentStatusLabel() }}</strong>
+                        @if ($isDelivered && !$order->isPaid())
+                            <p>Đã nhận món. Chờ cửa hàng xác nhận đã nhận tiền mặt.</p>
+                        @endif
+                    </div>
+                @endif
                 {{-- Hủy đơn hàng --}}
                 @if ($order->canBeCancelled())
                     <div class="cancel-section">
@@ -1014,6 +1248,29 @@
         <i class="fa-solid fa-arrow-left"></i>
         Quay lại lịch sử đơn hàng
     </a>
+
+    @if ($paymentConfirmed)
+        <dialog id="paymentSuccessDialog"
+                class="payment-success-dialog"
+                aria-labelledby="paymentSuccessTitle"
+                aria-describedby="paymentSuccessDescription"
+                data-order-id="{{ $order->getKey() }}">
+            <div class="modal-content">
+                <div class="modal-icon" aria-hidden="true">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h2 class="modal-title" id="paymentSuccessTitle">Thanh toán thành công</h2>
+                <p class="modal-description" id="paymentSuccessDescription">
+                    Đã nhận <strong>{{ number_format($totalPrice, 0, ',', '.') }}đ</strong>
+                    cho đơn hàng <strong>#{{ $orderCode }}</strong>.
+                </p>
+                <div class="modal-actions">
+                    <a href="{{ route('customer.orders.index') }}" class="modal-button" autofocus>Xem lịch sử đơn hàng</a>
+                    <a href="{{ url('/foods') }}" class="modal-button confirm">Về trang chủ</a>
+                </div>
+            </div>
+        </dialog>
+    @endif
 
     {{-- ==================== HỘP THOẠI HỦY ĐƠN ==================== --}}
     @if ($order->canBeCancelled())
@@ -1054,162 +1311,201 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const cancelForm = document.getElementById('cancelOrderForm');
+        const statusUrl = document.getElementById('orderStatus').dataset.statusUrl;
+        const orderUrl = @js(route('customer.orders.show', $order, absolute: false));
         const cancelModal = document.getElementById('cancelOrderModal');
-        const openCancelButton = document.getElementById('openCancelModal');
         const closeCancelButton = document.getElementById('closeCancelModal');
         const confirmCancelButton = document.getElementById('confirmCancelOrder');
         let isCancelling = false;
+        let paymentDialogShown = false;
+        let request;
+        let trackingTimer;
 
-        // Mở hộp thoại xác nhận
-        function openModal() {
-            if (!cancelModal || isCancelling) return;
-            cancelModal.hidden = false;
-            closeCancelButton?.focus();
+        function showPaymentSuccess() {
+            const dialog = document.getElementById('paymentSuccessDialog');
+            if (paymentDialogShown || typeof dialog?.showModal !== 'function') return;
+
+            const storageKey = 'order-payment-success:' + dialog.dataset.orderId;
+            try {
+                if (sessionStorage.getItem(storageKey) === '1') return;
+            } catch {
+                // The in-memory flag also covers repeated updates on this page.
+            }
+
+            dialog.showModal();
+            paymentDialogShown = true;
+            try {
+                sessionStorage.setItem(storageKey, '1');
+            } catch {
+                // Storage can be unavailable in the browser.
+            }
         }
 
-        // Đóng hộp thoại xác nhận
-        function closeModal() {
+        function closeCancelModal() {
             if (!cancelModal || isCancelling) return;
             cancelModal.hidden = true;
-            openCancelButton?.focus();
+            document.getElementById('openCancelModal')?.focus();
         }
 
-        openCancelButton?.addEventListener('click', openModal);
-        closeCancelButton?.addEventListener('click', closeModal);
-        cancelModal?.addEventListener('click', function (event) {
-            if (event.target === cancelModal) {
-                closeModal();
+        document.addEventListener('click', function (event) {
+            const dialog = document.getElementById('paymentSuccessDialog');
+            if (event.target === dialog) dialog.close();
+
+            if (event.target.closest('#openCancelModal') && cancelModal && !isCancelling) {
+                cancelModal.hidden = false;
+                closeCancelButton?.focus();
             }
         });
 
-        // Đóng bằng phím Escape và giới hạn focus trong hộp thoại
+        closeCancelButton?.addEventListener('click', closeCancelModal);
+        cancelModal?.addEventListener('click', function (event) {
+            if (event.target === cancelModal) closeCancelModal();
+        });
+        confirmCancelButton?.addEventListener('click', function () {
+            if (!isCancelling) document.getElementById('cancelOrderForm')?.requestSubmit();
+        });
+
         document.addEventListener('keydown', function (event) {
             if (!cancelModal || cancelModal.hidden) return;
-            if (event.key === 'Escape') {
-                closeModal();
-            }
-            if (event.key === 'Tab') {
-                const buttons = [closeCancelButton, confirmCancelButton].filter(button => button && !button.disabled);
-                if (!buttons.length) return;
-                const first = buttons[0];
-                const last = buttons[buttons.length - 1];
-                if (event.shiftKey && document.activeElement === first) {
+            if (event.key === 'Escape') closeCancelModal();
+            if (event.key === 'Tab' && !isCancelling) {
+                if (event.shiftKey && document.activeElement === closeCancelButton) {
                     event.preventDefault();
-                    last.focus();
-                } else if (!event.shiftKey && document.activeElement === last) {
+                    confirmCancelButton.focus();
+                } else if (!event.shiftKey && document.activeElement === confirmCancelButton) {
                     event.preventDefault();
-                    first.focus();
+                    closeCancelButton.focus();
                 }
             }
         });
 
-        // Xác nhận hủy đơn hàng
-        confirmCancelButton?.addEventListener('click', function () {
-            if (!cancelForm || isCancelling) return;
-            cancelForm.requestSubmit();
-        });
-
-        cancelForm?.addEventListener('submit', function (event) {
-            if (isCancelling) {
-                event.preventDefault();
-                return;
+        document.addEventListener('submit', function (event) {
+            if (event.target.id === 'confirmReceiptForm') {
+                const button = event.target.querySelector('button[type="submit"]');
+                if (button.disabled || !window.confirm('Bạn xác nhận đã nhận đầy đủ món ăn?')) {
+                    event.preventDefault();
+                    return;
+                }
+                button.disabled = true;
+                button.textContent = 'Đang xác nhận...';
             }
-            isCancelling = true;
-            if (confirmCancelButton) {
+
+            if (event.target.id === 'cancelOrderForm') {
+                if (isCancelling) {
+                    event.preventDefault();
+                    return;
+                }
+                isCancelling = true;
                 confirmCancelButton.disabled = true;
-                confirmCancelButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang hủy...';
-            }
-            if (closeCancelButton) {
+                confirmCancelButton.textContent = 'Đang hủy...';
                 closeCancelButton.disabled = true;
-            }
-            if (openCancelButton) {
-                openCancelButton.disabled = true;
+                document.getElementById('openCancelModal').disabled = true;
             }
         });
 
-        // Khôi phục giao diện khi quay lại trang
+        function orderActionInProgress() {
+            return isCancelling || document.querySelector('#confirmReceiptForm button:disabled');
+        }
+
+        async function refreshOrder(options) {
+            const response = await fetch(orderUrl, options);
+            if (!response.ok || response.redirected) throw new Error('Order unavailable');
+
+            const nextPage = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const overview = nextPage.getElementById('orderOverview');
+            const payment = nextPage.getElementById('orderPaymentState');
+            if (!overview || !payment) throw new Error('Invalid order view');
+            if (document.hidden || orderActionInProgress()) return;
+
+            document.getElementById('orderOverview').replaceWith(overview);
+            document.getElementById('orderPaymentState').replaceWith(payment);
+            if (cancelModal && !document.getElementById('openCancelModal')) cancelModal.hidden = true;
+
+            const currentDialog = document.getElementById('paymentSuccessDialog');
+            const nextDialog = nextPage.getElementById('paymentSuccessDialog');
+            if (!nextDialog) currentDialog?.remove();
+            if (nextDialog && !currentDialog) document.querySelector('.order-detail-page').append(nextDialog);
+            showPaymentSuccess();
+        }
+
+        async function checkOrderStatus() {
+            clearTimeout(trackingTimer);
+            if (request || document.hidden || orderActionInProgress()) return;
+
+            request = new AbortController();
+            const timeout = setTimeout(() => request.abort(), 8000);
+            const options = {cache: 'no-store', signal: request.signal};
+            let keepChecking = true;
+
+            try {
+                const response = await fetch(statusUrl, {...options, headers: {Accept: 'application/json'}});
+                if (response.redirected || [401, 403, 404].includes(response.status)) {
+                    keepChecking = false;
+                    throw new Error('Order unavailable');
+                }
+                if (!response.ok) throw new Error('Status unavailable');
+
+                const data = await response.json();
+                if (typeof data.version !== 'string') throw new Error('Invalid order status');
+                if (data.version !== document.getElementById('orderOverview').dataset.version) {
+                    if (!document.hidden && !orderActionInProgress()) await refreshOrder(options);
+                } else {
+                    const message = document.getElementById('trackingMessage');
+                    if (message) message.textContent = 'Trạng thái tự cập nhật mỗi 1 giây.';
+                }
+            } catch {
+                const message = document.getElementById('trackingMessage');
+                if (!document.hidden && message) {
+                    message.textContent = keepChecking
+                        ? 'Tạm thời chưa thể cập nhật trạng thái. Hệ thống sẽ thử lại.'
+                        : 'Phiên xem đơn đã kết thúc. Mở lại đơn từ lịch sử đơn hàng.';
+                }
+            } finally {
+                clearTimeout(timeout);
+                request = undefined;
+                if (keepChecking && !document.hidden && document.getElementById('orderOverview').dataset.track === '1') {
+                    trackingTimer = setTimeout(checkOrderStatus, 1000);
+                }
+            }
+        }
+
+        function pauseTracking() {
+            clearTimeout(trackingTimer);
+            request?.abort();
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) pauseTracking();
+            else checkOrderStatus();
+        });
+
+        window.addEventListener('pagehide', function () {
+            pauseTracking();
+            document.getElementById('paymentSuccessDialog')?.close();
+        });
+
         window.addEventListener('pageshow', function (event) {
             if (!event.persisted) return;
             isCancelling = false;
-            if (cancelModal) cancelModal.hidden = true;
-            if (confirmCancelButton) {
+            if (cancelModal) {
+                cancelModal.hidden = true;
                 confirmCancelButton.disabled = false;
                 confirmCancelButton.textContent = 'Xác nhận hủy';
+                closeCancelButton.disabled = false;
+                const openCancelButton = document.getElementById('openCancelModal');
+                if (openCancelButton) openCancelButton.disabled = false;
             }
-            if (closeCancelButton) closeCancelButton.disabled = false;
-            if (openCancelButton) openCancelButton.disabled = false;
+            const receiptButton = document.querySelector('#confirmReceiptForm button');
+            if (receiptButton) {
+                receiptButton.disabled = false;
+                receiptButton.textContent = 'Xác nhận đã nhận món';
+            }
+            checkOrderStatus();
         });
+
+        showPaymentSuccess();
+        if (document.getElementById('orderOverview').dataset.track === '1') checkOrderStatus();
     });
 </script>
-
-{{-- ==================== TỰ ĐỘNG CẬP NHẬT TRẠNG THÁI ==================== --}}
-@if ($isTracking || $order->canConfirmPayment())
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const statusElement = document.getElementById('orderStatus');
-        const statusLabel = document.getElementById('orderStatusLabel');
-        const trackingMessage = document.getElementById('trackingMessage');
-        const statusUrl = statusElement.dataset.statusUrl;
-        let isChecking = false;
-        let trackingTimer;
-
-        // Kiểm tra trạng thái đơn hàng
-        async function checkOrderStatus() {
-            if (!statusElement || isChecking || document.hidden) return;
-            isChecking = true;
-            try {
-                const response = await fetch(statusUrl, {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json'
-                    },
-                    cache: 'no-store'
-                });
-                if (!response.ok) {
-                    throw new Error('Không thể cập nhật trạng thái');
-                }
-                const data = await response.json();
-                if (data.status === undefined || data.status === null) return;
-                const currentStatus = String(statusElement.dataset.status);
-                const newStatus = String(data.status);
-
-                // Tải lại khi trạng thái thay đổi
-                const paymentChanged = String(Number(data.paymentPaid)) !== statusElement.dataset.paymentPaid;
-                if (newStatus !== currentStatus || paymentChanged) {
-                    clearInterval(trackingTimer);
-                    window.location.reload();
-                    return;
-                }
-
-                // Cập nhật nội dung trạng thái
-                if (statusLabel && data.statusLabel) {
-                    statusLabel.textContent = data.statusLabel;
-                }
-                if (trackingMessage) {
-                    trackingMessage.textContent = 'Trạng thái đơn hàng được tự động cập nhật mỗi 10 giây.';
-                }
-            } catch (error) {
-                console.error('Order status error:', error);
-                if (trackingMessage) {
-                    trackingMessage.textContent = 'Tạm thời chưa thể cập nhật trạng thái. Hệ thống sẽ thử lại.';
-                }
-            } finally {
-                isChecking = false;
-            }
-        }
-
-        // Kiểm tra sau mỗi 10 giây
-        trackingTimer = setInterval(checkOrderStatus, 10000);
-
-        // Kiểm tra ngay khi quay lại tab
-        document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) {
-                checkOrderStatus();
-            }
-        });
-    });
-</script>
-@endif
 
 @endsection

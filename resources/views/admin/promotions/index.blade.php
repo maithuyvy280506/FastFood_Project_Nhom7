@@ -48,7 +48,7 @@
     }
     .vc-header h1 {
         margin: 0;
-        font-size: 22px;
+        font-size: var(--ff-font-title);
         font-weight: 700;
         color: var(--vc-text);
         line-height: 1.4;
@@ -64,7 +64,7 @@
         color: #fff;
         border: none;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
@@ -119,7 +119,7 @@
     }
     .vc-panel-heading h2 {
         margin: 0;
-        font-size: 17px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
         color: var(--vc-text);
     }
@@ -153,7 +153,7 @@
         display: block;
         margin-bottom: 7px;
         color: #465367;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         font-weight: 600;
     }
     .vc-input {
@@ -165,7 +165,7 @@
         background: #fff;
         border: 1px solid #dce1e9;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         color: var(--vc-text);
         outline: none;
         transition: .2s;
@@ -205,7 +205,7 @@
         padding: 10px 16px;
         border: 1px solid transparent;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
@@ -252,7 +252,7 @@
     .vc-table th {
         padding: 15px 13px;
         border-bottom: 1px solid var(--vc-border);
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 600;
         color: #64748b;
         text-align: left;
@@ -394,7 +394,7 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         color: #465367;
         white-space: nowrap;
     }
@@ -405,7 +405,7 @@
     .vc-end-date {
         margin-top: 4px;
         color: #8490a3;
-        font-size: 11px;
+        font-size: var(--ff-font-small);
         white-space: nowrap;
     }
 
@@ -416,7 +416,7 @@
         gap: 6px;
         padding: 6px 10px;
         border-radius: 20px;
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         font-weight: 600;
         white-space: nowrap;
     }
@@ -472,7 +472,7 @@
         padding: 0;
         border: 1px solid transparent;
         border-radius: 7px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         text-decoration: none;
         cursor: pointer;
         transition: .2s;
@@ -580,7 +580,7 @@
     }
     .vc-pagination-info {
         color: var(--vc-muted);
-        font-size: 12px;
+        font-size: var(--ff-font-small);
     }
     .vc-pagination-info strong {
         color: var(--vc-text);
@@ -687,13 +687,13 @@
     }
     .vc-modal-title {
         margin: 0 0 10px;
-        font-size: 21px;
+        font-size: var(--ff-font-dialog);
         font-weight: 700;
         line-height: 1.4;
     }
     .vc-modal-description {
         margin: 0 0 18px;
-        font-size: 13px;
+        font-size: var(--ff-font-small);
         color: #64748b;
         line-height: 1.7;
     }
@@ -774,7 +774,7 @@
         padding: 10px 15px;
         border: 1px solid transparent;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
         transition: .2s;
@@ -816,12 +816,12 @@
             min-width: 960px;
         }
     }
-    @media (max-width: 768px) {
+    @container admin-content (max-width: 760px) {
         .vc-header, .vc-panel-heading {
             padding: 17px;
         }
         .vc-header h1 {
-            font-size: 19px;
+            font-size: var(--ff-font-title);
         }
         .vc-filter-form {
             grid-template-columns: repeat(2,minmax(0,1fr));
@@ -836,9 +836,9 @@
             padding: 16px;
         }
     }
-    @media (max-width: 480px) {
+    @container admin-content (max-width: 480px) {
         .vc-header h1 {
-            font-size: 18px;
+            font-size: var(--ff-font-title);
         }
         .vc-add-button {
             width: 100%;
@@ -860,24 +860,141 @@
             padding: 25px 20px;
         }
         .vc-modal-title {
-            font-size: 19px;
+            font-size: var(--ff-font-dialog);
         }
     }
+
+    /* Đồng bộ giao diện quản trị: bảng ngang, cỡ chữ và thao tác. */
+    .admin-page.vc-page {
+        display:flex; flex-direction:column; gap:18px;
+        font-size:12px; line-height:1.5;
+        -webkit-text-size-adjust:100%; text-size-adjust:100%;
+    }
+    .vc-page .vc-header { margin:0; padding:18px 22px; gap:12px; }
+    .vc-page .vc-header h1 { font-size:var(--ff-font-title); }
+    .vc-page .vc-panel { container-type:inline-size; container-name:voucher-panel; }
+    .vc-page .vc-panel-heading { padding:16px 20px; gap:10px; }
+    .vc-page .vc-panel-heading h2 { display:flex; align-items:center; gap:9px; font-size:var(--ff-font-heading); }
+    .vc-page .vc-panel-heading h2 i { color:var(--vc-primary); }
+    .vc-page .vc-alert { margin:0; padding:12px 15px; font-size:12px; }
+    .vc-page .vc-filter-form { padding:14px 20px; gap:10px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto; }
+    .vc-page .vc-label { font-size:var(--ff-font-text); margin-bottom:5px; }
+    .vc-page .vc-input { height:38px; font-size:var(--ff-font-control); padding-top:7px; padding-bottom:7px; }
+    .vc-page .vc-search-wrap i { top:12px; }
+    .vc-page .vc-button, .vc-page .vc-add-button { min-height:38px; padding:8px 13px; font-size:var(--ff-font-control); }
+    .vc-page .vc-add-button { background:var(--vc-primary); }
+    .vc-page .vc-table-scroll { min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .vc-page .vc-table { display:table !important; width:100%; min-width:820px; max-width:none; table-layout:fixed; margin:0; font-size:12px !important; }
+    .vc-page .vc-table.has-actions { min-width:910px; }
+    .vc-page .vc-table thead { display:table-header-group !important; background:#f8f9fc; }
+    .vc-page .vc-table tbody { display:table-row-group !important; }
+    .vc-page .vc-table tr { display:table-row !important; }
+    .vc-page .vc-table th, .vc-page .vc-table td { display:table-cell !important; padding:12px 10px; vertical-align:middle; font-size:var(--ff-font-table); line-height:1.5; }
+    .vc-page .vc-table th { white-space:nowrap; font-weight:700; background:#f8f9fc; }
+    .vc-page .vc-table td::before { display:none !important; content:none !important; }
+    .vc-page .vc-table tbody tr:nth-child(even) { background:#f8f9fc; }
+    .vc-page .vc-table tbody tr:hover { background:#fffaf7; }
+    .vc-page .vc-table tr.vc-inactive-row td { background:transparent; }
+    .vc-page .vc-table th:nth-child(1) { width:23%; }
+    .vc-page .vc-table th:nth-child(2) { width:15%; }
+    .vc-page .vc-table th:nth-child(3) { width:12%; }
+    .vc-page .vc-table th:nth-child(4) { width:15%; }
+    .vc-page .vc-table th:nth-child(5) { width:19%; }
+    .vc-page .vc-table th:nth-child(6) { width:16%; }
+    .vc-page .vc-table.has-actions th:nth-child(1) { width:21%; }
+    .vc-page .vc-table.has-actions th:nth-child(2) { width:14%; }
+    .vc-page .vc-table.has-actions th:nth-child(3) { width:11%; }
+    .vc-page .vc-table.has-actions th:nth-child(4) { width:13%; }
+    .vc-page .vc-table.has-actions th:nth-child(5) { width:17%; }
+    .vc-page .vc-table.has-actions th:nth-child(6) { width:14%; }
+    .vc-page .vc-table.has-actions th:nth-child(7) { width:10%; }
+    .vc-page .vc-table.has-actions th:last-child, .vc-page .vc-table.has-actions td:last-child:not([colspan]) { position:static; box-shadow:none; background:transparent; }
+    .vc-page .vc-table.has-actions th:last-child { background:#f8f9fc; }
+    .vc-page .vc-identity { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; }
+    .vc-page .vc-code { padding:0; gap:5px; letter-spacing:0; white-space:normal; overflow-wrap:anywhere; }
+    .vc-page .vc-name { min-width:0; max-width:100%; font-weight:600; }
+    .vc-page .vc-name, .vc-page .vc-discount { font-size: var(--ff-font-table); }
+    .vc-page .vc-date, .vc-page .vc-end-date { font-size: var(--ff-font-small); }
+    .vc-page .vc-discount { white-space:normal; }
+    .vc-page .vc-type, .vc-page .vc-status { border-radius:7px; padding:4px 7px; font-size:var(--ff-font-badge); line-height:1.4; white-space:normal; }
+    .vc-page .vc-usage { min-width:0; max-width:100%; }
+    .vc-page .vc-usage-text { gap:4px; margin-bottom:5px; }
+    .vc-page .vc-actions { display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; gap:5px; justify-content:center; align-items:center; }
+    .vc-page .vc-action-form { display:flex; flex:0 0 auto; width:auto !important; margin:0; padding:0; }
+    .vc-page .vc-action-button { flex:0 0 32px; width:32px !important; min-width:32px; height:34px; min-height:max(34px, var(--ff-touch-size)); font-size:var(--ff-font-control); }
+    .vc-page .vc-pagination { padding:14px 20px; gap:10px; }
+    .vc-page .vc-pagination .pagination { flex-wrap:wrap; }
+    .vc-page .vc-scroll-hint { display:none; padding:9px 12px; margin:0; color:#64748b; text-align:center; border-top:1px solid var(--vc-border); font-size:12px; }
+    .vc-page .vc-modal-title { font-size:var(--ff-font-dialog); }
+    .vc-page .vc-modal-code { font-size:14px; }
+    .vc-page .vc-modal-description, .vc-page .vc-modal-name, .vc-page .vc-modal-button { font-size:12px; }
+    @container voucher-panel (max-width:910px) { .vc-page .vc-scroll-hint { display:block; } }
+    @container voucher-panel (max-width:760px) {
+        .vc-page .vc-panel-heading { padding:13px; }
+        .vc-page .vc-filter-form { grid-template-columns:repeat(2,minmax(0,1fr)); padding:12px; }
+        .vc-page .vc-filter-actions { grid-column:1/-1; justify-content:flex-end; }
+        .vc-page .vc-pagination { justify-content:center; padding:12px; }
+        .vc-page .vc-pagination-info { width:100%; text-align:center; }
+    }
+    @container voucher-panel (max-width:480px) {
+        .vc-page .vc-filter-form { grid-template-columns:1fr; }
+        .vc-page .vc-filter-actions .vc-button { flex:1; }
+    }
+    @media(max-width:767px) {
+        .admin-page.vc-page { gap:12px; }
+        .vc-page .vc-header { padding:13px; }
+        .vc-page .vc-header h1 { font-size:var(--ff-font-title); }
+        .vc-page .vc-panel-heading h2 { font-size:var(--ff-font-heading); }
+        .vc-page .vc-scroll-hint { display:block; }
+        .vc-page .vc-table th, .vc-page .vc-table td { padding:10px 8px; }
+    }
+
+    /* Gộp tiêu đề và thu gọn bộ lọc, không thay đổi bảng. */
+    .vc-page .vc-merged-heading { padding: 12px 16px; gap: 10px; }
+    .vc-page .vc-merged-heading h1 { margin: 0; font-size: var(--ff-font-title, 16px); font-weight: 700; line-height: 1.4; color: var(--vc-text); }
+    .vc-page .vc-header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .vc-page .vc-header-actions .vc-add-button { width: auto; min-height: 34px; padding: 6px 10px; }
+    .vc-page .vc-total-count { font-size: var(--ff-font-small, 11px); padding: 6px 9px; }
+    .vc-page .vc-filter-form { padding: 10px 16px; gap: 8px; }
+    .vc-page .vc-label { font-size: var(--ff-font-small, 11px); margin-bottom: 4px; }
+    .vc-page .vc-input { height: 34px; min-height: 34px; }
+    .vc-page .vc-search-wrap i { top: 50%; transform: translateY(-50%); }
+    .vc-page .vc-filter-actions .vc-button { min-height: 34px; padding: 6px 10px; }
+    @container voucher-panel (max-width: 480px) {
+        .vc-page .vc-merged-heading { padding: 12px; }
+        .vc-page .vc-header-actions { justify-content: flex-start; width: 100%; }
+        .vc-page .vc-filter-form { padding: 10px 12px; }
+    }
+
+    /* Bộ lọc tự động, giữ nguyên bảng và màu giao diện. */
+    .vc-page .vc-filter-form {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: end;
+    }
+    .vc-page .vc-filter-actions { grid-column: auto; justify-content: flex-end; }
+    .vc-page .vc-filter-actions .vc-button {
+        height: 34px; min-height: 34px; width: auto; min-width: 58px;
+        padding: 5px 12px; font-size: var(--ff-font-control, 12px);
+    }
+    .vc-page .vc-filter-message {
+        margin: 0; padding: 6px 16px; color: #64748b;
+        font-size: var(--ff-font-small, 11px);
+    }
+    @container voucher-panel (max-width: 600px) {
+        .vc-page .vc-filter-form { grid-template-columns: minmax(0, 1fr) auto; }
+        .vc-page .vc-filter-form > .vc-field:first-child { grid-column: 1 / -1; }
+        .vc-page .vc-filter-actions { grid-column: auto; }
+    }
+    @media (max-width: 600px) {
+        .vc-page .vc-filter-form { grid-template-columns: minmax(0, 1fr) auto; }
+        .vc-page .vc-filter-form > .vc-field:first-child { grid-column: 1 / -1; }
+        .vc-page .vc-filter-actions { grid-column: auto; }
+    }
+
 </style>
 
 <div class="admin-page vc-page">
-    <!-- ==================== TIÊU ĐỀ ==================== -->
-    <div class="vc-header">
-        <h1>QUẢN LÝ KHUYẾN MÃI</h1>
-        @if ($isAdmin)
-            <a href="{{ route('admin.promotions.create') }}"
-               class="vc-add-button">
-                <i class="fa-solid fa-plus"></i>
-                Thêm mã khuyến mãi
-            </a>
-        @endif
-    </div>
-
     <!-- ==================== THÔNG BÁO ==================== -->
     @if(session('success'))
         <div class="vc-alert vc-alert-success" role="status">
@@ -900,18 +1017,25 @@
 
     <!-- ==================== DANH SÁCH KHUYẾN MÃI ==================== -->
     <section class="vc-panel">
-        <div class="vc-panel-heading">
-            <h2>Danh sách mã khuyến mãi</h2>
-            <span class="vc-total-count">
-                <i class="fa-solid fa-ticket"></i>
-                {{ $promotions->total() }} mã khuyến mãi
-            </span>
+        <div class="vc-panel-heading vc-merged-heading">
+            <h1>QUẢN LÝ KHUYẾN MÃI</h1>
+            <div class="vc-header-actions">
+                <span class="vc-total-count">
+                    <i class="fa-solid fa-ticket"></i>
+                    {{ $promotions->total() }} mã khuyến mãi
+                </span>
+                @if ($isAdmin)
+                    <a href="{{ route('admin.promotions.create') }}" class="vc-add-button">
+                        <i class="fa-solid fa-plus"></i> Thêm mã khuyến mãi
+                    </a>
+                @endif
+            </div>
         </div>
 
         <!-- ==================== BỘ LỌC ==================== -->
         <form action="{{ route('admin.promotions.index') }}"
               method="GET"
-              class="vc-filter-form">
+              class="vc-filter-form" id="vcLiveFilter">
             <div class="vc-field">
                 <label class="vc-label" for="vcSearch">
                     Tìm mã / tên khuyến mãi
@@ -962,35 +1086,29 @@
             <div class="vc-filter-actions">
                 <button type="submit"
                         class="vc-button vc-button-primary">
-                    <i class="fa-solid fa-filter"></i>
                     Lọc
                 </button>
-                <a href="{{ route('admin.promotions.index') }}"
-                   class="vc-button vc-button-secondary">
-                    <i class="fa-solid fa-rotate-left"></i>
-                    Xóa lọc
-                </a>
             </div>
         </form>
+        <p class="vc-filter-message" id="vcFilterMessage" role="status" aria-live="polite" hidden></p>
 
         <!-- ==================== BẢNG KHUYẾN MÃI ==================== -->
         <div class="vc-table-scroll">
-            <table class="vc-table {{ $isAdmin ? 'has-actions' : '' }}">
-                <thead>
-                    <tr>
-                        <th>Mã khuyến mãi</th>
-                        <th>Tên khuyến mãi</th>
-                        <th>Loại / Giá trị</th>
-                        <th>Đơn tối thiểu</th>
-                        <th>Đã sử dụng</th>
-                        <th>Thời hạn</th>
-                        <th>Trạng thái</th>
+            <table role="table" aria-label="Danh sách voucher" class="vc-table {{ $isAdmin ? 'has-actions' : '' }}">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Tên khuyến mãi</th>
+                        <th role="columnheader" scope="col">Loại / Giá trị</th>
+                        <th role="columnheader" scope="col">Đơn tối thiểu</th>
+                        <th role="columnheader" scope="col">Đã sử dụng</th>
+                        <th role="columnheader" scope="col">Thời hạn</th>
+                        <th role="columnheader" scope="col">Trạng thái</th>
                         @if ($isAdmin)
-                            <th class="vc-center">Thao tác</th>
+                            <th role="columnheader" scope="col" class="vc-center">Thao tác</th>
                         @endif
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @forelse($promotions as $promotion)
                         @php
                             // Trạng thái kích hoạt
@@ -1089,23 +1207,17 @@
                             $nextStatus = $isEnabled ? 0 : 1;
                         @endphp
 
-                        <tr class="{{ !$isEnabled ? 'vc-inactive-row' : '' }}">
-                            <!-- MÃ KHUYẾN MÃI -->
-                            <td>
-                                <strong class="vc-code">
-                                    {{ $promotion->code }}
-                                </strong>
-                            </td>
-
-                            <!-- TÊN KHUYẾN MÃI -->
-                            <td>
-                                <strong class="vc-name">
-                                    {{ $promotion->name }}
-                                </strong>
+                        <tr role="row" class="{{ !$isEnabled ? 'vc-inactive-row' : '' }}">
+                            <!-- MÃ VÀ TÊN KHUYẾN MÃI -->
+                            <td role="cell" data-label="Mã / Tên khuyến mãi">
+                                <div class="vc-identity">
+                                    <strong class="vc-code"><i class="" aria-hidden="true"></i> {{ $promotion->code }}</strong>
+                                    <strong class="vc-name">{{ $promotion->name }}</strong>
+                                </div>
                             </td>
 
                             <!-- LOẠI VÀ GIÁ TRỊ -->
-                            <td>
+                            <td role="cell" data-label="Loại / Giá trị">
                                 <strong class="vc-discount">
                                     {{ $discountText }}
                                 </strong>
@@ -1116,7 +1228,7 @@
                             </td>
 
                             <!-- ĐƠN TỐI THIỂU -->
-                            <td>
+                            <td role="cell" data-label="Đơn tối thiểu">
                                 <span class="vc-min-price">
                                     {{ number_format(
                                         $promotion->min_order_value,
@@ -1128,7 +1240,7 @@
                             </td>
 
                             <!-- SỐ LƯỢNG ĐÃ SỬ DỤNG -->
-                            <td>
+                            <td role="cell" data-label="Đã sử dụng">
                                 <div class="vc-usage">
                                     <div class="vc-usage-text">
                                         <strong>
@@ -1157,7 +1269,7 @@
                             </td>
 
                             <!-- THỜI HẠN -->
-                            <td>
+                            <td role="cell" data-label="Thời hạn">
                                 <div class="vc-date">
                                     <i class="fa-regular fa-calendar"></i>
                                     {{ $promotion->start_date?->format('d/m/Y') ?? '—' }}
@@ -1168,7 +1280,7 @@
                             </td>
 
                             <!-- TRẠNG THÁI -->
-                            <td>
+                            <td role="cell" data-label="Trạng thái">
                                 <span class="vc-status {{ $statusClass }}">
                                     {{ $statusText }}
                                 </span>
@@ -1176,7 +1288,7 @@
 
                         <!-- ==================== THAO TÁC ADMIN ==================== -->
                         @if ($isAdmin)
-                            <td>
+                            <td role="cell" data-label="Thao tác">
                                 <div class="vc-actions">
                                     <!-- CHỈNH SỬA VOUCHER -->
                                     <a href="{{ route('admin.promotions.edit', $promotion) }}"
@@ -1221,8 +1333,8 @@
                         @endif
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="{{ $isAdmin ? 8 : 7 }}"
+                        <tr role="row">
+                            <td role="cell" colspan="{{ $isAdmin ? 7 : 6 }}"
                                 class="vc-empty">
                                 <div class="vc-empty-icon">
                                     <i class="fa-solid fa-ticket"></i>
@@ -1232,11 +1344,6 @@
                                     Chưa có mã khuyến mãi phù hợp với điều kiện tìm kiếm.
                                 </p>
                                 <div class="vc-empty-actions">
-                                    <a href="{{ route('admin.promotions.index') }}"
-                                       class="vc-button vc-button-secondary">
-                                        <i class="fa-solid fa-rotate-left"></i>
-                                        Xóa bộ lọc
-                                    </a>
                                     @if ($isAdmin)
                                         <a href="{{ route('admin.promotions.create') }}"
                                            class="vc-add-button">
@@ -1251,6 +1358,8 @@
                 </tbody>
             </table>
         </div>
+
+        <p class="vc-scroll-hint"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i> Vuốt ngang để xem đầy đủ thông tin.</p>
 
         <!-- ==================== PHÂN TRANG ==================== -->
         <div class="vc-pagination">
@@ -1338,6 +1447,104 @@
 </div>
 
 <!-- ==================== JAVASCRIPT ==================== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('vcLiveFilter');
+        const search = document.getElementById('vcSearch');
+        const status = document.getElementById('vcStatus');
+        const message = document.getElementById('vcFilterMessage');
+        const panel = form?.closest('.vc-panel');
+        if (!form || !search || !status || !message || !panel) return;
+        let timer, controller, sequence = 0, composing = false;
+        function cancelPending() {
+            clearTimeout(timer);
+            controller?.abort();
+            sequence++;
+        }
+        function showMessage(text) {
+            message.textContent = text;
+            message.hidden = !text;
+        }
+        function filterUrl() {
+            const url = new URL(form.action, window.location.href);
+            const keyword = search.value.trim();
+            if (keyword) url.searchParams.set('search', keyword);
+            if (status.value) url.searchParams.set('status', status.value);
+            return url;
+        }
+        async function loadResults(url) {
+            cancelPending();
+            const current = sequence;
+            controller = new AbortController();
+            panel.setAttribute('aria-busy', 'true');
+            showMessage('Đang tìm kiếm...');
+            try {
+                const response = await fetch(url, {
+                    signal: controller.signal,
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'text/html' },
+                    cache: 'no-store'
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const html = await response.text();
+                if (current !== sequence) return;
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const newPanel = doc.querySelector('.vc-page .vc-panel');
+                if (!newPanel) throw new Error('Không nhận được danh sách');
+                const selectors = ['.vc-total-count', '.vc-table-scroll', '.vc-pagination'];
+                const pairs = selectors.map(selector => [panel.querySelector(selector), newPanel.querySelector(selector)]);
+                if (pairs.some(([oldNode, newNode]) => !oldNode || !newNode)) throw new Error('Thiếu dữ liệu kết quả');
+                // Không thay form tìm kiếm, giữ vị trí con trỏ và popup hiện tại.
+                // Không thay kết quả trong lúc popup xác nhận đang mở.
+                if (document.getElementById('vcStatusModal')?.open) {
+                    showMessage('Đóng hộp xác nhận rồi nhấn Lọc để cập nhật.');
+                    return;
+                }
+                const scrollLeft = panel.querySelector('.vc-table-scroll').scrollLeft;
+                pairs.forEach(([oldNode, newNode]) => oldNode.replaceWith(newNode));
+                panel.querySelector('.vc-table-scroll').scrollLeft = scrollLeft;
+                history.replaceState(history.state, '', url.href);
+                showMessage('');
+            } catch (error) {
+                if (error.name !== 'AbortError' && current === sequence) {
+                    showMessage('Không tải được kết quả. Vui lòng nhấn Lọc để thử lại.');
+                }
+            } finally {
+                if (current === sequence) panel.removeAttribute('aria-busy');
+            }
+        }
+        function schedule() {
+            cancelPending();
+            panel.removeAttribute('aria-busy');
+            showMessage('');
+            if (!composing) timer = setTimeout(() => loadResults(filterUrl()), 350);
+        }
+        search.addEventListener('compositionstart', function () { composing = true; cancelPending(); panel.removeAttribute('aria-busy'); showMessage(''); });
+        search.addEventListener('compositionend', function () { composing = false; schedule(); });
+        search.addEventListener('input', schedule);
+        status.addEventListener('change', () => loadResults(filterUrl()));
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (!composing) loadResults(filterUrl());
+        });
+        panel.addEventListener('click', function (event) {
+            const link = event.target.closest('.vc-pagination a[href]');
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+            const url = new URL(link.href, location.href);
+            if (url.origin !== location.origin) return;
+            event.preventDefault();
+            // Nếu đang nhập từ khóa mới, ưu tiên lọc từ trang đầu.
+            const desired = filterUrl();
+            if ((url.searchParams.get('search') || '') !== (desired.searchParams.get('search') || '') ||
+                (url.searchParams.get('status') || '') !== (desired.searchParams.get('status') || '')) {
+                loadResults(desired);
+            } else {
+                loadResults(url);
+            }
+        });
+    });
+</script>
+
 @if ($isAdmin)
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -1352,7 +1559,6 @@
         const closeButton = document.getElementById('vcModalClose');
         const cancelButton = document.getElementById('vcModalCancel');
         const confirmButton = document.getElementById('vcModalConfirm');
-        const statusForms = document.querySelectorAll('.vc-status-form');
 
         if (!modal) return;
 
@@ -1436,8 +1642,9 @@
         });
 
         // ==================== XÁC NHẬN TRƯỚC KHI GỬI FORM ====================
-        statusForms.forEach(function (form) {
-            form.addEventListener('submit', function (event) {
+        document.querySelector('.vc-page').addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!form.matches('.vc-status-form')) return;
                 event.preventDefault();
 
                 if (submitting) return;
@@ -1474,7 +1681,6 @@
                 }
 
                 openStatusModal(form);
-            });
         });
 
         // ==================== HỦY THAO TÁC ====================
@@ -1528,33 +1734,8 @@
         });
 
         // ==================== KHÔI PHỤC KHI QUAY LẠI TRANG ====================
-        const initialButtonStates = new Map();
-
-        statusForms.forEach(function (form) {
-            const button = form.querySelector('button[type="submit"]');
-
-            if (button) {
-                initialButtonStates.set(button, button.disabled);
-            }
-        });
-
         window.addEventListener('pageshow', function (event) {
-            if (!event.persisted) return;
-
-            submitting = false;
-            selectedForm = null;
-
-            if (modal.open) {
-                modal.close();
-            }
-
-            initialButtonStates.forEach(function (disabled, button) {
-                button.disabled = disabled;
-            });
-
-            confirmButton.disabled = false;
-            cancelButton.disabled = false;
-            closeButton.disabled = false;
+            if (event.persisted) window.location.reload();
         });
     });
 </script>

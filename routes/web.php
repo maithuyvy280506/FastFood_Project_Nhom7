@@ -114,9 +114,19 @@ Route::middleware('customer')->group(function () {
     Route::get('/orders/{order}/status', [CustomerOrderController::class, 'status'])
         ->name('customer.orders.status');
 
+    // Khách xác nhận đã nhận món
+    Route::post('/orders/{order}/confirm-receipt', [CustomerOrderController::class, 'confirmReceipt'])
+        ->name('customer.orders.confirm-receipt');
+
     // Hủy đơn hàng
     Route::post('/orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])
         ->name('customer.orders.cancel');
+
+    Route::patch('/orders/{order}/refund-account', [CustomerOrderController::class, 'submitRefundAccount'])
+        ->name('customer.orders.refund-account');
+
+    Route::patch('/orders/{order}/payment-report', [CustomerOrderController::class, 'reportPayment'])
+        ->name('customer.orders.payment-report');
 
     // -------------------- VOUCHER --------------------
 
@@ -177,6 +187,9 @@ Route::middleware('staff')->group(function () {
     Route::get('/admin/orders', [AdminPageController::class, 'orders'])
         ->name('admin.orders.index');
 
+    Route::get('/admin/orders/changes', [AdminPageController::class, 'orderChanges'])
+        ->name('admin.orders.changes');
+
     // Xem chi tiết đơn hàng
     Route::get('/admin/orders/{id}', [AdminPageController::class, 'showOrder'])
         ->name('admin.orders.show');
@@ -184,14 +197,13 @@ Route::middleware('staff')->group(function () {
     // Cập nhật trạng thái đơn hàng
     Route::match(['PATCH', 'POST'], '/admin/orders/{order}/status', [AdminPageController::class, 'updateOrderStatus'])
         ->name('admin.orders.update-status');
-
-    Route::patch('/admin/orders/{order}/payment', [AdminPageController::class, 'confirmPayment'])
-        ->name('admin.orders.confirm-payment');
 });
 
 // ==================== QUYỀN RIÊNG ADMIN ====================
 
 Route::middleware('admin')->group(function () {
+    Route::patch('/admin/orders/{order}/refund', [AdminPageController::class, 'confirmRefund'])
+        ->name('admin.orders.confirm-refund');
 
     // -------------------- QUẢN LÝ MÓN ĂN --------------------
 

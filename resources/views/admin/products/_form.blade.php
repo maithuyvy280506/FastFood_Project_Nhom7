@@ -1,8 +1,87 @@
+<style>
+    .admin-page .product-form-compact {
+        font-size: 12px !important;
+        line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+    .admin-page .product-form-compact .admin-form-grid {
+        gap: 12px 16px;
+    }
+    .admin-page .product-form-compact .admin-form-grid > label {
+        font-size: var(--ff-font-text);
+        line-height: 1.5;
+        min-width: 0;
+    }
+    .admin-page .product-form-compact .admin-input,
+    .admin-page .product-form-compact .admin-input option {
+        font-family: inherit;
+        font-size: var(--ff-font-control);
+        line-height: 1.5;
+    }
+    .admin-page .product-form-compact .admin-input {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: 7px 10px;
+        margin-top: 5px;
+    }
+    .admin-page .product-form-compact input.admin-input:not([type="file"]),
+    .admin-page .product-form-compact select.admin-input {
+        height: 34px !important;
+        min-height: 34px !important;
+    }
+    .admin-page .product-form-compact textarea.admin-input {
+        height: auto;
+        min-height: 85px;
+        resize: vertical;
+    }
+    .admin-page .product-form-compact input[type="file"] {
+        height: auto;
+        min-height: 34px;
+    }
+    .admin-page .product-form-compact input[type="file"]::file-selector-button {
+        font-family: inherit;
+        font-size: var(--ff-font-badge);
+    }
+    .admin-page .product-form-compact small,
+    .admin-page .product-form-compact .field-error {
+        font-size: var(--ff-font-badge);
+    }
+    .admin-page .product-form-compact .admin-form-actions {
+        gap: 8px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+    }
+    .admin-page .product-form-compact .admin-button {
+        font-size: var(--ff-font-control);
+        min-height: 34px;
+        padding: 7px 14px;
+        line-height: 1.5;
+    }
+    .admin-page .product-form-compact-alert {
+        font-size: 12px !important;
+    }
+    .admin-page .admin-form-panel:has(.product-form-compact) h1 {
+        font-size: var(--ff-font-title);
+        line-height: 1.4;
+    }
+    @media (max-width: 767px) {
+        .admin-page .product-form-compact .admin-form-grid {
+            gap: 10px;
+        }
+        .admin-page .admin-form-panel:has(.product-form-compact) h1 {
+            font-size: var(--ff-font-title);
+        }
+    }
+</style>
+
 @if($errors->any())
-    <div class="admin-alert admin-alert-error">{{ $errors->first() }}</div>
+    <div class="admin-alert admin-alert-error product-form-compact-alert">{{ $errors->first() }}</div>
 @endif
 
 <form
+    class="product-form-compact"
     action="{{ $product ? route('admin.products.update', $product) : route('admin.products.store') }}"
     method="POST"
     enctype="multipart/form-data"

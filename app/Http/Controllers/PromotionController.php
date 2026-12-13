@@ -22,9 +22,12 @@ class PromotionController extends Controller
             ->pluck('id_promotion')
             ->map(static fn ($id): int => (int) $id)
             ->all();
+        // Chỉ ẩn voucher hết hạn; vẫn hiển thị voucher hết lượt.
         $promotions = Promotion::query()
             ->orderByDesc('start_date')
-            ->get();
+            ->get()
+            ->reject(static fn (Promotion $promotion): bool => $promotion->isExpired())
+            ->values();
 
         return view('customer.promotions.index', compact('promotions', 'savedVoucherCodes', 'usedPromotionIds'));
     }

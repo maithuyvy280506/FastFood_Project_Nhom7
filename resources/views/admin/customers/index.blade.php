@@ -4,10 +4,16 @@
 @php
     $title = 'Quản lý khách hàng';
     $isAdmin = (int) session('user_role', 0) === 1;
+    // Đếm tất cả đơn hàng của khách trên trang hiện tại bằng một truy vấn.
+    $orderCounts = \Illuminate\Support\Facades\DB::table('orders')
+        ->whereIn('id_user', $customers->getCollection()->pluck('id_user')->all())
+        ->selectRaw('id_user, COUNT(*) as total_orders')
+        ->groupBy('id_user')
+        ->pluck('total_orders', 'id_user');
     $statusTabs = [
-        ['value' => null, 'label' => 'Tất cả'],
-        ['value' => 'active', 'label' => 'Đang hoạt động'],
-        ['value' => 'inactive', 'label' => 'Đã khóa'],
+        ['value' => null, 'label' => 'Tất cả', 'icon' => ''],
+        ['value' => 'active', 'label' => 'Đang hoạt động', 'icon' => ''],
+        ['value' => 'inactive', 'label' => 'Đã khóa', 'icon' => ''],
     ];
 @endphp
 
@@ -56,7 +62,7 @@
     }
     .cus-header h1 {
         margin: 0;
-        font-size: 22px;
+        font-size: var(--ff-font-title);
         font-weight: 700;
         line-height: 1.4;
         color: var(--cus-text);
@@ -120,7 +126,7 @@
     .cus-panel-heading h2 {
         margin: 0;
         color: var(--cus-text);
-        font-size: 17px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
     }
 
@@ -148,7 +154,7 @@
         border-radius: 8px;
         background: #fff;
         color: var(--cus-text);
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         outline: none;
         transition: .2s;
     }
@@ -178,7 +184,7 @@
         border-radius: 7px;
         background: transparent;
         color: #64748b;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
@@ -220,7 +226,7 @@
         padding: 14px 8px;
         border-bottom: 1px solid var(--cus-border);
         color: #64748b;
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 600;
         text-align: left;
         line-height: 1.5;
@@ -230,7 +236,7 @@
         padding: 14px 8px;
         border-bottom: 1px solid #eef0f4;
         color: var(--cus-text);
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         line-height: 1.6;
         vertical-align: middle;
         overflow-wrap: anywhere;
@@ -298,7 +304,7 @@
         width: 100%;
         min-width: 0;
         color: var(--cus-text);
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 700;
         line-height: 1.5;
         white-space: normal;
@@ -309,7 +315,7 @@
     .cus-phone {
         display: block;
         color: #465367;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         white-space: nowrap;
     }
 
@@ -318,7 +324,7 @@
         display: block;
         width: 100%;
         min-width: 0;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         color: #465367;
         overflow-wrap: anywhere;
         white-space: normal;
@@ -330,7 +336,7 @@
         width: 100%;
         min-width: 0;
         max-width: 100%;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         line-height: 1.6;
         color: #64748b;
         overflow-wrap: anywhere;
@@ -346,7 +352,7 @@
         max-width: 100%;
         padding: 6px 8px;
         border-radius: 20px;
-        font-size: 10px;
+        font-size: var(--ff-font-badge);
         font-weight: 600;
         line-height: 1.4;
         white-space: nowrap;
@@ -372,7 +378,7 @@
     .cus-date {
         display: block;
         color: #64748b;
-        font-size: 11px;
+        font-size: var(--ff-font-table);
         white-space: nowrap;
     }
 
@@ -394,7 +400,7 @@
         height: 32px;
         padding: 0;
         border-radius: 7px;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         cursor: pointer;
         transition: .2s;
     }
@@ -424,19 +430,19 @@
     }
 
     /* CỐ ĐỊNH CỘT THAO TÁC */
-    .cus-table th:last-child,
-    .cus-table td:last-child:not([colspan]) {
+    .cus-table.has-actions th:last-child,
+    .cus-table.has-actions td:last-child:not([colspan]) {
         position: sticky;
         right: 0;
         text-align: center;
         background: #fff;
         z-index: 2;
     }
-    .cus-table th:last-child {
+    .cus-table.has-actions th:last-child {
         background: #f8fafc;
         z-index: 3;
     }
-    .cus-table tbody tr:hover td:last-child:not([colspan]) {
+    .cus-table.has-actions tbody tr:hover td:last-child:not([colspan]) {
         background: #fffaf7;
     }
 
@@ -482,7 +488,7 @@
     }
     .cus-pagination-info {
         color: var(--cus-muted);
-        font-size: 12px;
+        font-size: var(--ff-font-small);
     }
     .cus-pagination-info strong {
         color: var(--cus-text);
@@ -603,7 +609,7 @@
     .cus-modal-title {
         margin: 0 0 10px;
         color: var(--cus-text);
-        font-size: 21px;
+        font-size: var(--ff-font-dialog);
         font-weight: 700;
         line-height: 1.4;
     }
@@ -662,7 +668,7 @@
         padding: 10px 12px;
         border: 1px solid transparent;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
         transition: .2s;
@@ -696,74 +702,167 @@
         cursor: not-allowed;
     }
 
-    /* RESPONSIVE */
-    @media (max-width: 1300px) {
-        .cus-table th, .cus-table td {
-            padding: 12px 6px;
-        }
-        .cus-header {
-            padding: 18px 20px;
-        }
-        .cus-panel-heading {
-            padding: 16px 18px;
-        }
+    /* BỐ CỤC DANH SÁCH THEO MẪU */
+    .cus-page .cus-panel-heading h2 { display:flex; align-items:center; gap:10px; }
+    .cus-page .cus-panel-heading h2 i { color:var(--cus-primary); }
+    .cus-page .cus-tab { gap:7px; border-color:var(--cus-border); background:#fff; }
+    .cus-page .cus-tab.is-active { background:#fff1e9; border-color:#ffdfcc; }
+    .cus-page .cus-table { min-width:680px; table-layout:fixed; }
+    .cus-page .cus-table th { padding:15px 14px; background:#f8f9fc; font-size:var(--ff-font-table); }
+    .cus-page .cus-table td { padding:16px 14px; font-size:var(--ff-font-table); }
+    .cus-page .cus-table tbody tr:nth-child(even) { background:#f8f9fc; }
+    .cus-page .cus-table tbody tr:hover { background:#fffaf7; }
+    .cus-page .cus-table.has-actions th:last-child,
+    .cus-page .cus-table.has-actions td:last-child:not([colspan]) { position:static; background:transparent; }
+    .cus-page .cus-table.has-actions th:last-child { background:#f8f9fc; }
+    .cus-identity { display:flex; align-items:center; gap:11px; min-width:0; }
+    .cus-avatar { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; border:1px solid #ffdfcc; background:#fff1e9; color:var(--cus-primary); border-radius:10px; font-size:17px; }
+    .cus-identity-text, .cus-contact { min-width:0; }
+    .cus-page .cus-name { font-size:var(--ff-font-table); }
+    .cus-meta { display:block; font-size:var(--ff-font-small); color:var(--cus-muted); margin-top:3px; overflow-wrap:anywhere; }
+    .cus-page .cus-email, .cus-page .cus-phone, .cus-page .cus-address { font-size:var(--ff-font-small); white-space:normal; overflow-wrap:anywhere; }
+    .cus-page .cus-phone, .cus-page .cus-address { margin-top:3px; }
+    .cus-page .cus-date { font-size:var(--ff-font-table); color:var(--cus-text); white-space:normal; }
+    .cus-page .cus-status { font-size:var(--ff-font-badge); border-radius:7px; white-space:normal; text-align:center; }
+    .cus-page .cus-status::before { display:none; }
+    .cus-page .cus-status-active { border:1px solid #bbf7d0; }
+    .cus-page .cus-status-inactive { border:1px solid #fecaca; }
+    .cus-page .cus-action-button { width:36px; height:36px; }
+    .cus-action-label { display:none; }
+    .cus-order-count { font-variant-numeric:tabular-nums; }
+    .cus-page .cus-panel { container-type:inline-size; container-name:customer-panel; }
+    /* Màn hình hẹp: giữ bảng ngang, chỉ cuộn trong vùng bảng. */
+    @container customer-panel (max-width: 700px) {
+        .cus-page .cus-panel-heading { padding:14px; gap:10px; }
+        .cus-page .cus-search { width:100%; }
+        .cus-page .cus-search-input { height:44px; font-size:var(--ff-font-control); }
+        .cus-page .cus-tabs { padding:10px; gap:6px; }
+        .cus-page .cus-tab { flex:1 1 auto; min-height:40px; padding:8px; font-size:var(--ff-font-control); }
+        .cus-page .cus-pagination { padding:12px; justify-content:center; }
+        .cus-page .cus-pagination-info { width:100%; text-align:center; }
+        .cus-page .cus-pagination .pagination { justify-content:center; }
     }
-    @media (max-width: 768px) {
-        .admin-page.cus-page {
-            gap: 14px;
-        }
-        .cus-header {
-            padding: 16px;
-        }
-        .cus-header h1 {
-            font-size: 18px;
-        }
-        .cus-panel-heading {
-            padding: 15px;
-        }
-        .cus-search {
-            width: 100%;
-        }
-        .cus-tabs {
-            padding: 10px 12px;
-            gap: 5px;
-        }
-        .cus-tab {
-            font-size: 12px;
-            padding: 8px 10px;
-        }
-        .cus-pagination {
-            padding: 13px 15px;
-        }
+    .cus-page .cus-table-scroll {
+        width:100%; max-width:100%; min-width:0;
+        overflow-x:auto; -webkit-overflow-scrolling:touch;
     }
-    @media (max-width: 480px) {
-        .cus-total-count {
-            font-size: 12px;
-            padding: 8px 10px;
-        }
-        .cus-pagination {
-            justify-content: center;
-        }
-        .cus-pagination-info {
-            width: 100%;
-            text-align: center;
-        }
-        .cus-modal {
-            padding: 25px 18px;
-        }
-        .cus-modal-title {
-            font-size: 19px;
-        }
+    .cus-page .cus-table { display:table; min-width:780px; max-width:none; }
+    .cus-page .cus-table colgroup { display:table-column-group; }
+    .cus-page .cus-table thead { display:table-header-group; }
+    .cus-page .cus-table tbody { display:table-row-group; }
+    .cus-page .cus-table tr { display:table-row; }
+    .cus-page .cus-table th, .cus-page .cus-table td { display:table-cell; }
+    .cus-page .cus-table th { white-space:nowrap; overflow-wrap:normal; }
+    .cus-page .cus-table td::before { content:none; }
+    @media (max-width: 767px) {
+        .cus-page .cus-table { font-size:12px; }
+        .cus-page .cus-table th, .cus-page .cus-table td { padding:12px 8px; font-size:var(--ff-font-table); }
+        .cus-page .cus-avatar { width:32px; height:32px; flex-basis:32px; font-size:14px; }
+        .cus-page .cus-identity { gap:8px; }
+        .cus-page .cus-name, .cus-page .cus-date { font-size:var(--ff-font-table); }
+        .cus-page .cus-action-label { display:none; }
+        .cus-page .cus-action-button { width:36px; height:36px; }
+    }
+    @media (max-width: 767px) {
+        .admin-page.cus-page { gap:12px; }
+        .cus-page .cus-header { padding:14px; }
+        .cus-page .cus-header h1 { font-size:var(--ff-font-title); }
+        .cus-page .cus-modal { width:calc(100% - 24px); max-height:calc(100dvh - 24px); padding:22px 16px; }
+        .cus-page .cus-modal-close { width:44px; height:44px; }
+        .cus-page .cus-modal-button { min-height:44px; }
+    }
+    @media (max-width: 360px) {
+        .cus-page .cus-modal-actions { grid-template-columns:1fr; }
+    }
+    /* Tiêu đề và tìm kiếm cùng một khung */
+    .cus-page .cus-header h1 { font-size:var(--ff-font-title); }
+    .cus-page .cus-header-tools {
+        display:flex; align-items:center; justify-content:flex-end;
+        flex-wrap:wrap; gap:10px; min-width:0; max-width:100%;
+    }
+    .cus-page .cus-header-tools .cus-search { width:260px; max-width:100%; }
+    .cus-page .cus-header-tools .cus-search-input { height:38px; font-size:var(--ff-font-control); }
+    .cus-page .cus-header-tools .cus-total-count { font-size:12px; }
+    @media (max-width: 767px) {
+        .cus-page .cus-header h1 { font-size:var(--ff-font-title); }
+        .cus-page .cus-header-tools { width:100%; justify-content:flex-start; }
+        .cus-page .cus-header-tools .cus-search { flex:1 1 100%; width:100%; }
+        .cus-page .cus-header-tools .cus-search-input { height:40px; font-size:var(--ff-font-control); }
+    }
+    .cus-page .cus-panel[aria-busy="true"] .cus-table tbody { opacity: .45; pointer-events: none; }
+    /* Căn chỉnh riêng ô tìm kiếm, không phụ thuộc CSS nút tìm kiếm dùng chung. */
+    .cus-page .cus-header-tools { align-items: center; }
+    .cus-page .cus-header-tools .cus-search {
+        position: relative;
+        display: block;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        height: 38px;
+        border: 0;
+        background: transparent;
+    }
+    .cus-page .cus-search .cus-search-submit {
+        position: absolute;
+        inset: 0 auto 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        box-shadow: none;
+        color: #94a3b8;
+        cursor: pointer;
+        z-index: 1;
+    }
+    .cus-page .cus-search .cus-search-submit i {
+        position: static;
+        transform: none;
+        margin: 0;
+        font-size: 13px;
+        line-height: 1;
+    }
+    .cus-page .cus-header-tools .cus-search-input {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        margin: 0;
+        padding: 0 12px 0 36px;
+        line-height: normal;
+    }
+    .cus-page .cus-header-tools .cus-total-count { min-height: 38px; padding: 0 14px; }
+    @media (max-width: 767px) {
+        .cus-page .cus-header-tools .cus-search { height: 40px; flex: 1 1 100%; }
     }
 </style>
 
 <div class="admin-page cus-page">
     <!-- TIÊU ĐỀ -->
-    <div class="cus-header">
+    <div class="cus-header admin-page-header">
         <h1>DANH SÁCH KHÁCH HÀNG</h1>
-        <div class="cus-total-count">
-            <i class="fa-solid fa-users"></i>
-            {{ $customers->total() }} khách hàng
+        <div class="cus-header-tools">
+            <div class="cus-total-count">
+                <i class="fa-solid fa-users"></i>
+                {{ $customers->total() }} khách hàng
+            </div>
+            <form class="cus-search" action="{{ route('admin.customers.index') }}" method="GET">
+                @if($activeStatus !== null)
+                    <input type="hidden" name="status" value="{{ $activeStatus }}">
+                @endif
+                <button type="submit" class="cus-search-submit" aria-label="Tìm kiếm">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+                <input type="search" class="cus-search-input" id="customerSearch" name="search" maxlength="100"
+                       value="{{ $search }}" placeholder="Tìm tên, mã, email, SĐT, địa chỉ..." aria-label="Tìm kiếm khách hàng">
+            </form>
         </div>
     </div>
 
@@ -789,113 +888,94 @@
 
     <!-- DANH SÁCH KHÁCH HÀNG -->
     <section class="cus-panel">
-        <div class="cus-panel-heading">
-            <h2>Thông tin khách hàng</h2>
-            <div class="cus-search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search"
-                       class="cus-search-input"
-                       id="customerSearch"
-                       placeholder="Tìm trên trang hiện tại..."
-                       aria-label="Tìm kiếm khách hàng">
-            </div>
-        </div>
-
         <!-- BỘ LỌC -->
         <div class="cus-tabs" aria-label="Lọc trạng thái khách hàng">
             @foreach($statusTabs as $statusTab)
                 @php
                     $isActive = $activeStatus === $statusTab['value'];
-                    $tabQuery = $statusTab['value'] === null
-                        ? []
-                        : ['status' => $statusTab['value']];
+                    $tabQuery = array_filter([
+                        'status' => $statusTab['value'],
+                        'search' => $search,
+                    ], fn ($value) => $value !== null && $value !== '');
                 @endphp
                 <a href="{{ route('admin.customers.index', $tabQuery) }}"
                    class="cus-tab {{ $isActive ? 'is-active' : '' }}"
                    @if($isActive) aria-current="page" @endif>
-                    {{ $statusTab['label'] }}
+                    <i class="fa-solid {{ $statusTab['icon'] }}" aria-hidden="true"></i> {{ $statusTab['label'] }}
                 </a>
             @endforeach
         </div>
 
         <!-- BẢNG KHÁCH HÀNG -->
         <div class="cus-table-scroll">
-            <table class="cus-table">
+            <table role="table" aria-label="Khách hàng" class="cus-table {{ $isAdmin ? 'has-actions' : '' }}">
                 <colgroup>
-                    <col class="cus-col-number">
-                    <col class="cus-col-code">
-                    <col class="cus-col-name">
-                    <col class="cus-col-phone">
-                    <col class="cus-col-email">
-                    <col class="cus-col-address">
-                    <col class="cus-col-status">
-                    <col class="cus-col-date">
-                    <col class="cus-col-action">
+                    <col style="width:24%">
+                    <col style="width:27%">
+                    <col style="width:16%">
+                    <col style="width:9%">
+                    <col style="width:{{ $isAdmin ? '15%' : '24%' }}">
+                    @if($isAdmin)<col style="width:9%">@endif
                 </colgroup>
-                <thead>
-                    <tr>
-                        <th class="cus-center">STT</th>
-                        <th>Mã KH</th>
-                        <th>Họ và tên</th>
-                        <th>Số điện thoại</th>
-                        <th>Email</th>
-                        <th>Địa chỉ</th>
-                        <th>Trạng thái</th>
-                        <th>Ngày tạo</th>
-                        @if ($isAdmin)
-                            <th class="cus-center">Thao tác</th>
-                        @endif
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col">Khách hàng</th>
+                        <th scope="col">Liên hệ</th>
+                        <th scope="col">Ngày đăng ký</th>
+                        <th scope="col" class="cus-center">Số đơn</th>
+                        <th scope="col">Trạng thái</th>
+                        @if($isAdmin)<th scope="col" class="cus-center">Thao tác</th>@endif
                     </tr>
                 </thead>
-                <tbody id="customerTableBody">
+                <tbody role="rowgroup" id="customerTableBody">
                     @forelse($customers as $customer)
                         @php
-                            $rowNumber = $customers->firstItem() + $loop->index;
                             $customerCode = 'KH'.str_pad((string) $customer->id_user, 3, '0', STR_PAD_LEFT);
                             $customerName = mb_strtoupper($customer->name ?? 'Khách hàng', 'UTF-8');
                             $isCustomerActive = (bool) $customer->status;
                         @endphp
-                        <tr class="cus-table-row"
+                        <tr role="row" class="cus-table-row"
                             data-code="{{ $customerCode }}"
                             data-name="{{ $customerName }}"
                             data-phone="{{ $customer->phone }}"
                             data-email="{{ $customer->email }}"
                             data-address="{{ $customer->address }}">
 
-                            <td class="cus-center">
-                                <span class="cus-row-number">{{ $rowNumber }}</span>
+                            <td role="cell" data-label="Khách hàng" class="cus-identity-cell">
+                                <div class="cus-identity">
+                                    <span class="cus-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+                                    <div class="cus-identity-text">
+                                        <strong class="cus-name">{{ $customerName }}</strong>
+                                        <span class="cus-meta">{{ $customerCode }} · Khách hàng</span>
+                                    </div>
+                                </div>
                             </td>
-                            <td>
-                                <strong class="cus-code">{{ $customerCode }}</strong>
+                            <td role="cell" data-label="Liên hệ" class="cus-contact-cell">
+                                <div class="cus-contact">
+                                    <span class="cus-email">{{ $customer->email ?: '—' }}</span>
+                                    <span class="cus-phone">{{ $customer->phone ?: '—' }}</span>
+                                    @if($customer->address)
+                                        <span class="cus-address"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ $customer->address }}</span>
+                                    @endif
+                                </div>
                             </td>
-                            <td>
-                                <strong class="cus-name">{{ $customerName }}</strong>
+                            <td role="cell" data-label="Ngày đăng ký">
+                                <div>
+                                    <span class="cus-date">{{ $customer->created_at?->format('d/m/Y') ?? '—' }}</span>
+                                    <span class="cus-meta">{{ $customer->created_at?->format('H:i') ?? '' }}</span>
+                                </div>
                             </td>
-                            <td>
-                                <span class="cus-phone">{{ $customer->phone ?: '—' }}</span>
+                            <td role="cell" data-label="Số đơn" class="cus-center">
+                                <strong class="cus-order-count">{{ (int) ($orderCounts[$customer->id_user] ?? 0) }}</strong>
                             </td>
-                            <td>
-                                <span class="cus-email" title="{{ $customer->email }}">
-                                    {{ $customer->email ?: '—' }}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="cus-address" title="{{ $customer->address ?: 'Chưa cập nhật địa chỉ' }}">
-                                    {{ $customer->address ?: '—' }}
-                                </span>
-                            </td>
-                            <td>
+                            <td role="cell" data-label="Trạng thái">
                                 <span class="cus-status {{ $isCustomerActive ? 'cus-status-active' : 'cus-status-inactive' }}">
-                                    {{ $isCustomerActive ? 'Hoạt động' : 'Đã khóa' }}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="cus-date">
-                                    {{ $customer->created_at?->format('d/m/Y') ?? '—' }}
+                                    <i class="fa-solid {{ $isCustomerActive ? 'fa-circle-check' : 'fa-lock' }}" aria-hidden="true"></i>
+                                    {{ $isCustomerActive ? 'Đang hoạt động' : 'Đã khóa' }}
                                 </span>
                             </td>
                             @if ($isAdmin)
-                                <td class="cus-center">
+                                <td role="cell" data-label="Thao tác" class="admin-table-actions cus-center">
                                     <form action="{{ route('admin.customers.toggle-status', $customer->id_user) }}"
                                           method="POST"
                                           class="cus-action-form"
@@ -908,37 +988,27 @@
                                                 title="{{ $isCustomerActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}"
                                                 aria-label="{{ $isCustomerActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}">
                                             <i class="fa-solid {{ $isCustomerActive ? 'fa-lock' : 'fa-lock-open' }}"></i>
+                                            <span class="cus-action-label">{{ $isCustomerActive ? 'Khóa tài khoản' : 'Mở khóa' }}</span>
                                         </button>
                                     </form>
                                 </td>
                             @endif
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="{{ $isAdmin ? 9 : 8 }}" class="cus-empty-state">
+                        <tr role="row" @if($search !== '') id="customerSearchEmpty" @endif>
+                            <td role="cell" colspan="{{ $isAdmin ? 6 : 5 }}" class="cus-empty-state">
                                 <div class="cus-empty-icon">
-                                    <i class="fa-solid fa-users"></i>
+                                    <i @class(['fa-solid', 'fa-magnifying-glass' => $search !== '', 'fa-users' => $search === ''])></i>
                                 </div>
-                                <h3 class="cus-empty-title">Chưa có khách hàng</h3>
+                                <h3 class="cus-empty-title">
+                                    {{ $search !== '' ? 'Không tìm thấy khách hàng' : 'Chưa có khách hàng' }}
+                                </h3>
                                 <p class="cus-empty-description">
-                                    Không có khách hàng phù hợp với trạng thái đã chọn.
+                                    {{ $search !== '' ? 'Vui lòng thử tìm kiếm bằng từ khóa khác.' : 'Không có khách hàng phù hợp với trạng thái đã chọn.' }}
                                 </p>
                             </td>
                         </tr>
                     @endforelse
-
-                    <!-- KHÔNG TÌM THẤY KẾT QUẢ -->
-                    <tr id="customerSearchEmpty" hidden>
-                        <td colspan="{{ $isAdmin ? 9 : 8 }}" class="cus-empty-state">
-                            <div class="cus-empty-icon">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                            </div>
-                            <h3 class="cus-empty-title">Không tìm thấy khách hàng</h3>
-                            <p class="cus-empty-description">
-                                Vui lòng thử tìm kiếm bằng từ khóa khác.
-                            </p>
-                        </td>
-                    </tr>
                 </tbody>
             </table>
         </div>
@@ -951,7 +1021,7 @@
                     <strong>{{ $customers->firstItem() }} - {{ $customers->lastItem() }}</strong>
                     trong tổng số
                     <strong>{{ $customers->total() }}</strong>
-                    khách hàng
+                    tài khoản
                 @else
                     Không có khách hàng trên trang này
                 @endif
@@ -1011,57 +1081,64 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        /* TÌM KIẾM KHÁCH HÀNG */
+
+        // Tìm kiếm toàn bộ dữ liệu qua Controller, không lọc riêng trang hiện tại.
+        const searchForm = document.querySelector('.cus-page .cus-search');
         const searchInput = document.getElementById('customerSearch');
-        const customerRows = Array.from(document.querySelectorAll('.cus-table-row'));
-        const searchEmpty = document.getElementById('customerSearchEmpty');
-        const paginationInfo = document.getElementById('customerPaginationInfo');
-        const originalPaginationText = paginationInfo.textContent.trim().replace(/\s+/g, ' ');
-
-        function normalizeText(value) {
-            return String(value || '')
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .trim();
+        let timer, controller, version = 0, composing = false;
+        function searchUrl() {
+            const url = new URL(searchForm.action, location.href);
+            for (const [key, value] of new FormData(searchForm)) {
+                if (String(value).trim()) url.searchParams.set(key, String(value).trim());
+            }
+            return url;
         }
-
-        function filterCustomers() {
-            const keyword = normalizeText(searchInput.value);
-            let visibleCount = 0;
-
-            customerRows.forEach(function (row) {
-                const searchContent = normalizeText([
-                    row.dataset.code,
-                    row.dataset.name,
-                    row.dataset.phone,
-                    row.dataset.email,
-                    row.dataset.address
-                ].join(' '));
-
-                const matched = searchContent.includes(keyword);
-                row.hidden = !matched;
-
-                if (matched) {
-                    visibleCount++;
-                }
-            });
-
-            searchEmpty.hidden =
-                !keyword ||
-                customerRows.length === 0 ||
-                visibleCount > 0;
-
-            if (keyword) {
-                paginationInfo.textContent =
-                    'Tìm thấy ' + visibleCount + ' khách hàng trên trang hiện tại';
-            } else {
-                paginationInfo.textContent = originalPaginationText;
+        async function loadCustomers(url, push = true) {
+            clearTimeout(timer);
+            if (controller) controller.abort();
+            controller = new AbortController();
+            const current = ++version;
+            const panel = document.querySelector('.cus-page .cus-panel');
+            panel.setAttribute('aria-busy', 'true');
+            try {
+                const response = await fetch(url, {signal: controller.signal, credentials: 'same-origin', cache: 'no-store'});
+                if (!response.ok) throw new Error('Search failed');
+                const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+                if (current !== version) return;
+                const newPanel = next.querySelector('.cus-page .cus-panel');
+                const count = next.querySelector('.cus-page .cus-total-count');
+                if (!newPanel || !count) { location.assign(response.url); return; }
+                panel.replaceWith(newPanel);
+                document.querySelector('.cus-page .cus-total-count').replaceWith(count);
+                if (push) history.replaceState(null, '', url);
+            } catch (error) {
+                if (error.name !== 'AbortError' && current === version) location.assign(url);
+            } finally {
+                if (current === version) document.querySelector('.cus-page .cus-panel')?.removeAttribute('aria-busy');
             }
         }
-
-        searchInput.addEventListener('input', filterCustomers);
+        function scheduleSearch() {
+            clearTimeout(timer);
+            if (controller) controller.abort();
+            version++;
+            document.querySelector('.cus-page .cus-panel')?.setAttribute('aria-busy', 'true');
+            if (!composing && searchForm.checkValidity()) timer = setTimeout(() => loadCustomers(searchUrl()), 350);
+        }
+        searchInput.addEventListener('compositionstart', () => { composing = true; clearTimeout(timer); if (controller) controller.abort(); version++; });
+        searchInput.addEventListener('compositionend', () => { composing = false; scheduleSearch(); });
+        searchInput.addEventListener('input', scheduleSearch);
+        searchForm.addEventListener('submit', event => { event.preventDefault(); if (!composing) loadCustomers(searchUrl()); });
+        // Giữ từ khóa mới nhất khi chọn trạng thái, kể cả đang chờ debounce.
+        document.addEventListener('click', event => {
+            const link = event.target.closest('.cus-page .cus-tab, .cus-page .cus-pagination a[href]');
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const url = new URL(link.href);
+            if (link.matches('.cus-tab') || (url.searchParams.get('search') || '') !== searchInput.value.trim()) url.searchParams.delete('page');
+            if (searchInput.value.trim()) url.searchParams.set('search', searchInput.value.trim());
+            else url.searchParams.delete('search');
+            location.assign(url);
+        });
 
         /* KHAI BÁO POPUP */
         const modal = document.getElementById('customerConfirmModal');
@@ -1074,7 +1151,7 @@
         const closeButton = document.getElementById('customerModalClose');
         const cancelButton = document.getElementById('customerModalCancel');
         const confirmButton = document.getElementById('customerModalConfirm');
-        const actionForms = document.querySelectorAll('.cus-action-form');
+        const actionForms = () => document.querySelectorAll('.cus-action-form');
 
         let selectedForm = null;
         let submitting = false;
@@ -1149,8 +1226,9 @@
         });
 
         /* CHẶN GỬI FORM KHI CHƯA XÁC NHẬN */
-        actionForms.forEach(function (form) {
-            form.addEventListener('submit', function (event) {
+        document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!form.matches('.cus-page .cus-action-form')) return;
                 event.preventDefault();
 
                 if (submitting) return;
@@ -1168,7 +1246,6 @@
                 }
 
                 openConfirmModal(form);
-            });
         });
 
         /* HỦY THAO TÁC */
@@ -1228,7 +1305,7 @@
                 modal.close();
             }
 
-            actionForms.forEach(function (form) {
+            actionForms().forEach(function (form) {
                 const button = form.querySelector('button[type="submit"]');
 
                 if (button) {
@@ -1239,7 +1316,7 @@
             confirmButton.disabled = false;
             cancelButton.disabled = false;
             closeButton.disabled = false;
-            filterCustomers();
+
         });
     });
 </script>

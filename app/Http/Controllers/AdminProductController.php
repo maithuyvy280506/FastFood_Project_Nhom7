@@ -24,16 +24,35 @@ class AdminProductController extends Controller
             'status' => ['nullable', 'in:0,1'],
         ]);
 
-        $products = Product::query()
+        $search = trim($filters['search'] ?? '');
+        if (class_exists(\Normalizer::class)) {
+            $search = \Normalizer::normalize($search, \Normalizer::FORM_C) ?: $search;
+        }
+        $productsQuery = Product::query()
             ->join('categories', 'categories.id_category', '=', 'products.id_category')
-            ->select('products.*', 'categories.name as category_name')
-            ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
-                $query->where('products.name', 'like', '%'.$search.'%');
-            })
-            ->when($filters['category'] ?? null, function (Builder $query, string $category): void {
+            ->select('products.*', 'categories.name as category_name');
+
+        if ($search !== '') {
+            // Tìm chính xác theo mã món MA001, MA1 hoặc #MA001.
+            if (preg_match('/^#?MA0*([0-9]+)$/iD', $search, $matches)) {
+                $productsQuery->where('products.id_product', ltrim($matches[1], '0') ?: '0');
+            } else {
+                // MySQL: từ khóa có dấu phải khớp dấu, không phân biệt hoa thường.
+                $hasDiacritics = preg_match('/[^\x00-\x7F]/u', $search) === 1;
+                $collation = $hasDiacritics ? 'utf8mb4_bin' : 'utf8mb4_unicode_ci';
+                $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
+                $productsQuery->where(function (Builder $query) use ($pattern, $collation): void {
+                    $query->whereRaw("LOWER(CONVERT(products.name USING utf8mb4)) COLLATE {$collation} LIKE LOWER(CONVERT(? USING utf8mb4)) COLLATE {$collation} ESCAPE '!'", [$pattern])
+                        ->orWhereRaw("LOWER(CONVERT(categories.name USING utf8mb4)) COLLATE {$collation} LIKE LOWER(CONVERT(? USING utf8mb4)) COLLATE {$collation} ESCAPE '!'", [$pattern]);
+                });
+            }
+        }
+
+        $products = $productsQuery
+            ->when($filters['category'] ?? null, function (Builder $query, $category): void {
                 $query->where('products.id_category', $category);
             })
-            ->when(array_key_exists('status', $filters) && $filters['status'] !== null, function (Builder $query) use ($filters): void {
+            ->when(isset($filters['status']) && $filters['status'] !== '', function (Builder $query) use ($filters): void {
                 $query->where('products.is_active', $filters['status']);
             })
             ->orderByDesc('products.id_product')

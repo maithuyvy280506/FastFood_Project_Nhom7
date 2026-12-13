@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -52,7 +52,7 @@
             gap: 25px;
         }
         .logo {
-            font-size: 22px;
+            font-size: var(--ff-font-title);
             font-weight: 900;
             color: #e74c3c;
             text-decoration: none;
@@ -68,7 +68,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            font-size: 13px;
+            font-size: var(--ff-font-text);
             color: #555;
             background: #fff5f2;
             border: 1px solid #ffcca3;
@@ -76,6 +76,7 @@
             border-radius: 20px;
             cursor: pointer;
             transition: background 0.2s;
+            white-space: nowrap;
         }
         .delivery-location:hover {
             background: #ffe8d6;
@@ -88,6 +89,7 @@
             text-overflow: ellipsis;
             display: inline-block;
             vertical-align: middle;
+            min-width: 0;
         }
         .header-center {
             flex: 1;
@@ -101,7 +103,7 @@
             border-radius: 20px;
             border: 1px solid #ffcca3;
             outline: none;
-            font-size: 14px;
+            font-size: var(--ff-font-control);
             background-color: #fffcfb;
             transition: all 0.3s;
         }
@@ -132,10 +134,11 @@
             padding: 8px 22px;
             border-radius: 20px;
             text-decoration: none;
-            font-size: 14px;
+            font-size: var(--ff-font-control);
             font-weight: bold;
             box-shadow: 0 3px 6px rgba(231, 76, 60, 0.3);
             transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
         }
         .user-auth-btn:hover {
             transform: translateY(-1px);
@@ -144,20 +147,30 @@
 
         /* --- USER DROPDOWN PANEL & AVATAR --- */
         .user-profile {
+            position: relative;
+        }
+        .user-profile-toggle {
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 14px;
+            font-size: var(--ff-font-text);
             font-weight: bold;
             color: #333;
             cursor: pointer;
-            position: relative;
+            border: 0;
+            background: transparent;
             padding: 5px 10px;
             border-radius: 20px;
             transition: background 0.2s;
         }
-        .user-profile:hover {
+        .user-profile-toggle:hover {
             background: #fff5f2;
+        }
+        .header-user-name {
+            max-width: 160px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .header-avatar {
             width: 32px;
@@ -199,6 +212,7 @@
         .dropdown-avatar {
             width: 50px;
             height: 50px;
+            flex-shrink: 0;
             color: white;
             border-radius: 50%;
             display: flex;
@@ -210,8 +224,9 @@
         }
         .dropdown-user-info h4 {
             margin: 0;
-            font-size: 16px;
+            font-size: var(--ff-font-heading);
             color: #333;
+            overflow-wrap: anywhere;
         }
         .dropdown-user-info p {
             margin: 4px 0 0;
@@ -221,7 +236,7 @@
         }
         .dropdown-section-title {
             padding: 15px 20px 5px;
-            font-size: 12px;
+            font-size: var(--ff-font-small);
             font-weight: bold;
             color: #ff9f43;
             text-transform: uppercase;
@@ -238,7 +253,7 @@
             padding: 12px 20px;
             text-decoration: none;
             color: #333;
-            font-size: 14px;
+            font-size: var(--ff-font-text);
             transition: background 0.2s;
             border-bottom: 1px solid #f9f9f9;
         }
@@ -284,6 +299,7 @@
             z-index: 2000;
             justify-content: center;
             align-items: center;
+            padding: 12px;
             opacity: 0;
             transition: opacity 0.3s ease;
         }
@@ -293,7 +309,9 @@
         }
         .address-modal {
             background: #fff;
-            width: 450px;
+            width: min(450px, 100%);
+            max-height: 100%;
+            overflow-y: auto;
             padding: 25px;
             border-radius: 12px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
@@ -325,7 +343,8 @@
             box-shadow: 0 18px 50px rgba(47, 53, 66, 0.25);
             border: 1px solid #ffe8d6;
             text-align: center;
-            overflow: hidden;
+            max-height: 100%;
+            overflow-y: auto;
             animation: orderSuccessPop 0.24s ease-out;
         }
         .order-success-body {
@@ -347,7 +366,7 @@
         .order-success-modal h2 {
             margin: 0 0 8px;
             color: #2f3542;
-            font-size: 22px;
+            font-size: var(--ff-font-dialog);
         }
         .order-success-modal p {
             margin: 0;
@@ -392,7 +411,7 @@
             justify-content: center;
             text-decoration: none;
             font-weight: bold;
-            font-size: 14px;
+            font-size: var(--ff-font-control);
             cursor: pointer;
         }
         .order-success-actions a {
@@ -467,6 +486,8 @@
         }
         .site-toast-content {
             flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
             padding-top: 1px;
         }
         .site-toast-content strong {
@@ -521,7 +542,7 @@
             padding: 12px 15px 12px 40px;
             border: 1px solid #ddd;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: var(--ff-font-control);
             outline: none;
             transition: border-color 0.3s;
         }
@@ -538,7 +559,7 @@
             border: none;
             border-radius: 8px;
             font-weight: bold;
-            font-size: 14px;
+            font-size: var(--ff-font-control);
             cursor: pointer;
             transition: background 0.2s;
         }
@@ -569,9 +590,20 @@
         .fixed-menu-btn:hover {
             box-shadow: 0 4px 10px rgba(231, 76, 60, 0.2);
         }
+        .menu-toggle-icon {
+            width: 16px;
+            height: 2px;
+            border-radius: 2px;
+            background: currentColor;
+            box-shadow: 0 -5px currentColor, 0 5px currentColor;
+        }
         .fixed-menu-btn.faded {
             left: 15px;
             opacity: 0.4;
+        }
+        .fixed-menu-btn.admin-menu-btn,
+        .sidebar-backdrop {
+            display: none;
         }
 
         /* --- LAYOUT CHÍNH --- */
@@ -596,7 +628,7 @@
         }
         .sidebar-section-title {
             padding: 15px 20px 8px;
-            font-size: 11px;
+            font-size: var(--ff-font-badge);
             text-transform: uppercase;
             color: #ff9f43;
             font-weight: bold;
@@ -613,7 +645,7 @@
             padding: 12px 20px;
             color: #333;
             text-decoration: none;
-            font-size: 14px;
+            font-size: var(--ff-font-text);
             transition: all 0.2s;
             border-left: 4px solid transparent;
             padding-right: 45px;
@@ -636,6 +668,7 @@
         .main-content {
             margin-left: 260px;
             flex: 1;
+            min-width: 0;
             padding: 25px;
             transition: margin-left 0.3s ease;
             display: flex;
@@ -652,7 +685,7 @@
             color: #ffffff;
             padding: 30px;
             text-align: center;
-            font-size: 13px;
+            font-size: var(--ff-font-small);
             border-top: 3px solid #ff9f43;
             width: 100%;
             position: relative;
@@ -661,6 +694,215 @@
         .footer p {
             margin-bottom: 6px;
             color: #bbb;
+        }
+
+        @media (max-width: 960px) {
+            html {
+                --header-height: 63px;
+                scroll-padding-top: calc(var(--header-height) + 12px);
+            }
+            html:has(.delivery-location) {
+                --header-height: 105px;
+            }
+            html:has(.header-center) {
+                --header-height: 155px;
+            }
+            .header-container {
+                height: var(--header-height);
+                display: grid;
+                grid-template-columns: 44px minmax(0, 1fr) auto;
+                grid-template-rows: 44px;
+                grid-template-areas: "menu logo account";
+                gap: 6px;
+                padding: 8px 10px;
+            }
+            .header-container:has(.delivery-location) {
+                grid-template-rows: 44px 36px;
+                grid-template-areas: "menu logo account" "address address address";
+            }
+            .header-container:has(.header-center) {
+                grid-template-rows: 44px 36px 44px;
+                grid-template-areas: "menu logo account" "address address address" "search search search";
+            }
+            .header-left {
+                display: contents;
+            }
+            .logo {
+                grid-area: logo;
+                font-size: var(--ff-font-title);
+                letter-spacing: 0;
+            }
+            .delivery-location {
+                grid-area: address;
+                height: 36px;
+                min-width: 0;
+                padding: 0 12px;
+            }
+            .delivery-location strong {
+                max-width: none;
+            }
+            .header-center {
+                grid-area: search;
+                max-width: none;
+                margin: 0;
+            }
+            .search-input {
+                height: 44px;
+                font-size: var(--ff-font-control);
+            }
+            .search-btn {
+                right: 0;
+                width: 44px;
+                height: 44px;
+            }
+            .header-right {
+                grid-area: account;
+                justify-content: flex-end;
+            }
+            .user-auth-btn,
+            .user-profile-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 44px;
+                min-height: 44px;
+                padding: 4px 10px;
+            }
+            .user-auth-btn {
+                font-size: var(--ff-font-control);
+            }
+            .header-user-name {
+                display: none;
+            }
+            .user-dropdown-panel {
+                top: calc(100% + 6px);
+                width: min(320px, calc(100vw - 20px));
+                max-height: calc(100dvh - 68px);
+                overflow-y: auto;
+            }
+            .fixed-menu-btn,
+            .fixed-menu-btn.admin-menu-btn {
+                grid-area: menu;
+                position: static;
+                width: 44px;
+                height: 44px;
+                display: flex;
+                opacity: 1;
+            }
+            .wrapper {
+                margin-top: var(--header-height);
+            }
+            .sidebar,
+            .sidebar.collapsed {
+                top: var(--header-height);
+                left: 0;
+                height: calc(100dvh - var(--header-height));
+                width: min(290px, 85vw);
+                visibility: hidden;
+                transform: translateX(-100%);
+                overscroll-behavior-y: contain;
+                z-index: 980;
+            }
+            .sidebar.is-open {
+                visibility: visible;
+                transform: translateX(0);
+            }
+            .wrapper:has(.sidebar.is-open) .sidebar-backdrop {
+                display: block;
+                position: fixed;
+                inset: var(--header-height) 0 0;
+                border: 0;
+                background: rgba(0, 0, 0, 0.35);
+                z-index: 970;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 14px clamp(12px, 3vw, 24px);
+                overflow-wrap: anywhere;
+                transition: none;
+            }
+            .main-content :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
+            .address-input-wrapper input {
+                max-width: 100%;
+                font-size: var(--ff-font-control);
+            }
+            .close-modal {
+                min-width: 44px;
+                min-height: 44px;
+                margin: -8px -8px -8px 0;
+            }
+            .btn-save-address {
+                min-height: 44px;
+            }
+            .sidebar-menu li a,
+            .dropdown-menu-list li a {
+                min-height: 44px;
+            }
+            .site-toast {
+                top: calc(var(--header-height) + 8px);
+                right: 10px;
+                width: min(390px, calc(100% - 20px));
+                transform: translateY(-8px);
+            }
+            .address-modal,
+            .order-success-body,
+            .footer {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 599px) {
+            html:has(.delivery-location) {
+                --header-height: 77px;
+            }
+            html:has(.header-center) {
+                --header-height: 125px;
+            }
+            .header-container:has(.delivery-location) {
+                grid-template-rows: 22px 32px;
+                grid-template-areas: "menu logo account" "menu address account";
+                row-gap: 4px;
+            }
+            .header-container:has(.header-center) {
+                grid-template-rows: 22px 32px 44px;
+                grid-template-areas: "menu logo account" "menu address account" "search search search";
+            }
+            .header-container:has(.delivery-location) .delivery-location {
+                height: 32px;
+                padding-inline: 8px;
+                font-size: var(--ff-font-text);
+            }
+            .order-success-actions {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+            }
+        }
+
+        @media (max-width: 360px) {
+            .order-success-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 600px) and (max-width: 960px) {
+            html:has(.delivery-location):not(:has(.header-center)) {
+                --header-height: 63px;
+            }
+            .header-container:has(.delivery-location):not(:has(.header-center)) {
+                grid-template-columns: 44px auto minmax(0, 1fr) auto;
+                grid-template-rows: 44px;
+                grid-template-areas: "menu logo address account";
+            }
+            html:has(.header-center) {
+                --header-height: 113px;
+            }
+            .header-container:has(.header-center) {
+                grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) auto;
+                grid-template-rows: repeat(2, 44px);
+                grid-template-areas: "menu logo logo account" "address address search search";
+            }
+            .header-container .delivery-location {
+                height: 44px;
+            }
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
@@ -681,7 +923,6 @@
         $currentController = Request()->route()->getActionname(); // Hoặc lấy tên controller hiện tại
         $currentRole = session('user_role', ''); // Role từ MySQL: 0 (Customer), 1 (Admin), 2 (Staff)
         $isAdminArea = in_array((int) $currentRole, [1, 2], true);
-        $hideSidebar = $isAdminArea; // Tùy chỉnh ẩn hiện sidebar theo ý bạn
         $userFullName = session('user_name', '');
         $userEmail = session('user_email', 'user.email@gmail.com');
         $userPhone = session('user_phone', '0901 234 567');
@@ -698,37 +939,37 @@
         }
     @endphp
 
-    <!-- NÚT MENU CỐ ĐỊNH -->
-    @if (!$hideSidebar)
-        <button id="menuToggleBtn" class="fixed-menu-btn" onclick="toggleSidebar()">
-            <i class="fa-solid fa-bars"></i>
-        </button>
-    @endif
-
     <!-- HEADER -->
     <header class="header-container">
         <div class="header-left">
+            <button type="button" id="menuToggleBtn" class="fixed-menu-btn {{ $isAdminArea ? 'admin-menu-btn' : '' }}"
+                    aria-controls="appSidebar" aria-label="Menu điều hướng" onclick="toggleSidebar()">
+                <span class="menu-toggle-icon" aria-hidden="true"></span>
+            </button>
             <a href="{{ url('/foods') }}" class="logo">
                 FASTFOOD STORE
             </a>
             @if (!$isAdminArea)
-                <div class="delivery-location" onclick="openAddressModal()">
+                <button type="button" class="delivery-location" onclick="openAddressModal()">
                     <i class="fa-solid fa-location-dot"></i>
                     <span>Giao đến:</span>
                     <strong id="displayAddress">{{ $userAddress }}</strong>
-                </div>
+                </button>
             @endif
         </div>
         {{-- Thanh tìm kiếm chỉ hiển thị ở trang chủ --}}
         @if ((request()->path() === '/' || request()->is('foods')) && !$isAdminArea)
             <div class="header-center">
-                <form action="{{ url('/foods') }}" method="GET">
-                    <input type="text"
+                <form action="{{ url('/foods') }}" method="GET" data-search-form>
+                    @if(is_string(request()->query('category')))
+                        <input type="hidden" name="category" value="{{ request()->query('category') }}">
+                    @endif
+                    <input type="search"
                         name="search"
                         class="search-input"
                         placeholder="Tìm món ăn, nước uống..."
-                        value="{{ request('search') }}">
-                    <button type="submit" class="search-btn">
+                        value="{{ $search ?? \App\Support\DatabaseSearch::keyword(request()) }}">
+                    <button type="submit" class="search-btn" aria-label="Tìm món ăn">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                 </form>
@@ -736,11 +977,12 @@
         @endif
         <div class="header-right">
             @if (!empty($userFullName))
-                <div class="user-profile" onclick="toggleUserDropdown(event)">
-                    <div class="header-avatar" style="background-color: {{ $avatarBgColor }};">
-                        {{ $avatarLetter }}
-                    </div>
-                        <span>{{ mb_strtoupper($userFullName, 'UTF-8') }}</span>
+                <div class="user-profile">
+                    <button type="button" class="user-profile-toggle" aria-label="Tài khoản"
+                            aria-controls="userDropdownPanel" aria-expanded="false" onclick="toggleUserDropdown()">
+                        <span class="header-avatar" style="background-color: {{ $avatarBgColor }};">{{ $avatarLetter }}</span>
+                        <span class="header-user-name">{{ mb_strtoupper($userFullName, 'UTF-8') }}</span>
+                    </button>
                     <div class="user-dropdown-panel" id="userDropdownPanel">
                         <div class="dropdown-header">
                             <div class="dropdown-avatar" style="background-color: {{ $avatarBgColor }};">
@@ -788,6 +1030,7 @@
         </div>
     </header>
     <div class="wrapper">
+        <button type="button" class="sidebar-backdrop" tabindex="-1" aria-label="Đóng menu" onclick="setMobileSidebar(false)"></button>
         @if ($isAdminArea)
             @include('layouts.sidebar_admin')
         @else
@@ -838,13 +1081,9 @@
                     </div>
                     <div class="order-success-actions">
                         <button type="button" onclick="window.location.href='{{ url('/foods') }}'">Tiếp tục mua</button>
-                        @if ($orderSuccess['payment_pending'] ?? false)
-                            <a href="#bankTransferPayment" onclick="closeOrderSuccessModal()">Xem mã QR chuyển khoản</a>
-                        @else
-                            <a href="{{ route('customer.orders.index') }}">
-                                Xem đơn hàng <i class="fa-solid fa-arrow-right" style="margin-left:7px;"></i>
-                            </a>
-                        @endif
+                        <a href="{{ route('customer.orders.index') }}">
+                            Xem đơn hàng <i class="fa-solid fa-arrow-right" style="margin-left:7px;"></i>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -860,6 +1099,23 @@
 
     <!-- SCRIPT XỬ LÝ GIAO DIỆN -->
     <script>
+        document.querySelectorAll('[data-search-form]').forEach((form) => {
+            const search = form.elements.namedItem('search');
+            if (search instanceof HTMLInputElement && search.defaultValue.trim() !== '') {
+                let clearTimer;
+                search.addEventListener('input', (event) => {
+                    window.clearTimeout(clearTimer);
+                    if (!event.isComposing && !search.value.trim()) {
+                        clearTimer = window.setTimeout(() => form.requestSubmit(), 450);
+                    }
+                });
+                form.addEventListener('submit', () => window.clearTimeout(clearTimer));
+            }
+            form.querySelectorAll('[data-submit-on-change]').forEach((filter) => {
+                filter.addEventListener('change', () => form.requestSubmit());
+            });
+        });
+
         function showSiteToast(message, type = 'success') {
             const existingToast = document.querySelector('.site-toast');
             if (existingToast) existingToast.remove();
@@ -904,31 +1160,71 @@
             window.location.href = targetUrl;
         }
 
-        function toggleSidebar() {
-            const sidebar = document.getElementById('appSidebar');
-            const content = document.getElementById('appContent');
-            const button = document.getElementById('menuToggleBtn');
-            if (!sidebar || !content) return;
+        const mobileLayout = window.matchMedia('(max-width: 960px)');
+        const sidebar = document.getElementById('appSidebar');
+        const menuButton = document.getElementById('menuToggleBtn');
+        const profileButton = document.querySelector('.user-profile-toggle');
+        const profilePanel = document.getElementById('userDropdownPanel');
 
-            sidebar.classList.toggle('collapsed');
-            content.classList.toggle('expanded', sidebar.classList.contains('collapsed'));
-            if (button) button.classList.toggle('faded');
+        function setMobileSidebar(open) {
+            sidebar.classList.toggle('is-open', open);
+            menuButton.setAttribute('aria-expanded', String(open));
+            if (open) setUserDropdown(false);
         }
 
-        function toggleUserDropdown(event) {
-            event.stopPropagation();
-            const panel = document.getElementById('userDropdownPanel');
-            if (panel) panel.classList.toggle('active');
-        }
-
-        window.onclick = function (event) {
-            if (!event.target.closest('.user-profile')) {
-                const dropdowns = document.getElementsByClassName('user-dropdown-panel');
-                for (let index = 0; index < dropdowns.length; index++) {
-                    dropdowns[index].classList.remove('active');
-                }
+        function syncSidebar() {
+            setMobileSidebar(false);
+            if (!mobileLayout.matches) {
+                menuButton.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
             }
-        };
+        }
+
+        mobileLayout.addEventListener('change', syncSidebar);
+        syncSidebar();
+
+        function toggleSidebar() {
+            if (mobileLayout.matches) {
+                setMobileSidebar(!sidebar.classList.contains('is-open'));
+                return;
+            }
+
+            const content = document.getElementById('appContent');
+            const collapsed = sidebar.classList.toggle('collapsed');
+            content.classList.toggle('expanded', collapsed);
+            menuButton.classList.toggle('faded', collapsed);
+            menuButton.setAttribute('aria-expanded', String(!collapsed));
+        }
+
+        function setUserDropdown(open) {
+            if (!profilePanel) return;
+            profilePanel.classList.toggle('active', open);
+            profileButton.setAttribute('aria-expanded', String(open));
+        }
+
+        function toggleUserDropdown() {
+            const open = !profilePanel.classList.contains('active');
+            if (open && mobileLayout.matches) setMobileSidebar(false);
+            setUserDropdown(open);
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.user-profile')) {
+                setUserDropdown(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+
+            if (sidebar.classList.contains('is-open')) {
+                setMobileSidebar(false);
+                menuButton.focus();
+            }
+            if (profilePanel?.classList.contains('active')) {
+                setUserDropdown(false);
+                profileButton.focus();
+            }
+        });
 
         function openAddressModal() {
             if (!@json(session()->has('user_email'))) {

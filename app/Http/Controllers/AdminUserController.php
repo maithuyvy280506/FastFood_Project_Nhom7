@@ -14,42 +14,113 @@ class AdminUserController extends Controller
 {
     // ==================== DANH SÁCH NHÂN VIÊN ====================
 
-    public function index(Request $request): View
-    {
-        $status = $request->query('status');
+public function index(Request $request): View
+{
+    $status = $request->query('status');
 
-        abort_if(
-            $status !== null &&
-            (! is_string($status) ||
-            ! in_array($status, ['active', 'inactive'], true)),
-            400,
-            'Trạng thái nhân viên không hợp lệ.'
-        );
+    abort_if(
+        $status !== null &&
+        (!is_string($status) ||
+        !in_array($status, ['active', 'inactive'], true)),
+        400,
+        'Trạng thái nhân viên không hợp lệ.'
+    );
 
-        $usersQuery = User::query()
-            ->whereIn('role', [1, 2])
-            ->orderBy('name');
+    $validated = $request->validate([
+        'search' => ['nullable', 'string', 'max:100'],
+    ]);
 
-        // Lọc tài khoản đang hoạt động
-        if ($status === 'active') {
-            $usersQuery->where('status', 1);
+    $search = trim($validated['search'] ?? '');
+    $keyword = mb_strtolower($search, 'UTF-8');
+
+    $usersQuery = User::query()
+        ->whereIn('role', [1, 2]);
+
+    if ($keyword !== '') {
+
+        // Tìm chính xác theo mã nhân viên
+        if (preg_match('/^u([0-9]+)$/i', $keyword, $matches)) {
+            $usersQuery->where(
+                'id_user',
+                ltrim($matches[1], '0') ?: '0'
+            );
         }
 
-        // Lọc tài khoản đã khóa
-        elseif ($status === 'inactive') {
-            $usersQuery->where('status', 0);
+        // Tìm theo số điện thoại
+        elseif (preg_match('/^[0-9]+$/D', $keyword)) {
+            $usersQuery->whereRaw(
+                'LOCATE(?, phone) > 0',
+                [$keyword]
+            );
         }
 
-        $users = $usersQuery
-            ->paginate(10)
-            ->withQueryString();
+        // Chỉ tìm email đầy đủ hoặc một phần email
+        // khi từ khóa có ký tự @
+        elseif (str_contains($keyword, '@')) {
+            $usersQuery->whereRaw(
+                'LOCATE(
+                    CAST(? AS BINARY),
+                    CAST(LOWER(email) AS BINARY)
+                ) > 0',
+                [$keyword]
+            );
+        }
 
-        return view('admin.users.index', [
-            'users' => $users,
-            'activeStatus' => $status,
-        ]);
+        // Tìm theo vai trò Admin
+        elseif ($keyword === 'admin') {
+            $usersQuery->where('role', 1);
+        }
+
+        // Tìm theo vai trò Staff
+        elseif ($keyword === 'staff') {
+            $usersQuery->where('role', 2);
+        }
+
+        // Tìm theo họ tên hoặc tên đăng nhập
+        // Không tìm trong phần tên miền email
+        else {
+            $usersQuery->where(function ($query) use ($keyword) {
+
+                $query->whereRaw(
+                    'LOCATE(
+                        CAST(? AS BINARY),
+                        CAST(LOWER(name) AS BINARY)
+                    ) > 0',
+                    [$keyword]
+                );
+
+                $query->orWhereRaw(
+                    "LOCATE(
+                        CAST(? AS BINARY),
+                        CAST(
+                            LOWER(SUBSTRING_INDEX(email, '@', 1))
+                            AS BINARY
+                        )
+                    ) > 0",
+                    [$keyword]
+                );
+            });
+        }
     }
 
+    // Lọc trạng thái
+    if ($status === 'active') {
+        $usersQuery->where('status', 1);
+    } elseif ($status === 'inactive') {
+        $usersQuery->where('status', 0);
+    }
+
+    $users = $usersQuery
+        ->orderByDesc('id_user')
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('admin.users.index', [
+        'users' => $users,
+        'activeStatus' => $status,
+        'search' => $search,
+    ]);
+}
     // ==================== GIAO DIỆN THÊM NHÂN VIÊN ====================
 
     public function create(): View
@@ -87,89 +158,43 @@ class AdminUserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email'),
-            ],
-
-            'phone' => [
-                'nullable',
-                'string',
-                'regex:/^[0-9]{10}$/',
-            ],
-
-            'password' => [
-                'required',
-                'string',
-                'min:6',
-            ],
-
-            'role' => [
-                'required',
-                'integer',
-                'in:1,2',
-            ],
-
-            'status' => [
-                'required',
-                'integer',
-                'in:0,1',
-            ],
-
-        ], [
-            'name.required' => 'Vui lòng nhập họ và tên.',
-
-            'name.max' => 'Họ tên không được vượt quá 255 ký tự.',
-
-            'email.required' => 'Vui lòng nhập email.',
-
-            'email.email' => 'Email không đúng định dạng.',
-
-            'email.unique' => 'Email đã được sử dụng.',
-
-            'phone.regex' => 'Số điện thoại phải gồm 10 chữ số.',
-
-            'password.required' => 'Vui lòng nhập mật khẩu.',
-
-            'password.min' => 'Mật khẩu phải có ít nhất 6 ký tự.',
-
-            'role.required' => 'Vui lòng chọn chức vụ.',
-
-            'role.in' => 'Chức vụ không hợp lệ.',
-
-            'status.required' => 'Vui lòng chọn trạng thái tài khoản.',
-
-            'status.in' => 'Trạng thái tài khoản không hợp lệ.',
+        $request->merge([
+            'name' => is_string($request->input('name')) ? trim($request->input('name')) : $request->input('name'),
+            'email' => is_string($request->input('email')) ? strtolower(trim($request->input('email'))) : $request->input('email'),
         ]);
 
-        // Lưu tài khoản xuống database
+        $validated = $request->validate([
+            'name' => ['bail', 'required', 'string', 'max:255', 'regex:/^[\p{L}\p{M}]+(?:[ \'-]+[\p{L}\p{M}]+)*$/u'],
+            'email' => ['bail', 'required', 'string', 'email', 'max:255', 'regex:/^[a-z0-9]+(?:\.[a-z0-9]+)*@gmail\.com$/iD', Rule::unique('users', 'email')],
+            'phone' => ['bail', 'required', 'string', 'regex:/^0[35789][0-9]{8}$/D'],
+            'password' => ['bail', 'required', 'string', 'min:6', 'max:72'],
+        ], [
+            'name.required' => 'Vui lòng nhập họ và tên.',
+            'name.string' => 'Họ tên không hợp lệ.',
+            'name.max' => 'Họ tên không được vượt quá 255 ký tự.',
+            'name.regex' => 'Họ tên chỉ được chứa chữ cái, khoảng trắng, dấu gạch nối hoặc dấu nháy.',
+            'email.required' => 'Vui lòng nhập Gmail.',
+            'email.string' => 'Gmail không hợp lệ.',
+            'email.email' => 'Email không đúng định dạng.',
+            'email.regex' => 'Vui lòng nhập đúng địa chỉ Gmail (@gmail.com).',
+            'email.max' => 'Gmail không được vượt quá 255 ký tự.',
+            'email.unique' => 'Email đã được sử dụng.',
+            'phone.required' => 'Vui lòng nhập số điện thoại.',
+            'phone.string' => 'Số điện thoại không hợp lệ.',
+            'phone.regex' => 'Số điện thoại di động phải gồm 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.',
+            'password.required' => 'Vui lòng nhập mật khẩu.',
+            'password.string' => 'Mật khẩu không hợp lệ.',
+            'password.min' => 'Mật khẩu phải có ít nhất 6 ký tự.',
+            'password.max' => 'Mật khẩu không được vượt quá 72 ký tự.',
+        ]);
+
         User::create([
-            'name' => mb_strtoupper(
-                trim($validated['name']),
-                'UTF-8'
-            ),
-
-            'email' => trim($validated['email']),
-
-            'phone' => $validated['phone'] ?? null,
-
-            // Giữ cách xử lý mật khẩu của Model hiện tại
+            'name' => mb_strtoupper($validated['name'], 'UTF-8'),
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
             'password' => $validated['password'],
-
-            // Lấy chức vụ được chọn trên giao diện
-            'role' => (int) $validated['role'],
-
-            // Lấy trạng thái được chọn trên giao diện
-            'status' => (int) $validated['status'],
+            'role' => 2,
+            'status' => 1,
         ]);
 
         return redirect()

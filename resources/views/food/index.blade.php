@@ -8,15 +8,28 @@
     $currentRole = session('user_role', '');
     $isPrivileged = in_array((int) $currentRole, [1, 2], true);
 
-    // Lấy danh sách banner
-    $banners = $dbBanners ?? [
-        "https://intphcm.com/data/upload/poster-tra-sua-dac-sac.jpg",
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR03s-glNZWJrtSzIFiV7F_bkyWtsAqhfhEiHoGzLWF_jIFErBcpJHAiko&s=10",
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZHwHt-FZuhlg8cIdDZwqSYFhBE5i3LJ3qcGYqgH7YuyJtw0-np-u4PLK&s=10",
-        "https://img.magnific.com/psd-mien-phi/mau-banner-anh-bia-facebook-thuc-don-mon-an-va-pizza-ngon_120329-4878.jpg?semt=ais_hybrid&w=740&q=80",
-        "https://cdn.s99.vn/ss1/prod/product/5fff27bb45cef24f69225ae6a2425871.jpg"
-    ];
-    $banners = collect($banners)->values()->all();
+    // Đọc đường dẫn gốc từ DB, không dùng URL đã ghép trong FoodController.
+    $banners = \App\Models\Banner::query()
+        ->where('status', 1)->orderByDesc('id_banner')->pluck('image')
+        ->map(function ($image) {
+            $image = trim(str_replace('\\', '/', (string) $image));
+            if ($image === '') return null;
+            if (preg_match('~^https?://~i', $image)) return $image;
+            $image = ltrim($image, '/');
+            foreach (['storage/app/public/', 'public/storage/', 'storage/', 'public/'] as $prefix) {
+                if (str_starts_with($image, $prefix)) {
+                    $image = substr($image, strlen($prefix));
+                    break;
+                }
+            }
+            if (str_contains($image, '..') || $image === '') return null;
+            $path = implode('/', array_map('rawurlencode', explode('/', $image)));
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($image)) {
+                return '/storage/'.$path;
+            }
+            if (is_file(public_path($image))) return '/'.$path;
+            return '/storage/'.$path;
+        })->filter()->values()->all();
     $totalBanners = count($banners);
     $trackWidth = ($totalBanners * 100) . "%";
     $slideWidth = $totalBanners > 0 ? (100.0 / $totalBanners) . "%" : "0%";
@@ -214,7 +227,7 @@
         flex-direction: column;
     }
     .food-name {
-        font-size: 16px;
+        font-size: var(--ff-font-text);
         font-weight: bold;
         line-height: 1.5;
         margin-bottom: 5px;
@@ -228,7 +241,7 @@
         color: #d65c43;
     }
     .food-desc {
-        font-size: 13px;
+        font-size: var(--ff-font-small);
         color: #747d8c;
         margin-bottom: 12px;
         min-height: 36px;
@@ -250,14 +263,14 @@
     .food-price {
         color: #d65c43;
         font-weight: bold;
-        font-size: 16px;
+        font-size: var(--ff-font-price);
         white-space: nowrap;
     }
     .old-price {
         display: block;
         text-decoration: line-through;
         color: #a4b0be;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         line-height: 1.4;
     }
     .btn-add {
@@ -295,7 +308,7 @@
         padding: 14px 20px;
         border-radius: 9px;
         margin: 30px 0 15px;
-        font-size: 17px;
+        font-size: var(--ff-font-heading);
         font-weight: bold;
         text-transform: uppercase;
         box-shadow: 0 4px 12px rgba(214,92,67,.2);
@@ -356,7 +369,7 @@
     }
     .food-empty p {
         margin: 0;
-        font-size: 14px;
+        font-size: var(--ff-font-text);
     }
 
     /* ==================== GIỎ HÀNG CỐ ĐỊNH ==================== */
@@ -364,7 +377,7 @@
         position: fixed;
         bottom: 30px;
         right: 30px;
-        z-index: 9999;
+        z-index: 960;
     }
     .floating-cart-button {
         position: relative;
@@ -428,34 +441,75 @@
         .food-info {
             padding: 10px;
         }
+        .price-row {
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .btn-add {
+            min-width: 44px;
+            min-height: 44px;
+        }
     }
     @media (max-width: 480px) {
+        .banner-wrapper {
+            margin-bottom: 14px;
+        }
+        .banner-grid-2 {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .banner-grid-2 .banner-slider-container + .banner-slider-container {
+            display: none;
+        }
         .banner-slider-container {
-            height: 120px;
+            height: auto;
+            aspect-ratio: 2 / 1;
+        }
+        .food-grid {
+            gap: 10px;
+            padding-top: 10px;
+            margin-bottom: 20px;
+        }
+        .food-image-link {
+            height: auto;
+            aspect-ratio: 4 / 3;
         }
         .food-name {
-            font-size: 14px;
+            font-size: var(--ff-font-text);
         }
         .food-price {
-            font-size: 14px;
+            font-size: var(--ff-font-price);
         }
         .food-desc {
-            font-size: 12px;
+            font-size: var(--ff-font-small);
+        }
+        .price-row .btn-add {
+            margin-left: auto;
         }
         .global-slider-btn {
-            width: 32px;
-            height: 32px;
+            width: 44px;
+            height: 44px;
             font-size: 14px;
         }
         .floating-cart {
-            bottom: 20px;
-            right: 20px;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            right: 12px;
         }
         .floating-cart-button {
             width: 52px;
             height: 52px;
             font-size: 21px;
         }
+    }
+    /* Mobile: thu gọn thanh tiêu đề và khoảng cách trang chủ */
+    @media (max-width: 600px) {
+        .banner-wrapper { margin-bottom: 12px; }
+        .global-slider-btn { width: 36px; height: 36px; font-size: 13px; }
+        .global-btn-prev { left: 7px; }
+        .global-btn-next { right: 7px; }
+        .section-title-bar { min-height: 36px; padding: 8px 12px; margin: 14px 0 8px; font-size: 14px; border-radius: 7px; gap: 6px; }
+        .food-grid { padding-top: 5px; margin-bottom: 14px; }
+        .countdown-timer { font-size: 11px; gap: 3px; flex-wrap: wrap; }
+        .countdown-box { min-width: 22px; padding: 2px 4px; font-size: 12px; }
     }
 </style>
 
@@ -467,24 +521,26 @@
             <i class="fa-solid fa-chevron-left"></i>
         </button>
 
-        <div class="banner-grid-2">
+        <div class="banner-grid-2" @if($totalBanners === 1) style="grid-template-columns: minmax(0, 1fr);" @endif>
             <div class="banner-slider-container">
-                <div class="slider-track" id="sliderTrack1" data-banner-count="{{ $totalBanners }}">
+                <div class="slider-track" id="sliderTrack1" data-banner-count="{{ $totalBanners }}" style="width: {{ $trackWidth }};">
                     @foreach($banners as $banner)
-                        <img src="{{ $banner }}" class="slide-item" alt="Banner khuyến mãi">
+                        <img src="{{ $banner }}" class="slide-item" style="width: {{ $slideWidth }};" alt="Banner khuyến mãi">
                     @endforeach
                 </div>
             </div>
+            @if($totalBanners > 1)
             <div class="banner-slider-container">
-                <div class="slider-track" id="sliderTrack2" data-banner-count="{{ $totalBanners }}">
+                <div class="slider-track" id="sliderTrack2" data-banner-count="{{ $totalBanners }}" style="width: {{ $trackWidth }};">
                     @foreach($banners as $index => $banner)
                         @php
                             $nextBanner = $banners[($index + 1) % $totalBanners];
                         @endphp
-                        <img src="{{ $nextBanner }}" class="slide-item" alt="Banner khuyến mãi">
+                        <img src="{{ $nextBanner }}" class="slide-item" style="width: {{ $slideWidth }};" alt="Banner khuyến mãi">
                     @endforeach
                 </div>
             </div>
+            @endif
         </div>
 
         <button type="button" class="global-slider-btn global-btn-next"

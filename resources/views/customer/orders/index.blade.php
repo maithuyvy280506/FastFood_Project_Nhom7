@@ -4,8 +4,9 @@
 @php
     $title = 'Lịch sử đơn hàng';
     $currentOrders = $orders->getCollection();
-    $totalOrders = $orders->total();
-    $statusCounts = $currentOrders->countBy(fn($order) => $order->statusLabel());
+    $totalOrders = $statusCounts->sum();
+    $hasFilters = $search !== '' || $status !== null;
+    $tabQuery = array_filter(['search' => $search, 'sort' => $sort], fn ($value) => $value !== '');
 @endphp
 
 <style>
@@ -72,7 +73,7 @@
     }
     .history-page .history-title {
         color: var(--primary);
-        font-size: 27px;
+        font-size: var(--ff-font-title);
         font-weight: bold;
         margin: 0 0 7px;
     }
@@ -136,14 +137,14 @@
         min-width: 0;
     }
     .history-page .statistic-value {
-        font-size: 25px;
+        font-size: var(--ff-font-metric);
         font-weight: 800;
         line-height: 1.2;
         color: #292929;
     }
     .history-page .statistic-label {
         margin-top: 5px;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         color: #888;
         line-height: 1.4;
         overflow-wrap: anywhere;
@@ -166,12 +167,12 @@
         margin-bottom: 18px;
     }
     .history-page .panel-title {
-        font-size: 18px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
         margin: 0;
     }
     .history-page .panel-count {
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         color: #999;
     }
 
@@ -186,6 +187,7 @@
         margin-bottom: 17px;
     }
     .history-page .history-tab {
+        text-decoration: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -196,7 +198,7 @@
         border: none;
         border-bottom: 2px solid transparent;
         color: #777;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 500;
         white-space: nowrap;
         cursor: pointer;
@@ -257,7 +259,7 @@
         border-radius: 7px;
         background: #fafafa;
         color: #444;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         outline: none;
         transition: .2s;
     }
@@ -285,7 +287,7 @@
         border: 1px solid #e3e3e3;
         border-radius: 7px;
         color: #555;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         outline: none;
         cursor: pointer;
     }
@@ -366,7 +368,7 @@
         padding: 7px 11px;
         background: color-mix(in srgb, var(--status-color) 10%, white);
         color: var(--status-color);
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         font-weight: 700;
         border-radius: 5px;
         white-space: nowrap;
@@ -417,12 +419,12 @@
     }
     .history-page .order-total-label {
         color: #888;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         margin-bottom: 5px;
     }
     .history-page .order-total-value {
         color: var(--primary);
-        font-size: 21px;
+        font-size: var(--ff-font-price);
         font-weight: 800;
         line-height: 1.2;
         white-space: nowrap;
@@ -442,7 +444,7 @@
         background: #fff;
         color: var(--primary);
         padding: 10px 15px;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
@@ -496,7 +498,7 @@
         font-size: 35px;
     }
     .history-page .empty-title {
-        font-size: 19px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
         color: #333;
         margin: 0 0 9px;
@@ -517,7 +519,7 @@
         border-radius: 7px;
         background: var(--primary);
         color: #fff;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
         text-decoration: none;
@@ -535,7 +537,7 @@
     .history-page .pagination-info {
         text-align: center;
         color: #999;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         margin: 0 0 12px;
     }
     .history-page .pagination-buttons {
@@ -556,7 +558,7 @@
         border-radius: 6px;
         background: #fff;
         color: #666;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         text-decoration: none;
         transition: .2s;
     }
@@ -590,9 +592,17 @@
         .history-page .history-search {
             max-width: none;
         }
+        .history-page .history-tabs {
+            flex-wrap: wrap;
+        }
         .history-page .history-tab {
-            padding: 11px 12px;
-            font-size: 12px;
+            min-height: 44px;
+            padding: 8px 10px;
+            font-size: var(--ff-font-control);
+            white-space: normal;
+        }
+        .history-page :is(.history-search input, .history-sort select) {
+            min-height: 44px;
         }
     }
     @container (max-width: 400px) {
@@ -606,7 +616,7 @@
             font-size: 15px;
         }
         .history-page .statistic-value {
-            font-size: 21px;
+            font-size: var(--ff-font-metric);
         }
         .history-page .order-card {
             padding: 13px;
@@ -614,10 +624,28 @@
         .history-page .order-card-header {
             flex-wrap: wrap;
         }
+        .history-page .order-identification {
+            flex-basis: 145px;
+        }
+        .history-page .history-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .history-page .history-sort {
+            width: 100%;
+        }
+        .history-page .history-sort select {
+            flex: 1;
+            min-width: 0;
+        }
+        .history-page .order-card-footer {
+            flex-wrap: wrap;
+        }
         .history-page .order-total-value {
-            font-size: 18px;
+            font-size: var(--ff-font-price);
         }
         .history-page .detail-button {
+            min-height: 44px;
             padding: 9px 11px;
         }
         .history-page .order-icon {
@@ -627,13 +655,19 @@
     }
     @media (max-width: 600px) {
         .history-page {
-            margin: 15px auto;
-            padding: 0 12px 20px;
+            margin: 4px auto 12px;
+            padding: 0;
         }
         .history-page .history-title {
-            font-size: 23px;
+            font-size: var(--ff-font-title);
         }
     }
+    .history-page .history-tabs { padding:8px; gap:6px; border:1px solid var(--border); border-radius:10px; background:#fff; flex-wrap:nowrap; }
+    .history-page .history-tab { flex:0 0 auto; border:1px solid #e7eaf0; border-radius:7px; padding:10px 12px; background:#f8fafc; color:#64748b; font-weight:600; }
+    .history-page .history-tab:hover { background:#fff5ef; border-color:#ffd5c5; color:var(--primary); }
+    .history-page .history-tab.active,
+    .history-page .history-tab.active:hover { background:#fff0e8; border-color:#ffcfbb; color:var(--primary); font-weight:700; }
+    .history-page .history-tab:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
 </style>
 
 <div class="history-page">
@@ -687,7 +721,7 @@
             </span>
         </div>
 
-        @if ($orders->isEmpty())
+        @if ($orders->isEmpty() && !$hasFilters && $totalOrders === 0)
             {{-- ==================== CHƯA CÓ ĐƠN HÀNG ==================== --}}
             <div class="empty-state">
                 <div class="empty-icon">
@@ -704,44 +738,50 @@
             </div>
         @else
             {{-- ==================== BỘ LỌC TRẠNG THÁI ==================== --}}
+            @php
+                $fixedTabs = [
+                    [null, 'Tất cả', ''],
+                    [\App\Models\Order::STATUS_PENDING, 'Chờ xác nhận', ''],
+                    [\App\Models\Order::STATUS_PREPARING, 'Đang chuẩn bị', ''],
+                    [\App\Models\Order::STATUS_DELIVERING, 'Đang giao', ''],
+                    [\App\Models\Order::STATUS_AWAITING_RECEIPT, 'Đã giao', ''],
+                    [\App\Models\Order::STATUS_CANCELLED, 'Đã hủy', ''],
+                ];
+            @endphp
             <div class="history-tabs">
-                <button type="button"
-                        class="history-tab active"
-                        data-filter-all="true"
-                        aria-pressed="true">
-                    Tất cả
-                    <span class="tab-count">{{ $currentOrders->count() }}</span>
-                </button>
-                @foreach ($statusCounts as $statusLabel => $count)
-                    <button type="button"
-                            class="history-tab"
-                            data-status="{{ $statusLabel }}"
-                            aria-pressed="false">
-                        {{ $statusLabel }}
-                        <span class="tab-count">{{ $count }}</span>
-                    </button>
+                @foreach ($fixedTabs as [$code, $label, $icon])
+                    @php $active = $status === $code || ($code === \App\Models\Order::STATUS_AWAITING_RECEIPT && $status === \App\Models\Order::STATUS_DELIVERED); @endphp
+                    <a class="history-tab {{ $active ? 'active' : '' }}"
+                       href="{{ route('customer.orders.index', $code === null ? $tabQuery : $tabQuery + ['status' => $code]) }}"
+                       @if($active) aria-current="page" @endif>
+                        <i class="fa-solid {{ $icon }}" aria-hidden="true"></i> {{ $label }}
+                    </a>
                 @endforeach
             </div>
 
             {{-- ==================== TÌM KIẾM VÀ SẮP XẾP ==================== --}}
-            <div class="history-toolbar">
+            <form class="history-toolbar" action="{{ route('customer.orders.index') }}" method="GET" data-search-form>
+                @if($status !== null)
+                    <input type="hidden" name="status" value="{{ $status }}">
+                @endif
                 <div class="history-search">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="search"
-                           id="orderSearch"
+                    <button type="submit" class="search-icon-submit" aria-label="Tìm kiếm">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    </button>
+                    <input type="search" id="orderSearch" name="search" value="{{ $search }}"
                            placeholder="Tìm mã đơn hàng, tên người nhận..."
                            aria-label="Tìm kiếm đơn hàng">
                 </div>
                 <div class="history-sort">
                     <i class="fa-solid fa-arrow-down-wide-short"></i>
-                    <select id="orderSort" aria-label="Sắp xếp đơn hàng">
-                        <option value="newest">Mới nhất</option>
-                        <option value="oldest">Cũ nhất</option>
-                        <option value="price_high">Giá cao đến thấp</option>
-                        <option value="price_low">Giá thấp đến cao</option>
+                    <select id="orderSort" name="sort" aria-label="Sắp xếp đơn hàng" data-submit-on-change>
+                        <option value="newest" @selected($sort === 'newest')>Mới nhất</option>
+                        <option value="oldest" @selected($sort === 'oldest')>Cũ nhất</option>
+                        <option value="price_high" @selected($sort === 'price_high')>Giá cao đến thấp</option>
+                        <option value="price_low" @selected($sort === 'price_low')>Giá thấp đến cao</option>
                     </select>
                 </div>
-            </div>
+            </form>
 
             {{-- ==================== CÁC ĐƠN HÀNG ==================== --}}
             <div class="order-list" id="orderList">
@@ -750,13 +790,8 @@
                         $orderCode = 'DH' . str_pad((string) $order->id_order, 3, '0', STR_PAD_LEFT);
                         $statusLabel = $order->statusLabel();
                         $statusColor = $order->statusColor();
-                        $orderTimestamp = $order->created_at?->timestamp ?? 0;
                     @endphp
-                    <article class="order-card"
-                             data-status="{{ $statusLabel }}"
-                             data-price="{{ $order->total_price }}"
-                             data-date="{{ $orderTimestamp }}"
-                             data-search="{{ $orderCode }} {{ $order->customer_name }} {{ $order->created_at?->format('d/m/Y H:i') }}">
+                    <article class="order-card">
 
                         {{-- Thông tin đơn hàng --}}
                         <div class="order-card-header">
@@ -782,9 +817,9 @@
 
                         {{-- Người nhận và số lượng món --}}
                         <div class="order-information">
-                            @if ($order->isBankTransfer())
+                            @if (in_array((int) $order->method, [1, 2], true))
                                 <div class="information-item">
-                                    <i class="fa-solid fa-building-columns"></i>
+                                    <i class="fa-solid {{ $order->isBankTransfer() ? 'fa-building-columns' : 'fa-money-bill-wave' }}"></i>
                                     <span class="payment-status-text">{{ $order->paymentStatusLabel() }}</span>
                                 </div>
                             @endif
@@ -813,7 +848,7 @@
                             <div class="order-actions">
                                 <a href="{{ route('customer.orders.show', $order) }}"
                                    class="detail-button">
-                                    Xem chi tiết
+                                    {{ (int) $order->status === \App\Models\Order::STATUS_AWAITING_RECEIPT ? 'Xác nhận nhận món' : 'Xem chi tiết' }}
                                     <i class="fa-solid fa-chevron-right"></i>
                                 </a>
                             </div>
@@ -823,20 +858,18 @@
             </div>
 
             {{-- ==================== KHÔNG TÌM THẤY ==================== --}}
-            <div class="empty-state" id="noOrderResult" hidden>
+            <div class="empty-state" id="noOrderResult" @if($orders->isNotEmpty()) hidden @endif>
                 <div class="empty-icon">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </div>
                 <h3 class="empty-title">Không tìm thấy đơn hàng</h3>
                 <p class="empty-description">
-                    Không có đơn hàng phù hợp với bộ lọc hoặc từ khóa bạn nhập trên trang này.
+                    Không có đơn hàng phù hợp với bộ lọc hoặc từ khóa bạn đã nhập.
                 </p>
-                <button type="button"
-                        class="shopping-button"
-                        id="resetOrderFilter">
+                <a href="{{ route('customer.orders.index') }}" class="shopping-button" id="resetOrderFilter">
                     <i class="fa-solid fa-rotate-left"></i>
                     Đặt lại bộ lọc
-                </button>
+                </a>
             </div>
 
             {{-- ==================== PHÂN TRANG ==================== --}}
@@ -909,121 +942,6 @@
     </section>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const historyPage = document.querySelector('.history-page');
-        if (!historyPage) return;
-        const tabs = historyPage.querySelectorAll('.history-tab');
-        const orderList = document.getElementById('orderList');
-        const searchInput = document.getElementById('orderSearch');
-        const sortSelect = document.getElementById('orderSort');
-        const emptyState = document.getElementById('noOrderResult');
-        const resetButton = document.getElementById('resetOrderFilter');
-        const visibleCount = document.getElementById('visibleOrderCount');
-        if (!orderList) return;
-        const orderCards = Array.from(orderList.querySelectorAll('.order-card'));
-        let currentStatus = null;
 
-        // Chuẩn hóa nội dung tìm kiếm tiếng Việt
-        function normalizeText(text) {
-            return String(text || '')
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .trim();
-        }
-
-        // Lọc đơn hàng theo trạng thái và từ khóa
-        function filterOrders() {
-            const keyword = normalizeText(searchInput?.value);
-            let count = 0;
-            orderCards.forEach(card => {
-                const matchesStatus = currentStatus === null
-                    || card.dataset.status === currentStatus;
-                const matchesSearch = normalizeText(card.dataset.search).includes(keyword);
-                const isVisible = matchesStatus && matchesSearch;
-                card.hidden = !isVisible;
-                if (isVisible) count++;
-            });
-            if (emptyState) {
-                emptyState.hidden = count !== 0;
-            }
-            if (visibleCount) {
-                visibleCount.textContent = count + ' đơn trên trang này';
-            }
-        }
-
-        // Sắp xếp đơn hàng
-        function sortOrders() {
-            const sortType = sortSelect?.value || 'newest';
-            const sortedOrders = [...orderCards].sort((a, b) => {
-                const dateA = Number(a.dataset.date);
-                const dateB = Number(b.dataset.date);
-                const priceA = Number(a.dataset.price);
-                const priceB = Number(b.dataset.price);
-                switch (sortType) {
-                    case 'oldest':
-                        return dateA - dateB;
-                    case 'price_high':
-                        return priceB - priceA;
-                    case 'price_low':
-                        return priceA - priceB;
-                    default:
-                        return dateB - dateA;
-                }
-            });
-            sortedOrders.forEach(card => orderList.appendChild(card));
-        }
-
-        // Chọn trạng thái đơn hàng
-        function setStatus(status) {
-            currentStatus = status;
-            tabs.forEach(tab => {
-                const isActive = status === null
-                    ? tab.dataset.filterAll === 'true'
-                    : tab.dataset.status === status;
-                tab.classList.toggle('active', isActive);
-                tab.setAttribute('aria-pressed', String(isActive));
-            });
-            filterOrders();
-        }
-
-        // Sự kiện chọn bộ lọc
-        tabs.forEach(tab => {
-            tab.addEventListener('click', function () {
-                const status = this.dataset.filterAll === 'true'
-                    ? null
-                    : this.dataset.status;
-                setStatus(status);
-            });
-        });
-
-        // Sự kiện tìm kiếm
-        searchInput?.addEventListener('input', filterOrders);
-
-        // Sự kiện sắp xếp
-        sortSelect?.addEventListener('change', function () {
-            sortOrders();
-            filterOrders();
-        });
-
-        // Đặt lại bộ lọc
-        resetButton?.addEventListener('click', function () {
-            if (searchInput) {
-                searchInput.value = '';
-            }
-            if (sortSelect) {
-                sortSelect.value = 'newest';
-            }
-            setStatus(null);
-            sortOrders();
-        });
-
-        // Khởi tạo danh sách
-        sortOrders();
-        filterOrders();
-    });
-</script>
 
 @endsection

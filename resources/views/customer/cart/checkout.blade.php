@@ -8,6 +8,8 @@
     $promotionError = $promotionError ?? null;
     $discountAmount = $discountAmount ?? 0;
     $total = max(0, $subtotal + $shippingFee - $discountAmount);
+    $isShippingVoucher = $selectedPromotion && !$promotionError
+        && (int) $selectedPromotion->type === \App\Models\Promotion::TYPE_SHIPPING;
 @endphp
 
 <style>
@@ -98,13 +100,13 @@
         color: var(--primary);
     }
     .checkout-page .checkout-title {
-        font-size: 28px;
+        font-size: var(--ff-font-title);
         font-weight: 750;
         color: var(--primary);
         margin: 0 0 6px;
     }
     .checkout-page .checkout-subtitle {
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         color: var(--muted);
         margin: 0;
     }
@@ -152,12 +154,12 @@
     }
     .checkout-page .section-heading h3 {
         margin: 0;
-        font-size: 17px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
     }
     .checkout-page .section-heading p {
         color: var(--muted);
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         margin: 4px 0 0;
     }
 
@@ -175,7 +177,7 @@
     }
     .checkout-page .field-label {
         display: block;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         font-weight: 600;
         margin-bottom: 8px;
         color: #444;
@@ -204,7 +206,7 @@
         border: 1px solid #ddd;
         border-radius: 7px;
         color: #333;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         line-height: 1.5;
         outline: none;
         transition: border-color .2s, box-shadow .2s;
@@ -296,26 +298,6 @@
         accent-color: var(--primary);
         cursor: pointer;
     }
-    .checkout-page .transfer-instructions {
-        display: none;
-        gap: 8px;
-        justify-items: center;
-        padding: 16px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        text-align: center;
-    }
-    .checkout-page .payment-list:has(input[name="method"][value="2"]:checked) .transfer-instructions {
-        display: grid;
-    }
-    .checkout-page .transfer-instructions img {
-        display: block;
-        width: min(100%, 210px);
-        height: auto;
-        padding: 10px;
-        background: #fff;
-    }
-
     /* ==================== TÓM TẮT ĐƠN HÀNG ==================== */
     .checkout-page .order-summary {
         align-self: start;
@@ -329,7 +311,7 @@
     }
     .checkout-page .summary-heading h3 {
         margin: 0 0 5px;
-        font-size: 18px;
+        font-size: var(--ff-font-heading);
         font-weight: 700;
     }
     .checkout-page .summary-count {
@@ -395,19 +377,19 @@
     }
     .checkout-page .item-detail {
         color: #888;
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         line-height: 1.5;
         margin: 2px 0;
         overflow-wrap: anywhere;
     }
     .checkout-page .item-quantity {
         color: #888;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         margin-top: 4px;
     }
     .checkout-page .item-price {
         white-space: nowrap;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
         font-weight: 600;
         padding-top: 2px;
     }
@@ -451,7 +433,7 @@
         min-width: 0;
         padding: 10px;
         color: #555;
-        font-size: 12px;
+        font-size: var(--ff-font-control);
         border: 1px dashed #efb4a6;
         border-radius: 7px;
         background: #fff9f6;
@@ -474,7 +456,7 @@
         align-items: center;
         gap: 12px;
         margin: 14px 0;
-        font-size: 13px;
+        font-size: var(--ff-font-text);
     }
     .checkout-page .price-row span {
         color: #666;
@@ -500,7 +482,7 @@
     }
     .checkout-page .total-row strong {
         color: var(--primary);
-        font-size: 24px;
+        font-size: var(--ff-font-metric);
         font-weight: 800;
         white-space: nowrap;
     }
@@ -518,7 +500,7 @@
         border-radius: 8px;
         background: var(--primary);
         color: #fff;
-        font-size: 14px;
+        font-size: var(--ff-font-control);
         font-weight: 700;
         cursor: pointer;
         transition: .2s;
@@ -576,41 +558,51 @@
     /* ==================== RESPONSIVE ==================== */
     @container (max-width: 800px) {
         .checkout-page .checkout-layout {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
     @container (max-width: 460px) {
         .checkout-page .customer-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
         .checkout-page .checkout-card {
             padding: 15px;
         }
-        .checkout-page .progress-line {
-            width: 14px;
+        .checkout-page :is(.form-control, .voucher-select) {
+            min-height: 44px;
+            font-size: var(--ff-font-control);
         }
         .checkout-page .checkout-progress {
-            gap: 5px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr) minmax(12px, 0.3fr)) minmax(0, 1fr);
+            align-items: start;
+            gap: 4px;
+            margin-bottom: 18px;
         }
         .checkout-page .progress-step {
-            font-size: 11px;
-            gap: 4px;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12px;
+            text-align: center;
+            white-space: normal;
         }
-        .checkout-page .step-number {
-            width: 23px;
-            height: 23px;
+        .checkout-page .progress-line {
+            width: 100%;
+            margin-top: 13px;
+        }
+        .checkout-page .order-items {
+            max-height: none;
+            overflow: visible;
+            padding-right: 0;
         }
     }
     @media (max-width: 600px) {
         .checkout-page {
-            margin: 15px auto;
-            padding: 0 12px 20px;
+            margin: 4px auto 12px;
+            padding: 0;
         }
         .checkout-page .checkout-title {
-            font-size: 24px;
-        }
-        .checkout-page .checkout-layout {
-            grid-template-columns: 1fr;
+            font-size: var(--ff-font-title);
         }
     }
 </style>
@@ -788,7 +780,7 @@
                         <input type="radio"
                                name="method"
                                value="1"
-                               @checked((string) old('method', 1) === '1')
+                               @checked(! $bankTransferAvailable || (string) old('method', 1) === '1')
                                required>
                     </label>
                     {{-- Thanh toán chuyển khoản --}}
@@ -801,20 +793,16 @@
                                 Chuyển khoản ngân hàng
                             </div>
                             <div class="payment-desc">
-                                Thanh toán qua tài khoản ngân hàng.
+                                {{ $bankTransferAvailable ? 'Quét mã VietQR với số tiền điền sẵn sau khi đặt hàng.' : 'Chuyển khoản qua VietQR hiện chưa khả dụng.' }}
                             </div>
                         </div>
                         <input type="radio"
                                name="method"
                                value="2"
-                               @checked((string) old('method', 1) === '2')
+                               @checked($bankTransferAvailable && (string) old('method', 1) === '2')
+                               @disabled(! $bankTransferAvailable)
                                required>
                     </label>
-                    <div class="transfer-instructions">
-                        <strong>Quét mã QR để chuyển khoản</strong>
-                        <img src="{{ asset('payment-qr.jpg') }}" width="822" height="822"
-                             alt="Mã QR chuyển khoản FastFood Store">
-                    </div>
                 </div>
                 @error('method')
                     <span class="field-error">{{ $message }}</span>
@@ -926,7 +914,7 @@
                     <option value="">Không sử dụng voucher</option>
                     @foreach ($availablePromotions as $promotion)
                         <option value="{{ $promotion->id_promotion }}"
-                                @selected((string) old('promotion_id', $selectedPromotion?->id_promotion) === (string) $promotion->id_promotion)
+                                @selected((string) $selectedPromotion?->id_promotion === (string) $promotion->id_promotion)
                                 @disabled($subtotal < $promotion->min_order_value)>
                             {{ $promotion->code }} - {{ $promotion->name }}
                             (Tối thiểu {{ number_format($promotion->min_order_value, 0, ',', '.') }}đ)
@@ -963,7 +951,7 @@
                 </div>
                 <div class="price-row discount-row">
                     <span>
-                        Giảm giá
+                        {{ $isShippingVoucher ? 'Giảm phí giao hàng' : 'Giảm giá món ăn' }}
                         @if ($selectedPromotion && $discountAmount > 0)
                             ({{ $selectedPromotion->code }})
                         @endif
@@ -1031,7 +1019,9 @@
             document.getElementById('customerAddress').value = draft.customerAddress ?? '';
             document.getElementById('orderNote').value = draft.orderNote ?? '';
             document.querySelectorAll('input[name="method"]').forEach(input => {
-                input.checked = input.value === draft.paymentMethod;
+                if (!input.disabled && input.value === draft.paymentMethod) {
+                    input.checked = true;
+                }
             });
             sessionStorage.removeItem('fastfood_checkout_draft');
         }

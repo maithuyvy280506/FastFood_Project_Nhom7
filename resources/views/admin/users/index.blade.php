@@ -24,209 +24,183 @@
 @endphp
 
 <style>
-    /* ==================== CẤU HÌNH CHUNG ==================== */
-
-    .st-page {
+    /* CẤU HÌNH CHUNG */
+    .admin-page.st-page {
         --st-primary: #d65c43;
         --st-text: #293548;
         --st-muted: #8490a3;
         --st-border: #e7eaf0;
-        --st-background: #f8fafc;
-
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
         width: 100%;
+        max-width: 100%;
         min-width: 0;
         font-family: inherit;
         font-size: 14px;
-        line-height: 1.6;
+        line-height: 1.5;
         color: var(--st-text);
     }
-
-    .st-page *,
-    .st-page *::before,
-    .st-page *::after {
+    .st-page *, .st-page *::before, .st-page *::after {
         box-sizing: border-box;
     }
-
-    .st-page input,
-    .st-page button,
-    .st-page select {
+    .st-page input, .st-page button {
         font-family: inherit;
     }
-
     .st-page [hidden] {
         display: none !important;
     }
 
-    /* ==================== TIÊU ĐỀ ==================== */
-
+    /* TIÊU ĐỀ */
     .st-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 16px;
-        padding: 22px 24px;
-        margin-bottom: 22px;
-        background: #ffffff;
+        gap: 12px;
+        width: 100%;
+        padding: 20px 24px;
+        margin: 0;
+        background: #fff;
         border: 1px solid var(--st-border);
         border-radius: 12px;
-        box-shadow: 0 4px 18px rgba(30, 41, 59, .04);
+        box-shadow: 0 4px 18px rgba(30,41,59,.04);
     }
-
     .st-header h1 {
         margin: 0;
-        font-size: 22px;
+        font-size: var(--ff-font-title);
         font-weight: 700;
         line-height: 1.4;
         color: var(--st-text);
     }
-
-    .st-header-description {
-        margin: 5px 0 0;
-        font-size: 13px;
-        color: var(--st-muted);
-    }
-
-    .st-add-button {
+    .st-total-count {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 9px;
-        min-height: 43px;
-        padding: 11px 18px;
-        background: linear-gradient(100deg, #d65c43, #ed954c);
-        color: #ffffff;
-        border: none;
+        gap: 8px;
+        padding: 10px 14px;
+        background: #fff1e9;
+        color: var(--st-primary);
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-small);
         font-weight: 600;
-        text-decoration: none;
         white-space: nowrap;
-        transition: .2s;
-        box-shadow: 0 4px 10px rgba(214, 92, 67, .15);
     }
 
-    .st-add-button:hover {
-        filter: brightness(.96);
-        color: #ffffff;
-        text-decoration: none;
-        transform: translateY(-1px);
-    }
-
-    /* ==================== THÔNG BÁO ==================== */
-
+    /* THÔNG BÁO */
     .st-alert {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 14px 18px;
-        margin-bottom: 18px;
-        border-radius: 9px;
+        padding: 13px 16px;
+        border-radius: 8px;
         font-size: 13px;
         font-weight: 500;
     }
-
     .st-alert-success {
         background: #ecfdf3;
         border: 1px solid #bbf7d0;
         color: #15803d;
     }
-
     .st-alert-error {
         background: #fef2f2;
         border: 1px solid #fecaca;
         color: #b91c1c;
     }
 
-    /* ==================== PANEL DANH SÁCH ==================== */
-
+    /* KHỐI DANH SÁCH */
     .st-panel {
-        background: #ffffff;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        background: #fff;
         border: 1px solid var(--st-border);
         border-radius: 12px;
-        box-shadow: 0 4px 18px rgba(30, 41, 59, .04);
+        box-shadow: 0 4px 18px rgba(30,41,59,.04);
         overflow: hidden;
     }
-
     .st-panel-heading {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 16px;
-        padding: 20px 24px;
+        gap: 15px;
+        padding: 18px 22px;
         border-bottom: 1px solid var(--st-border);
     }
-
     .st-panel-heading h2 {
         margin: 0;
-        font-size: 17px;
-        font-weight: 700;
         color: var(--st-text);
+        font-size: var(--ff-font-heading);
+        font-weight: 700;
     }
 
-    .st-panel-description {
+    /* TÌM KIẾM */
+    .st-search {
+        position: relative;
+        width: 260px;
+        max-width: 100%;
+    }
+    .st-search i {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 13px;
+        pointer-events: none;
+    }
+    .st-search-input {
         display: block;
-        margin-top: 4px;
-        font-size: 12px;
-        color: var(--st-muted);
+        width: 100%;
+        height: 40px;
+        padding: 10px 12px 10px 36px;
+        border: 1px solid #dce1e9;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--st-text);
+        font-size: var(--ff-font-control);
+        outline: none;
+        transition: .2s;
+    }
+    .st-search-input::placeholder {
+        color: #94a3b8;
+    }
+    .st-search-input:focus {
+        border-color: var(--st-primary);
+        box-shadow: 0 0 0 3px rgba(214,92,67,.1);
     }
 
-    .st-total-count {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 6px 11px;
-        background: #fff1e9;
-        color: var(--st-primary);
-        border-radius: 7px;
-        font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    /* ==================== THANH CÔNG CỤ ==================== */
-
-    .st-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 15px;
-        padding: 16px 24px;
-        border-bottom: 1px solid var(--st-border);
-    }
-
+    /* BỘ LỌC TRẠNG THÁI */
     .st-tabs {
         display: flex;
         align-items: center;
-        gap: 7px;
         flex-wrap: wrap;
+        gap: 7px;
+        padding: 12px 22px;
+        border-bottom: 1px solid var(--st-border);
     }
-
     .st-tab {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        padding: 9px 14px;
+        padding: 9px 15px;
         border: 1px solid transparent;
-        border-radius: 8px;
+        border-radius: 7px;
         background: transparent;
         color: #64748b;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
         transition: .2s;
     }
-
     .st-tab:hover {
         background: #f8fafc;
         color: var(--st-primary);
         text-decoration: none;
     }
-
     .st-tab.is-active {
         background: #fff1e9;
         border-color: #ffdfcc;
@@ -234,514 +208,376 @@
         font-weight: 600;
     }
 
-    .st-tab i {
-        font-size: 12px;
-    }
-
-    /* ==================== TÌM KIẾM ==================== */
-
-    .st-search {
-        position: relative;
-        width: 265px;
-        max-width: 100%;
-    }
-
-    .st-search i {
-        position: absolute;
-        left: 13px;
-        top: 14px;
-        color: #94a3b8;
-        font-size: 13px;
-    }
-
-    .st-search-input {
+    /* BẢNG KHÁCH HÀNG */
+    .st-table-scroll {
         display: block;
         width: 100%;
-        height: 41px;
-        padding: 10px 13px 10px 36px;
-        background: #ffffff;
-        border: 1px solid #dce1e9;
-        border-radius: 8px;
-        font-size: 13px;
-        color: var(--st-text);
-        outline: none;
-        transition: .2s;
-    }
-
-    .st-search-input::placeholder {
-        color: #94a3b8;
-    }
-
-    .st-search-input:focus {
-        border-color: var(--st-primary);
-        box-shadow: 0 0 0 3px rgba(214, 92, 67, .10);
-    }
-
-    /* ==================== BẢNG NHÂN VIÊN ==================== */
-
-    .st-table-scroll {
-        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
     }
-
     .st-table {
         width: 100%;
-        min-width: 1080px;
+        min-width: 880px;
+        table-layout: fixed;
         border-collapse: collapse;
         border-spacing: 0;
-        font-size: 13px;
+        font-size: 12px;
+        margin: 0;
     }
-
     .st-table thead {
         background: #f8fafc;
     }
-
     .st-table th {
-        padding: 15px 16px;
+        padding: 14px 8px;
         border-bottom: 1px solid var(--st-border);
         color: #64748b;
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 600;
         text-align: left;
-        white-space: nowrap;
+        line-height: 1.5;
+        white-space: normal;
     }
-
     .st-table td {
-        padding: 17px 16px;
+        padding: 14px 8px;
         border-bottom: 1px solid #eef0f4;
         color: var(--st-text);
+        font-size: var(--ff-font-table);
+        line-height: 1.6;
         vertical-align: middle;
+        overflow-wrap: anywhere;
     }
-
     .st-table tbody tr {
+        background: #fff;
         transition: background .15s;
     }
-
     .st-table tbody tr:hover {
         background: #fffaf7;
     }
-
     .st-table tbody tr:last-child td {
         border-bottom: none;
     }
-
     .st-center {
         text-align: center !important;
     }
 
-    /* ==================== MÃ NHÂN VIÊN ==================== */
-
-    .st-code {
-        display: inline-block;
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--st-primary);
-        white-space: nowrap;
+    /* KÍCH THƯỚC CỘT */
+    .st-col-number {
+        width: 4%;
+    }
+    .st-col-code {
+        width: 9%;
+    }
+    .st-col-name {
+        width: 17%;
+    }
+    .st-col-phone {
+        width: 11%;
+    }
+    .st-col-email {
+        width: 17%;
+    }
+    .st-col-address {
+        width: 18%;
+    }
+    .st-col-status {
+        width: 10%;
+    }
+    .st-col-date {
+        width: 8%;
+    }
+    .st-col-action {
+        width: 6%;
     }
 
-    .st-username {
-        display: block;
-        max-width: 150px;
-        color: #64748b;
+    /* SỐ THỨ TỰ VÀ MÃ KHÁCH HÀNG */
+    .st-row-number {
+        color: #8490a3;
         font-size: 12px;
         font-weight: 500;
-        overflow: hidden;
-        text-overflow: ellipsis;
+    }
+    .st-code {
+        display: block;
+        color: var(--st-primary);
+        font-size: 12px;
+        font-weight: 700;
         white-space: nowrap;
     }
 
-    /* ==================== THÔNG TIN NHÂN VIÊN ==================== */
-
-    .st-user {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 165px;
-    }
-
-    .st-avatar {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        background: #fff1e9;
-        color: var(--st-primary);
-        font-size: 15px;
-        font-weight: 700;
-    }
-
-    .st-avatar-admin {
-        background: #f3e8ff;
-        color: #7c3aed;
-    }
-
-    .st-user-info {
-        flex: 1;
-        min-width: 0;
-    }
-
+    /* HỌ VÀ TÊN */
     .st-name {
         display: block;
+        width: 100%;
+        min-width: 0;
         color: var(--st-text);
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         font-weight: 700;
         line-height: 1.5;
+        white-space: normal;
         overflow-wrap: anywhere;
     }
 
-    .st-user-description {
+    /* SỐ ĐIỆN THOẠI */
+    .st-phone {
         display: block;
-        margin-top: 4px;
-        font-size: 11px;
-        color: var(--st-muted);
-    }
-
-    /* ==================== THÔNG TIN LIÊN HỆ ==================== */
-
-    .st-contact {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
         color: #465367;
-        font-size: 12px;
+        font-size: var(--ff-font-small);
         white-space: nowrap;
     }
 
-    .st-contact i {
-        font-size: 11px;
-        color: #94a3b8;
-        flex-shrink: 0;
-    }
-
+    /* EMAIL */
     .st-email {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        color: #465367;
-        font-size: 12px;
-    }
-
-    .st-email i {
-        color: #94a3b8;
-        flex-shrink: 0;
-    }
-
-    .st-email span {
         display: block;
-        max-width: 190px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        width: 100%;
+        min-width: 0;
+        font-size: var(--ff-font-small);
+        color: #465367;
+        overflow-wrap: anywhere;
+        white-space: normal;
     }
 
-    /* ==================== VAI TRÒ ==================== */
-
-    .st-role {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 6px 10px;
-        border-radius: 7px;
-        font-size: 11px;
-        font-weight: 650;
-        white-space: nowrap;
-    }
-
-    .st-role-admin {
-        background: #f3e8ff;
-        color: #7c3aed;
-    }
-
-    .st-role-staff {
-        background: #edf4ff;
-        color: #2563eb;
-    }
-
-    .st-role-unknown {
-        background: #f1f5f9;
+    /* ĐỊA CHỈ */
+    .st-address {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        font-size: var(--ff-font-small);
+        line-height: 1.6;
         color: #64748b;
+        overflow-wrap: anywhere;
+        white-space: normal;
     }
 
-    /* ==================== TRẠNG THÁI ==================== */
-
+    /* TRẠNG THÁI */
     .st-status {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 10px;
+        justify-content: center;
+        gap: 4px;
+        max-width: 100%;
+        padding: 6px 8px;
         border-radius: 20px;
-        font-size: 11px;
+        font-size: var(--ff-font-badge);
         font-weight: 600;
+        line-height: 1.4;
         white-space: nowrap;
     }
-
     .st-status::before {
         content: '';
         width: 6px;
         height: 6px;
-        border-radius: 50%;
         background: currentColor;
+        border-radius: 50%;
         flex-shrink: 0;
     }
-
     .st-status-active {
         background: #e9f9ef;
         color: #15803d;
     }
-
     .st-status-inactive {
         background: #feecec;
         color: #dc2626;
     }
 
-    /* ==================== NGÀY TẠO ==================== */
-
+    /* NGÀY TẠO */
     .st-date {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
+        display: block;
         color: #64748b;
-        font-size: 12px;
+        font-size: var(--ff-font-table);
         white-space: nowrap;
     }
 
-    .st-date i {
-        color: #94a3b8;
-    }
-
-    /* ==================== THAO TÁC ==================== */
-
-    .st-actions {
+    /* NÚT KHÓA VÀ MỞ KHÓA */
+    .st-action-form {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        min-width: 150px;
-    }
-
-    .st-action-form {
         margin: 0;
+        padding: 0;
+        width: 100%;
     }
-
     .st-action-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        min-height: 34px;
-        padding: 7px 10px;
-        border: 1px solid transparent;
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        padding: 0;
         border-radius: 7px;
-        font-size: 11px;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
+        font-size: var(--ff-font-control);
         cursor: pointer;
         transition: .2s;
     }
-
-    .st-action-edit {
-        background: #edf4ff;
-        border-color: #dbeafe;
-        color: #2563eb;
-    }
-
-    .st-action-edit:hover {
-        background: #2563eb;
-        border-color: #2563eb;
-        color: #ffffff;
-        text-decoration: none;
-    }
-
     .st-action-lock {
         background: #fff5f5;
-        border-color: #fecaca;
+        border: 1px solid #fecaca;
         color: #dc2626;
     }
-
     .st-action-lock:hover {
         background: #dc2626;
         border-color: #dc2626;
-        color: #ffffff;
+        color: #fff;
     }
-
     .st-action-unlock {
         background: #f0fdf4;
-        border-color: #bbf7d0;
+        border: 1px solid #bbf7d0;
         color: #15803d;
     }
-
     .st-action-unlock:hover {
         background: #15803d;
         border-color: #15803d;
-        color: #ffffff;
+        color: #fff;
     }
-
     .st-action-button:disabled {
         opacity: .6;
         cursor: not-allowed;
     }
 
-    .st-admin-protected {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        color: #94a3b8;
-        font-size: 11px;
-        white-space: nowrap;
+    /* CỐ ĐỊNH CỘT THAO TÁC */
+    .st-table.has-actions th:last-child,
+    .st-table.has-actions td:last-child:not([colspan]) {
+        position: sticky;
+        right: 0;
+        text-align: center;
+        background: #fff;
+        z-index: 2;
+    }
+    .st-table.has-actions th:last-child {
+        background: #f8fafc;
+        z-index: 3;
+    }
+    .st-table.has-actions tbody tr:hover td:last-child:not([colspan]) {
+        background: #fffaf7;
     }
 
-    .st-admin-protected i {
-        font-size: 13px;
-    }
-
-    /* ==================== TRẠNG THÁI TRỐNG ==================== */
-
-    .st-empty {
-        padding: 60px 20px !important;
+    /* DANH SÁCH TRỐNG */
+    .st-empty-state {
+        padding: 50px 20px !important;
         text-align: center;
     }
-
     .st-empty-icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 70px;
-        height: 70px;
+        width: 65px;
+        height: 65px;
         margin: 0 auto 15px;
-        border-radius: 50%;
         background: #fff1e9;
         color: var(--st-primary);
-        font-size: 27px;
+        border-radius: 50%;
+        font-size: 25px;
     }
-
     .st-empty-title {
-        margin: 0 0 5px;
+        margin: 0 0 6px;
+        color: var(--st-text);
         font-size: 16px;
         font-weight: 600;
-        color: var(--st-text);
     }
-
     .st-empty-description {
         margin: 0;
-        font-size: 13px;
         color: var(--st-muted);
+        font-size: 13px;
     }
 
-    .st-empty .st-add-button {
-        margin-top: 18px;
-    }
-
-    /* ==================== PHÂN TRANG ==================== */
-
+    /* PHÂN TRANG */
     .st-pagination {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 15px;
-        padding: 19px 24px;
+        gap: 12px;
+        padding: 15px 22px;
+        background: #fff;
         border-top: 1px solid var(--st-border);
-        background: #ffffff;
     }
-
     .st-pagination-info {
         color: var(--st-muted);
-        font-size: 12px;
+        font-size: var(--ff-font-small);
     }
-
     .st-pagination-info strong {
         color: var(--st-text);
         font-weight: 600;
     }
-
     .st-pagination .admin-pagination {
+        display: flex;
+        align-items: center;
         padding: 0;
         margin: 0;
         border: none;
     }
-
     .st-pagination .pagination {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 5px;
-        padding: 0;
         margin: 0;
+        padding: 0;
         list-style: none;
     }
-
     .st-pagination .page-link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 33px;
-        height: 33px;
+        min-width: 32px;
+        height: 32px;
         padding: 5px 10px;
         border: 1px solid var(--st-border);
         border-radius: 7px;
-        background: #ffffff;
+        background: #fff;
         color: #64748b;
         font-size: 12px;
         text-decoration: none;
     }
-
     .st-pagination .page-link:hover {
         background: #fff1e9;
-        border-color: #ffdfcc;
         color: var(--st-primary);
+        border-color: #ffdfcc;
     }
-
     .st-pagination .page-item.active .page-link {
         background: var(--st-primary);
         border-color: var(--st-primary);
-        color: #ffffff;
+        color: #fff;
     }
 
-    /* ==================== POPUP XÁC NHẬN ==================== */
-
+    /* POPUP XÁC NHẬN */
     .st-modal {
+        position: fixed;
+        inset: 0;
         width: min(430px, calc(100% - 30px));
         max-height: calc(100vh - 40px);
-        padding: 30px 27px 25px;
-        border: 1px solid #e7eaf0;
+        margin: auto;
+        padding: 28px 26px;
+        border: 1px solid var(--st-border);
         border-radius: 16px;
-        background: #ffffff;
+        background: #fff;
         color: var(--st-text);
-        box-shadow: 0 20px 60px rgba(15, 23, 42, .20);
         text-align: center;
+        box-shadow: 0 20px 60px rgba(15,23,42,.2);
         overflow-y: auto;
     }
-
     .st-modal::backdrop {
-        background: rgba(15, 23, 42, .52);
+        background: rgba(15,23,42,.52);
         backdrop-filter: blur(3px);
     }
-
     .st-modal[open] {
-        animation: stModalShow .2s ease-out;
+        animation: cusModalShow .2s ease-out;
     }
-
-    @keyframes stModalShow {
+    @keyframes cusModalShow {
         from {
             opacity: 0;
             transform: translateY(10px) scale(.96);
         }
-
         to {
             opacity: 1;
             transform: translateY(0) scale(1);
         }
     }
-
     .st-modal-close {
         position: absolute;
-        top: 13px;
-        right: 13px;
+        top: 12px;
+        right: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -751,73 +587,64 @@
         border-radius: 7px;
         background: transparent;
         color: #94a3b8;
-        cursor: pointer;
         font-size: 16px;
+        cursor: pointer;
     }
-
     .st-modal-close:hover {
         background: #f1f5f9;
         color: #475569;
     }
-
     .st-modal-icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 72px;
-        height: 72px;
+        width: 70px;
+        height: 70px;
         margin: 0 auto 18px;
         border-radius: 50%;
         font-size: 27px;
     }
-
     .st-modal-icon-lock {
         background: #feecec;
         color: #dc2626;
     }
-
     .st-modal-icon-unlock {
         background: #e9f9ef;
         color: #15803d;
     }
-
     .st-modal-title {
         margin: 0 0 10px;
         color: var(--st-text);
-        font-size: 21px;
+        font-size: var(--ff-font-dialog);
         font-weight: 700;
         line-height: 1.4;
     }
-
     .st-modal-description {
         margin: 0 0 18px;
         color: #64748b;
         font-size: 13px;
         line-height: 1.7;
     }
-
-    .st-modal-user {
+    .st-modal-customer {
         padding: 15px;
         margin-bottom: 16px;
         background: #f8fafc;
         border: 1px solid var(--st-border);
         border-radius: 9px;
     }
-
     .st-modal-name {
         display: block;
+        color: var(--st-text);
         font-size: 14px;
         font-weight: 700;
         overflow-wrap: anywhere;
     }
-
     .st-modal-code {
         display: block;
-        margin-top: 4px;
-        font-size: 12px;
+        margin-top: 5px;
         color: var(--st-muted);
+        font-size: 12px;
     }
-
     .st-modal-warning {
         padding: 12px;
         margin-bottom: 22px;
@@ -825,161 +652,198 @@
         font-size: 12px;
         line-height: 1.7;
     }
-
     .st-warning-lock {
         background: #fff5f5;
         color: #b91c1c;
     }
-
     .st-warning-unlock {
         background: #f0fdf4;
         color: #15803d;
     }
-
-    /* ==================== NÚT POPUP ==================== */
-
     .st-modal-actions {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2,minmax(0,1fr));
         gap: 10px;
     }
-
     .st-modal-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 7px;
-        min-height: 43px;
+        min-height: 42px;
         padding: 10px 12px;
+        border: 1px solid transparent;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--ff-font-control);
         font-weight: 600;
         cursor: pointer;
         transition: .2s;
     }
-
     .st-modal-cancel {
-        background: #ffffff;
-        border: 1px solid #dce1e9;
+        background: #fff;
+        border-color: #dce1e9;
         color: #64748b;
     }
-
     .st-modal-cancel:hover {
         background: #f1f5f9;
     }
-
     .st-confirm-lock {
         background: #dc2626;
-        border: 1px solid #dc2626;
-        color: #ffffff;
+        border-color: #dc2626;
+        color: #fff;
     }
-
     .st-confirm-lock:hover:not(:disabled) {
         background: #b91c1c;
     }
-
     .st-confirm-unlock {
         background: #15803d;
-        border: 1px solid #15803d;
-        color: #ffffff;
+        border-color: #15803d;
+        color: #fff;
     }
-
     .st-confirm-unlock:hover:not(:disabled) {
         background: #166534;
     }
-
     .st-modal-button:disabled {
         opacity: .6;
         cursor: not-allowed;
     }
 
-    /* ==================== RESPONSIVE ==================== */
-
-    @media (max-width: 1100px) {
-        .st-table th,
-        .st-table td {
-            padding: 14px 12px;
-        }
+    /* BỐ CỤC DANH SÁCH THEO MẪU */
+    .st-page .st-panel-heading h2 { display:flex; align-items:center; gap:10px; }
+    .st-page .st-panel-heading h2 i { color:var(--st-primary); }
+    .st-page .st-tab { gap:7px; border-color:var(--st-border); background:#fff; }
+    .st-page .st-tab.is-active { background:#fff1e9; border-color:#ffdfcc; }
+    .st-page .st-table { min-width:680px; table-layout:fixed; }
+    .st-page .st-table th { padding:15px 14px; background:#f8f9fc; font-size:var(--ff-font-table); }
+    .st-page .st-table td { padding:16px 14px; font-size:var(--ff-font-table); }
+    .st-page .st-table tbody tr:nth-child(even) { background:#f8f9fc; }
+    .st-page .st-table tbody tr:hover { background:#fffaf7; }
+    .st-page .st-table.has-actions th:last-child,
+    .st-page .st-table.has-actions td:last-child:not([colspan]) { position:static; background:transparent; }
+    .st-page .st-table.has-actions th:last-child { background:#f8f9fc; }
+    .st-identity { display:flex; align-items:center; gap:11px; min-width:0; }
+    .st-avatar { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; border:1px solid #ffdfcc; background:#fff1e9; color:var(--st-primary); border-radius:10px; font-size:17px; }
+    .st-identity-text, .st-contact { min-width:0; }
+    .st-page .st-name { font-size:var(--ff-font-table); }
+    .st-meta { display:block; font-size:var(--ff-font-small); color:var(--st-muted); margin-top:3px; overflow-wrap:anywhere; }
+    .st-page .st-email, .st-page .st-phone, .st-page .st-address { font-size:var(--ff-font-small); white-space:normal; overflow-wrap:anywhere; }
+    .st-page .st-phone, .st-page .st-address { margin-top:3px; }
+    .st-page .st-date { font-size:var(--ff-font-table); color:var(--st-text); white-space:normal; }
+    .st-page .st-status { font-size:var(--ff-font-badge); border-radius:7px; white-space:normal; text-align:center; }
+    .st-page .st-status::before { display:none; }
+    .st-page .st-status-active { border:1px solid #bbf7d0; }
+    .st-page .st-status-inactive { border:1px solid #fecaca; }
+    .st-page .st-action-button { width:36px; height:36px; }
+    .st-action-label { display:none; }
+    .st-order-count { font-variant-numeric:tabular-nums; }
+    .st-page .st-panel { container-type:inline-size; container-name:staff-panel; }
+    /* Màn hình hẹp: giữ bảng ngang, chỉ cuộn trong vùng bảng. */
+    @container staff-panel (max-width: 700px) {
+        .st-page .st-panel-heading { padding:14px; gap:10px; }
+        .st-page .st-search { width:100%; }
+        .st-page .st-search-input { height:44px; font-size:var(--ff-font-control); }
+        .st-page .st-tabs { padding:10px; gap:6px; }
+        .st-page .st-tab { flex:1 1 auto; min-height:40px; padding:8px; font-size:var(--ff-font-control); }
+        .st-page .st-pagination { padding:12px; justify-content:center; }
+        .st-page .st-pagination-info { width:100%; text-align:center; }
+        .st-page .st-pagination .pagination { justify-content:center; }
+    }
+    .st-page .st-table-scroll {
+        width:100%; max-width:100%; min-width:0;
+        overflow-x:auto; -webkit-overflow-scrolling:touch;
+    }
+    .st-page .st-table { display:table; min-width:780px; max-width:none; }
+    .st-page .st-table colgroup { display:table-column-group; }
+    .st-page .st-table thead { display:table-header-group; }
+    .st-page .st-table tbody { display:table-row-group; }
+    .st-page .st-table tr { display:table-row; }
+    .st-page .st-table th, .st-page .st-table td { display:table-cell; }
+    .st-page .st-table th { white-space:nowrap; overflow-wrap:normal; }
+    .st-page .st-table td::before { content:none; }
+    @media (max-width: 767px) {
+        .st-page .st-table { font-size:12px; }
+        .st-page .st-table th, .st-page .st-table td { padding:12px 8px; font-size:var(--ff-font-table); }
+        .st-page .st-avatar { width:32px; height:32px; flex-basis:32px; font-size:14px; }
+        .st-page .st-identity { gap:8px; }
+        .st-page .st-name, .st-page .st-date { font-size:var(--ff-font-table); }
+        .st-page .st-action-label { display:none; }
+        .st-page .st-action-button { width:36px; height:36px; }
+    }
+    @media (max-width: 767px) {
+        .admin-page.st-page { gap:12px; }
+        .st-page .st-header { padding:14px; }
+        .st-page .st-header h1 { font-size:var(--ff-font-title); }
+        .st-page .st-modal { width:calc(100% - 24px); max-height:calc(100dvh - 24px); padding:22px 16px; }
+        .st-page .st-modal-close { width:44px; height:44px; }
+        .st-page .st-modal-button { min-height:44px; }
+    }
+    @media (max-width: 360px) {
+        .st-page .st-modal-actions { grid-template-columns:1fr; }
     }
 
-    @media (max-width: 768px) {
-        .st-header {
-            padding: 18px;
-        }
-
-        .st-header h1 {
-            font-size: 19px;
-        }
-
-        .st-panel-heading,
-        .st-toolbar {
-            padding: 16px;
-        }
-
-        .st-search {
-            width: 100%;
-        }
-
-        .st-tab {
-            font-size: 12px;
-            padding: 9px 11px;
-        }
-
-        .st-pagination {
-            padding: 16px;
-        }
+    /* Chức năng riêng của nhân viên */
+    .st-header-tools { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+    .st-page .st-add-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:10px 14px; border-radius:8px; background:linear-gradient(100deg,#d65c43,#ed954c); color:#fff; font-size:var(--ff-font-control); font-weight:600; text-decoration:none; white-space:nowrap; }
+    .st-page .st-add-button:hover { filter:brightness(.96); color:#fff; }
+    .st-role { display:inline-flex; align-items:center; gap:5px; padding:6px 8px; border-radius:7px; font-size:var(--ff-font-badge); font-weight:600; white-space:nowrap; }
+    .st-role-admin { background:#f3e8ff; color:#7c3aed; }
+    .st-role-staff { background:#edf4ff; color:#2563eb; }
+    .st-role-unknown { background:#f1f5f9; color:#64748b; }
+    .st-actions { display:flex; align-items:center; justify-content:center; gap:6px; }
+    .st-page .st-action-form { width:auto; }
+    .st-page .st-action-edit { background:#edf4ff; border:1px solid #dbeafe; color:#2563eb; text-decoration:none; }
+    .st-page .st-action-edit:hover { background:#2563eb; color:#fff; }
+    .st-admin-protected { display:inline-flex; align-items:center; gap:4px; font-size:var(--ff-font-badge); color:var(--st-muted); white-space:nowrap; }
+    .st-page .st-table { min-width:780px; }
+    .st-page .st-table th { white-space:nowrap; }
+    .st-page .st-empty-state .st-add-button { margin-top:14px; }
+    @media (max-width:767px) {
+        .st-header-tools { width:100%; justify-content:space-between; }
+        .st-page .st-action-button { min-width:36px; }
     }
-
-    @media (max-width: 480px) {
-        .st-header h1 {
-            font-size: 18px;
-        }
-
-        .st-header-description {
-            font-size: 12px;
-        }
-
-        .st-add-button {
-            width: 100%;
-        }
-
-        .st-modal {
-            padding: 26px 20px 21px;
-        }
-
-        .st-modal-title {
-            font-size: 19px;
-        }
-
-        .st-pagination {
-            justify-content: center;
-        }
-
-        .st-pagination-info {
-            width: 100%;
-            text-align: center;
-        }
+    /* Đồng bộ khung tiêu đề với trang khách hàng */
+    .st-page .st-header { padding: 18px 22px; gap: 12px; }
+    .st-page .st-header h1 { font-size: var(--ff-font-title); }
+    .st-page .st-header-tools { margin-left: auto; justify-content: flex-end; min-width: 0; }
+    .st-page .st-header .st-search { width: 240px; max-width: 100%; min-width: 0; }
+    .st-page .st-search-input { font-size: var(--ff-font-control); height: 38px; }
+    .st-page .st-total-count, .st-page .st-add-button { font-size: 12px !important; min-height: 38px; padding: 8px 12px; }
+    @media (max-width: 767px) {
+        .st-page .st-header { padding: 14px; }
+        .st-page .st-header h1 { font-size: var(--ff-font-title); }
+        .st-page .st-header-tools { width: 100%; margin-left: 0; justify-content: flex-start; }
+        .st-page .st-header .st-search { width: 100%; flex: 1 0 100%; }
+        .st-page .st-total-count, .st-page .st-add-button { flex: 1 1 auto; }
     }
+    /* Giữ icon tìm kiếm nằm trong ô nhập, tránh xung đột layout chung. */
+    .st-page .st-header .st-search { position:relative; display:block; margin:0; padding:0; height:38px; border:0; background:transparent; }
+    .st-page .st-search .st-search-submit { position:absolute; inset:0 auto 0 0; display:flex; align-items:center; justify-content:center; width:36px; height:100%; min-width:0; min-height:0; margin:0; padding:0; border:0; background:transparent; box-shadow:none; color:#94a3b8; cursor:pointer; z-index:1; }
+    .st-page .st-search .st-search-submit i { position:static; transform:none; margin:0; line-height:1; }
+    .st-page .st-header .st-search-input { height:100%; margin:0; padding:0 12px 0 36px; min-width:0; }
+    .st-page .st-panel[aria-busy="true"] tbody { visibility:hidden; }
+    .st-page .st-panel[aria-busy="true"] .st-pagination { pointer-events:none; opacity:.5; }
 </style>
 
 <div class="admin-page st-page">
 
     <!-- ==================== TIÊU ĐỀ ==================== -->
 
-    <div class="st-header">
-
-        <div>
-            <h1>DANH SÁCH NHÂN VIÊN</h1>
+    <div class="st-header admin-page-header">
+        <h1>DANH SÁCH NHÂN VIÊN</h1>
+        <div class="st-header-tools">
+            <form class="st-search" action="{{ route('admin.users.index') }}" method="GET">
+                @if($activeStatus !== null)
+                    <input type="hidden" name="status" value="{{ $activeStatus }}">
+                @endif
+                <button type="submit" class="st-search-submit" aria-label="Tìm kiếm">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+                <input type="search" class="st-search-input" id="staffSearch" name="search" maxlength="100"
+                       value="{{ $search }}" placeholder="Tìm tên, mã, email, SĐT, vai trò..." aria-label="Tìm kiếm nhân viên">
+            </form>
+            <span class="st-total-count"><i class="fa-solid fa-users"></i> {{ $users->total() }} tài khoản</span>
+            <a href="{{ route('admin.users.create') }}" class="st-add-button"><i class="fa-solid fa-plus"></i> Thêm nhân viên</a>
         </div>
-
-        <a
-            href="{{ route('admin.users.create') }}"
-            class="st-add-button"
-        >
-            <i class="fa-solid fa-plus"></i>
-            Thêm nhân viên
-        </a>
-
     </div>
 
     <!-- ==================== THÔNG BÁO ==================== -->
@@ -1015,94 +879,41 @@
 
     <section class="st-panel">
 
-        <div class="st-panel-heading">
-
-            <div>
-
-                <h2>Thông tin nhân viên</h2>
-
-            </div>
-
-            <span class="st-total-count">
-                <i class="fa-solid fa-users"></i>
-                {{ $users->total() }} tài khoản
-            </span>
-
-        </div>
-
-        <!-- ==================== THANH CÔNG CỤ ==================== -->
-
-        <div class="st-toolbar">
-
-            <div
-                class="st-tabs"
-                aria-label="Lọc trạng thái nhân viên"
-            >
-
-                @foreach($statusTabs as $statusTab)
-
-                    @php
-                        $isActive =
-                            $activeStatus === $statusTab['value'];
-
-                        $tabQuery = $statusTab['value'] === null
-                            ? []
-                            : ['status' => $statusTab['value']];
-                    @endphp
-
-                    <a
-                        href="{{ route('admin.users.index', $tabQuery) }}"
-                        class="st-tab {{ $isActive ? 'is-active' : '' }}"
-                        @if($isActive)
-                            aria-current="page"
-                        @endif
-                    >
-                        <i class="fa-solid {{ $statusTab['icon'] }}"></i>
-
-                        {{ $statusTab['label'] }}
-                    </a>
-
-                @endforeach
-
-            </div>
-
-            <div class="st-search">
-
-                <i class="fa-solid fa-magnifying-glass"></i>
-
-                <input
-                    type="search"
-                    class="st-search-input"
-                    id="staffSearch"
-                    placeholder="Tìm trên trang hiện tại..."
-                    aria-label="Tìm kiếm nhân viên trên trang hiện tại"
-                >
-
-            </div>
-
+        <div class="st-tabs" aria-label="Lọc trạng thái nhân viên">
+            @foreach($statusTabs as $statusTab)
+                @php
+                    $isActive = $activeStatus === $statusTab['value'];
+                    $tabQuery = array_filter([
+                        'status' => $statusTab['value'],
+                        'search' => $search,
+                    ], fn ($value) => $value !== null && $value !== '');
+                @endphp
+                <a href="{{ route('admin.users.index', $tabQuery) }}" class="st-tab {{ $isActive ? 'is-active' : '' }}" @if($isActive) aria-current="page" @endif>
+                    <i class="fa-solid {{ $statusTab['icon'] }}" aria-hidden="true"></i> {{ $statusTab['label'] }}
+                </a>
+            @endforeach
         </div>
 
         <!-- ==================== BẢNG NHÂN VIÊN ==================== -->
 
         <div class="st-table-scroll">
 
-            <table class="st-table">
+            <table role="table" aria-label="Tài khoản nhân viên" class="st-table has-actions">
 
-                <thead>
-                    <tr>
-                        <th>Mã người dùng</th>
-                        <th>Tên đăng nhập</th>
-                        <th>Họ và tên</th>
-                        <th>Số điện thoại</th>
-                        <th>Email</th>
-                        <th>Vai trò</th>
-                        <th>Trạng thái</th>
-                        <th>Ngày tạo</th>
-                        <th class="st-center">Thao tác</th>
+                <colgroup>
+                    <col style="width:27%"><col style="width:25%"><col style="width:11%"><col style="width:14%"><col style="width:12%"><col style="width:11%">
+                </colgroup>
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col">Nhân viên</th>
+                        <th scope="col">Liên hệ</th>
+                        <th scope="col">Vai trò</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Ngày đăng ký</th>
+                        <th scope="col" class="st-center">Thao tác</th>
                     </tr>
                 </thead>
-
-                <tbody>
+                <tbody role="rowgroup">
 
                     @forelse($users as $user)
 
@@ -1146,7 +957,7 @@
                             };
                         @endphp
 
-                        <tr
+                        <tr role="row"
                             class="st-table-row"
                             data-code="{{ $userCode }}"
                             data-username="{{ $username }}"
@@ -1156,68 +967,26 @@
                             data-role="{{ $roleLabel }}"
                         >
 
-                            <!-- MÃ NGƯỜI DÙNG -->
-
-                            <td>
-
-                                <strong class="st-code">
-                                    {{ $userCode }}
-                                </strong>
-
-                            </td>
-
-                            <!-- TÊN ĐĂNG NHẬP -->
-
-                            <td>
-
-                                <span
-                                    class="st-username"
-                                    title="{{ $username }}"
-                                >
-                                    {{ $username ?: '—' }}
-                                </span>
-
-                            </td>
-
-                            <!-- HỌ VÀ TÊN -->
-
-                            <td>
-                                    <strong class="st-name">
-                                        {{ mb_strtoupper($user->name, 'UTF-8') }}
-                                    </strong>
-                            </td>
-
-                            <!-- SỐ ĐIỆN THOẠI -->
-
-                            <td>
-
-                                <span class="st-contact">
-
-                                    {{ $user->phone ?: '—' }}
-
-                                </span>
-
-                            </td>
-
-                            <!-- EMAIL -->
-
-                            <td>
-
-                                <div
-                                    class="st-email"
-                                    title="{{ $user->email }}"
-                                >
-                                    <span>
-                                        {{ $user->email ?: '—' }}
-                                    </span>
-
+                            <td role="cell" data-label="Nhân viên">
+                                <div class="st-identity">
+                                    <span class="st-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+                                    <div class="st-identity-text">
+                                        <strong class="st-name">{{ $userName }}</strong>
+                                        <span class="st-meta">{{ $userCode }} · {{ $roleLabel }}</span>
+                                        <span class="st-meta" title="Tên đăng nhập">{{ $username ?: '—' }}</span>
+                                    </div>
                                 </div>
-
+                            </td>
+                            <td role="cell" data-label="Liên hệ">
+                                <div class="st-contact">
+                                    <span class="st-email">{{ $user->email ?: '—' }}</span>
+                                    <span class="st-phone">{{ $user->phone ?: '—' }}</span>
+                                </div>
                             </td>
 
                             <!-- VAI TRÒ -->
 
-                            <td>
+                            <td role="cell" data-label="Vai trò">
 
                                 @if($isAdmin)
 
@@ -1245,11 +1014,11 @@
 
                             <!-- TRẠNG THÁI -->
 
-                            <td>
+                            <td role="cell" data-label="Trạng thái">
 
                                 <span class="st-status {{ $isActive ? 'st-status-active' : 'st-status-inactive' }}">
 
-                                    {{ $isActive ? 'Hoạt động' : 'Đã khóa' }}
+                                    <i class="fa-solid {{ $isActive ? 'fa-circle-check' : 'fa-lock' }}" aria-hidden="true"></i> {{ $isActive ? 'Đang hoạt động' : 'Đã khóa' }}
 
                                 </span>
 
@@ -1257,19 +1026,19 @@
 
                             <!-- NGÀY TẠO -->
 
-                            <td>
+                            <td role="cell" data-label="Ngày đăng ký">
 
                                 <span class="st-date">
 
                                     {{ $user->created_at?->format('d/m/Y') ?? '—' }}
-
                                 </span>
+                                <span class="st-meta">{{ $user->created_at?->format('H:i') ?? '' }}</span>
 
                             </td>
 
                             <!-- THAO TÁC -->
 
-                            <td>
+                            <td role="cell" data-label="Thao tác" class="st-center">
                                 @php
                                     $currentUserId = session('user_id') ?? auth()->id();
 
@@ -1286,7 +1055,7 @@
                                         <a
                                             href="{{ route('admin.users.edit', $user->id_user) }}"
                                             class="st-action-button st-action-edit"
-                                            title="Chỉnh sửa thông tin"
+                                            title="Chỉnh sửa thông tin" aria-label="Chỉnh sửa thông tin"
                                         >
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </a>
@@ -1308,6 +1077,8 @@
                                                 <button
                                                     type="submit"
                                                     class="st-action-button {{ $isActive ? 'st-action-lock' : 'st-action-unlock' }}"
+                                                    title="{{ $isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}"
+                                                    aria-label="{{ $isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}"
                                                 >
                                                     <i class="fa-solid {{ $isActive ? 'fa-lock' : 'fa-lock-open' }}"></i>
                                                 </button>
@@ -1337,60 +1108,25 @@
                         </tr>
 
                     @empty
-
-                        <tr>
-
-                            <td colspan="9" class="st-empty">
-
+                        <tr role="row" @if($search !== '') id="staffSearchEmpty" @endif>
+                            <td role="cell" colspan="6" class="st-empty-state">
                                 <div class="st-empty-icon">
-                                    <i class="fa-solid fa-users"></i>
+                                    <i @class(['fa-solid', 'fa-magnifying-glass' => $search !== '', 'fa-users' => $search === ''])></i>
                                 </div>
-
                                 <h3 class="st-empty-title">
-                                    Chưa có nhân viên phù hợp
+                                    {{ $search !== '' ? 'Không tìm thấy nhân viên' : 'Chưa có nhân viên' }}
                                 </h3>
-
                                 <p class="st-empty-description">
-                                    Không có tài khoản phù hợp với trạng thái đã chọn.
+                                    {{ $search !== '' ? 'Vui lòng thử tìm kiếm bằng từ khóa khác.' : 'Không có tài khoản phù hợp với trạng thái đã chọn.' }}
                                 </p>
-
-                                <a
-                                    href="{{ route('admin.users.create') }}"
-                                    class="st-add-button"
-                                >
-
-                                    <i class="fa-solid fa-plus"></i>
-                                    Thêm nhân viên
-
-                                </a>
-
+                                @if($search === '')
+                                    <a href="{{ route('admin.users.create') }}" class="st-add-button">
+                                        <i class="fa-solid fa-plus"></i> Thêm nhân viên
+                                    </a>
+                                @endif
                             </td>
-
                         </tr>
-
                     @endforelse
-
-                    <!-- KHÔNG CÓ KẾT QUẢ TÌM KIẾM -->
-
-                    <tr id="staffSearchEmpty" hidden>
-
-                        <td colspan="9" class="st-empty">
-
-                            <div class="st-empty-icon">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                            </div>
-
-                            <h3 class="st-empty-title">
-                                Không tìm thấy nhân viên
-                            </h3>
-
-                            <p class="st-empty-description">
-                                Vui lòng thử tìm kiếm bằng từ khóa khác.
-                            </p>
-
-                        </td>
-
-                    </tr>
 
                 </tbody>
 
@@ -1496,7 +1232,7 @@
 
         <!-- THÔNG TIN NHÂN VIÊN -->
 
-        <div class="st-modal-user">
+        <div class="st-modal-customer">
 
             <strong
                 class="st-modal-name"
@@ -1551,89 +1287,68 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
-        // ==================== TÌM KIẾM NHÂN VIÊN ====================
-
-        const searchInput =
-            document.getElementById('staffSearch');
-
-        const staffRows = Array.from(
-            document.querySelectorAll('.st-table-row')
-        );
-
-        const searchEmpty =
-            document.getElementById('staffSearchEmpty');
-
-        const paginationInfo =
-            document.getElementById('staffPaginationInfo');
-
-        const originalPaginationText =
-            paginationInfo.textContent.trim().replace(/\s+/g, ' ');
-
-        function normalizeText(value) {
-
-            return String(value || '')
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .trim();
-
+        // Tìm kiếm trên server trước khi phân trang.
+        const searchForm = document.querySelector('.st-page .st-search');
+        const searchInput = document.getElementById('staffSearch');
+        let timer, requestController, version = 0, composing = false;
+        function invalidateSearch() {
+            clearTimeout(timer);
+            requestController?.abort();
+            version++;
         }
-
-        function filterStaff() {
-
-            const keyword =
-                normalizeText(searchInput.value);
-
-            let visibleCount = 0;
-
-            staffRows.forEach(function (row) {
-
-                const searchContent = normalizeText([
-                    row.dataset.code,
-                    row.dataset.username,
-                    row.dataset.name,
-                    row.dataset.phone,
-                    row.dataset.email,
-                    row.dataset.role
-                ].join(' '));
-
-                const matched =
-                    searchContent.includes(keyword);
-
-                row.hidden = !matched;
-
-                if (matched) {
-                    visibleCount++;
-                }
-
-            });
-
-            searchEmpty.hidden =
-                !keyword ||
-                staffRows.length === 0 ||
-                visibleCount > 0;
-
-            if (keyword) {
-
-                paginationInfo.textContent =
-                    'Tìm thấy '
-                    + visibleCount
-                    + ' tài khoản trên trang hiện tại';
-
-            } else {
-
-                paginationInfo.textContent =
-                    originalPaginationText;
-
+        function searchUrl() {
+            const url = new URL(searchForm.action, location.href);
+            url.search = '';
+            for (const [key, value] of new FormData(searchForm)) {
+                if (String(value).trim() !== '') url.searchParams.set(key, String(value).trim());
             }
-
+            return url;
         }
+        async function loadStaff(url) {
+            invalidateSearch();
+            const current = version;
+            requestController = new AbortController();
+            const panel = document.querySelector('.st-page .st-panel');
+            panel.setAttribute('aria-busy', 'true');
+            try {
+                const response = await fetch(url, {signal:requestController.signal, credentials:'same-origin', cache:'no-store'});
+                if (!response.ok) throw new Error('Search failed');
+                const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+                if (current !== version) return;
+                const newPanel = next.querySelector('.st-page .st-panel');
+                const count = next.querySelector('.st-page .st-total-count');
+                if (!newPanel || !count) { location.assign(response.url); return; }
+                panel.replaceWith(newPanel);
+                document.querySelector('.st-page .st-total-count').replaceWith(count);
+                history.replaceState(null, '', url);
+            } catch (error) {
+                if (current === version && error.name !== 'AbortError') location.assign(url);
+            } finally {
+                if (current === version) document.querySelector('.st-page .st-panel')?.removeAttribute('aria-busy');
+            }
+        }
+        function scheduleSearch() {
+            invalidateSearch();
+            if (composing || !searchForm.checkValidity()) return;
+            document.querySelector('.st-page .st-panel').setAttribute('aria-busy', 'true');
+            timer = setTimeout(() => loadStaff(searchUrl()), 350);
+        }
+        searchInput.addEventListener('compositionstart', () => { composing = true; invalidateSearch(); });
+        searchInput.addEventListener('compositionend', () => { composing = false; scheduleSearch(); });
+        searchInput.addEventListener('input', scheduleSearch);
+        searchForm.addEventListener('submit', event => { event.preventDefault(); if (!composing && searchForm.reportValidity()) loadStaff(searchUrl()); });
+        document.addEventListener('click', event => {
+            const link = event.target.closest('.st-page .st-tab, .st-page .st-pagination a[href]');
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const url = new URL(link.href);
+            const keyword = searchInput.value.trim();
+            if (link.matches('.st-tab') || (url.searchParams.get('search') || '') !== keyword) url.searchParams.delete('page');
+            if (keyword) url.searchParams.set('search', keyword); else url.searchParams.delete('search');
+            invalidateSearch();
+            location.assign(url);
+        });
 
-        searchInput.addEventListener(
-            'input',
-            filterStaff
-        );
 
         // ==================== KHAI BÁO POPUP ====================
 
@@ -1667,7 +1382,7 @@
         const confirmButton =
             document.getElementById('staffModalConfirm');
 
-        const actionForms = document.querySelectorAll(
+        const actionForms = () => document.querySelectorAll(
             '.st-action-form'
         );
 
@@ -1793,18 +1508,23 @@
 
         // ==================== CHẶN GỬI FORM NGAY ====================
 
-        actionForms.forEach(function (form) {
-
-            form.addEventListener('submit', function (event) {
+        document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!form.matches('.st-page .st-action-form')) return;
 
                 event.preventDefault();
 
                 if (submitting) return;
 
+                if (typeof modal.showModal !== 'function') {
+                    const action = form.dataset.action === 'lock' ? 'khóa' : 'mở khóa';
+                    if (window.confirm('Bạn có chắc chắn muốn ' + action + ' tài khoản này không?')) {
+                        submitting = true;
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                    return;
+                }
                 openConfirmModal(form);
-
-            });
-
         });
 
         // ==================== HỦY THAO TÁC ====================
@@ -1901,7 +1621,7 @@
 
             }
 
-            actionForms.forEach(function (form) {
+            actionForms().forEach(function (form) {
 
                 const button = form.querySelector(
                     'button[type="submit"]'

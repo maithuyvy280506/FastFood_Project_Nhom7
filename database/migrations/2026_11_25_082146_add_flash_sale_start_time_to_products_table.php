@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasColumn('products', 'flash_sale_start_time')) {
+            return;
+        }
+
         Schema::table('products', function (Blueprint $table) {
             $table->dateTime('flash_sale_start_time')->nullable()->after('isFlashSale');
         });
